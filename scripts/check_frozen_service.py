@@ -47,6 +47,7 @@ def main() -> int:
     }
     environment["ATLAS_DATA_DIRECTORY"] = str(state_directory)
     environment["ATLAS_ENABLE_TRAY"] = "true"
+    environment["ATLAS_ENABLE_WINDOW"] = "true"
     output_path = state_directory / "process-output.log"
     with output_path.open("wb") as output:
         process = subprocess.Popen(
@@ -98,6 +99,28 @@ def main() -> int:
                 f"{unauthorized.status_code}"
             )
             return 1
+        page = httpx.get(f"{base_url}/ui/", timeout=5.0, follow_redirects=True)
+        if page.status_code != 200 or 'id="root"' not in page.text:
+            print(
+                f"FROZEN FAIL: served UI missing, status {page.status_code}"
+            )
+            return 1
+        print("FROZEN ui: index page served from the loopback origin")
+        handoff_page = httpx.get(
+            f"{base_url}/ui", params={"handoff": "probe"}, timeout=5.0, follow_redirects=True
+        )
+        if handoff_page.status_code != 200 or 'id="root"' not in handoff_page.text:
+            print("FROZEN FAIL: window handoff URL did not serve the UI")
+            return 1
+        bad_handoff = httpx.get(
+            f"{base_url}/ui/start", params={"token": "never-issued"}, timeout=2.0
+        )
+        if bad_handoff.status_code != 401:
+            print(
+                "FROZEN FAIL: expected 401 for an unknown handoff, got "
+                f"{bad_handoff.status_code}"
+            )
+            return 1
         headers = {"Authorization": f"Bearer {token}"}
         authorized = httpx.get(
             f"{base_url}/api/v1/settings", headers=headers, timeout=2.0
@@ -133,17 +156,19 @@ def main() -> int:
             encoding="utf-8", errors="replace"
         )
         tray_evidence = [
-            line for line in captured_output.splitlines() if "tray" in line.lower()
+            line
+            for line in captured_output.splitlines()
+            if "tray" in line.lower() or "window" in line.lower()
         ]
         for line in tray_evidence:
-            print(f"FROZEN tray log: {line}")
+            print(f"FROZEN surface log: {line}")
         shutil.rmtree(state_directory, ignore_errors=True)
     if not tray_evidence:
         print("FROZEN FAIL: no tray activity was logged during the run")
         for line in captured_output.splitlines():
             print(f"FROZEN log: {line}")
         return 1
-    print("FROZEN PASS: cold start, migrations, API, tray, and clean quit verified")
+    print("FROZEN PASS: cold start, migrations, UI, API, window, tray, and quit verified")
     return 0
 
 

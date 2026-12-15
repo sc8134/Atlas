@@ -25,6 +25,7 @@ logger = get_logger("tray")
 class TrayActions:
     """Operations the tray menu offers, injected so tests can record them."""
 
+    open_window: Callable[[], None]
     open_data_folder: Callable[[], None]
     open_logs_folder: Callable[[], None]
     show_descriptor_info: Callable[[], None]
@@ -59,6 +60,7 @@ def build_tray_menu(status_text: str, actions: TrayActions) -> pystray.Menu:
     return pystray.Menu(
         pystray.MenuItem(status_text, None, enabled=False),
         pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Open Atlas", actions.open_window),
         pystray.MenuItem("Open data folder", actions.open_data_folder),
         pystray.MenuItem("Open logs folder", actions.open_logs_folder),
         pystray.MenuItem("Descriptor info", actions.show_descriptor_info),
@@ -68,7 +70,7 @@ def build_tray_menu(status_text: str, actions: TrayActions) -> pystray.Menu:
 
 
 class ServiceTray:
-    """Tray icon plus the menu that is the user facing surface for now."""
+    """Tray icon plus the menu that complements the desktop window."""
 
     def __init__(
         self,
@@ -76,12 +78,14 @@ class ServiceTray:
         data_directory: Path,
         log_directory: Path,
         descriptor_path: Path,
+        on_open_window: Callable[[], None],
         on_quit: Callable[[], None],
     ) -> None:
         self._port = port
         self._data_directory = data_directory
         self._log_directory = log_directory
         self._descriptor_path = descriptor_path
+        self._on_open_window = on_open_window
         self._on_quit = on_quit
         self._icon: pystray.Icon | None = None
 
@@ -105,11 +109,15 @@ class ServiceTray:
 
     def _actions(self) -> TrayActions:
         return TrayActions(
+            open_window=self._open_window,
             open_data_folder=self._open_data_folder,
             open_logs_folder=self._open_logs_folder,
             show_descriptor_info=self._show_descriptor_info,
             quit_service=self._quit,
         )
+
+    def _open_window(self) -> None:
+        self._on_open_window()
 
     def _open_data_folder(self) -> None:
         reveal_path(self._data_directory)

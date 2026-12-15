@@ -10,6 +10,7 @@ from atlas_service.api.auth import ServiceTokenGuard
 from atlas_service.application.download_service import DownloadService
 from atlas_service.application.settings_service import SettingsService
 from atlas_service.application.shutdown import ShutdownSignal
+from atlas_service.application.ui_access import UiAccess
 from atlas_service.config import ServiceSettings
 from atlas_service.infrastructure.database import create_session_factory
 from atlas_service.infrastructure.engines import SettingsDrivenEngines
@@ -32,6 +33,7 @@ class ServiceContainer:
     engines: SettingsDrivenEngines
     guard: ServiceTokenGuard
     shutdown: ShutdownSignal
+    ui_access: UiAccess
     uptime_origin: float
 
 
@@ -49,12 +51,14 @@ def build_container(
         engines,
         settings_service,
     )
+    ui_access = UiAccess()
     return ServiceContainer(
         settings=settings,
         settings_service=settings_service,
         downloads=downloads,
         engines=engines,
-        guard=ServiceTokenGuard(token),
+        guard=ServiceTokenGuard(token, ui_access),
         shutdown=shutdown,
+        ui_access=ui_access,
         uptime_origin=time.monotonic(),
     )

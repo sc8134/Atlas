@@ -27,6 +27,7 @@ def _actions(calls: list[str]) -> TrayActions:
         return invoke
 
     return TrayActions(
+        open_window=record("window"),
         open_data_folder=record("data"),
         open_logs_folder=record("logs"),
         show_descriptor_info=record("descriptor"),
@@ -34,7 +35,7 @@ def _actions(calls: list[str]) -> TrayActions:
     )
 
 
-def test_tray_menu_lists_status_folders_descriptor_and_quit() -> None:
+def test_tray_menu_lists_status_window_folders_descriptor_and_quit() -> None:
     calls: list[str] = []
     menu = build_tray_menu(tray_status_text(54321), _actions(calls))
 
@@ -42,6 +43,7 @@ def test_tray_menu_lists_status_folders_descriptor_and_quit() -> None:
     assert texts == [
         "Atlas Service, listening on port 54321",
         SEPARATOR_TEXT,
+        "Open Atlas",
         "Open data folder",
         "Open logs folder",
         "Descriptor info",
@@ -65,6 +67,7 @@ def test_tray_menu_actions_invoke_the_wired_callbacks() -> None:
     menu = build_tray_menu(tray_status_text(1), _actions(calls))
 
     expected_labels = [
+        "Open Atlas",
         "Open data folder",
         "Open logs folder",
         "Descriptor info",
@@ -75,7 +78,7 @@ def test_tray_menu_actions_invoke_the_wired_callbacks() -> None:
     for item in actionable:
         item(None)
 
-    assert calls == ["data", "logs", "descriptor", "quit"]
+    assert calls == ["window", "data", "logs", "descriptor", "quit"]
 
 
 def test_descriptor_copy_names_the_port_and_the_token_file(tmp_path: Path) -> None:
@@ -103,18 +106,29 @@ def test_reveal_path_creates_the_folder_and_opens_it(
     assert opened == [str(target)]
 
 
-def test_service_tray_quit_requests_the_host_stop(tmp_path: Path) -> None:
+def test_service_tray_menu_handlers_forward_to_the_wired_callbacks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window_calls: list[str] = []
     quit_calls: list[str] = []
+    opened: list[str] = []
+    monkeypatch.setattr(tray_module.os, "startfile", opened.append, raising=False)
     service_tray = ServiceTray(
         port=51234,
         data_directory=tmp_path / "data",
         log_directory=tmp_path / "logs",
         descriptor_path=tmp_path / "service.json",
+        on_open_window=lambda: window_calls.append("window"),
         on_quit=lambda: quit_calls.append("quit"),
     )
 
+    service_tray._open_window()
+    service_tray._open_data_folder()
     service_tray._quit()
 
+    assert window_calls == ["window"]
+    assert opened == [str(tmp_path / "data")]
     assert quit_calls == ["quit"]
 
 

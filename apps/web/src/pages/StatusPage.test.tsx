@@ -1,0 +1,51 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import StatusPage from './StatusPage'
+import * as client from '../api/client'
+
+vi.mock('../api/client', () => ({
+  fetchHealth: vi.fn(),
+  AtlasApiError: class AtlasApiError extends Error {
+    status: number
+    code: string
+    constructor(status: number, code: string, message: string) {
+      super(message)
+      this.status = status
+      this.code = code
+    }
+  },
+}))
+
+const mockFetchHealth = vi.mocked(client.fetchHealth)
+
+describe('StatusPage', () => {
+  afterEach(() => vi.clearAllMocks())
+
+  it('shows loading state initially', () => {
+    mockFetchHealth.mockImplementation(() => new Promise(() => {}))
+    render(<StatusPage />)
+    expect(screen.getByText('Loading...')).toBeInTheDocument()
+  })
+
+  it('renders health data after load', async () => {
+    mockFetchHealth.mockResolvedValue({
+      status: 'ok',
+      service: 'atlas-service',
+      version: '0.1.0',
+      uptime_seconds: 3665,
+    })
+    render(<StatusPage />)
+    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
+    expect(screen.getByText('ok')).toBeInTheDocument()
+    expect(screen.getByText('0.1.0')).toBeInTheDocument()
+    expect(screen.getByText('1h 1m 5s')).toBeInTheDocument()
+  })
+
+  it('shows an error message when the fetch fails', async () => {
+    const { AtlasApiError } = await import('../api/client')
+    mockFetchHealth.mockRejectedValue(new AtlasApiError(503, 'unavailable', 'service down'))
+    render(<StatusPage />)
+    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
+    expect(screen.getByText('service down')).toBeInTheDocument()
+  })
+})

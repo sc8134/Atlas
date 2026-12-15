@@ -11,6 +11,7 @@ dependencies = [
     "pydantic>=2.8",
     "pydantic-settings>=2.5",
     "pystray>=0.19",
+    "pywebview>=5.1",
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
 ]
@@ -51,5 +52,5 @@ no_implicit_optional = true
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["pystray.*", "PIL.*"]
+module = ["pystray.*", "PIL.*", "webview.*"]
 ignore_missing_imports = true

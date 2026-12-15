@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, FastAPI
@@ -15,6 +16,8 @@ from atlas_service.api.routes.engines import engines_router
 from atlas_service.api.routes.health import health_router
 from atlas_service.api.routes.service import service_router
 from atlas_service.api.routes.settings import settings_router
+from atlas_service.api.routes.ui import ui_router
+from atlas_service.api.static import install_web_app
 
 if TYPE_CHECKING:
     from atlas_service.container import ServiceContainer
@@ -22,7 +25,10 @@ if TYPE_CHECKING:
 API_PREFIX = "/api/v1"
 
 
-def create_app(container: ServiceContainer) -> FastAPI:
+def create_app(
+    container: ServiceContainer,
+    web_root: Path | None = None,
+) -> FastAPI:
     """Assemble the service application around a wired container."""
 
     @asynccontextmanager
@@ -38,6 +44,7 @@ def create_app(container: ServiceContainer) -> FastAPI:
     )
     install_error_handlers(app)
     app.include_router(health_router(container.uptime_origin))
+    app.include_router(ui_router(container.ui_access))
     api = APIRouter(
         prefix=API_PREFIX,
         dependencies=[Depends(container.guard.require)],
@@ -47,4 +54,5 @@ def create_app(container: ServiceContainer) -> FastAPI:
     api.include_router(downloads_router(container.downloads))
     api.include_router(service_router(container.shutdown))
     app.include_router(api)
+    install_web_app(app, web_root)
     return app

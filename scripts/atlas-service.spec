@@ -5,6 +5,13 @@ from pathlib import Path
 
 repository_root = Path(SPECPATH).resolve().parent
 
+web_dist = repository_root / "apps" / "web" / "dist"
+if not (web_dist / "index.html").is_file():
+    raise SystemExit(
+        "web assets are missing under apps/web/dist, run "
+        "npm run build --workspace @atlas/web before packaging the service"
+    )
+
 entry = str(repository_root / "apps" / "api" / "service_entry.py")
 pathex = [
     str(repository_root / "apps" / "api"),
@@ -15,7 +22,11 @@ datas = [
     (
         str(repository_root / "database" / "migrations"),
         "migrations",
-    )
+    ),
+    (
+        str(web_dist),
+        "web",
+    ),
 ]
 
 hiddenimports = [
@@ -27,6 +38,8 @@ hiddenimports = [
     "uvicorn.protocols.websockets.auto",
     "uvicorn.lifespan.on",
     "pystray._win32",
+    "webview.platforms.edgechrom",
+    "webview.platforms.winforms",
 ]
 
 a = Analysis(

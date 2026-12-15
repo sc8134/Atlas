@@ -1,0 +1,12 @@
+{
+  "name": "atlas-workspace",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @atlas/web",
+    "check": "npm run check --workspace @atlas/web",
+    "test": "npm run test --workspace @atlas/web"
+  }
+}

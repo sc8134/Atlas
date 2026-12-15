@@ -28,6 +28,25 @@ def development_migrations_directory() -> Path:
     return service_package.parents[2] / "database" / "migrations"
 
 
+def bundled_web_directory() -> Path:
+    """Location of the built UI bundle inside a frozen service build."""
+    base = getattr(sys, "_MEIPASS", None) or Path(sys.executable).resolve().parent
+    return Path(base) / "web"
+
+
+def development_web_directory() -> Path:
+    """Location of the built UI bundle in a source checkout."""
+    service_package = Path(__file__).resolve().parent
+    return service_package.parents[2] / "apps" / "web" / "dist"
+
+
+def web_directory() -> Path:
+    """Built UI bundle location, frozen resource first, checkout second."""
+    if getattr(sys, "frozen", False):
+        return bundled_web_directory()
+    return development_web_directory()
+
+
 class ServiceSettings(BaseSettings):
     """Environment driven settings, nothing operational is hardcoded."""
 
@@ -38,6 +57,7 @@ class ServiceSettings(BaseSettings):
     log_level: str = "INFO"
     service_token: str | None = None
     enable_tray: bool = True
+    open_window_on_start: bool = True
     migrations_directory: Path | None = None
 
     @property

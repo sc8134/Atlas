@@ -20,13 +20,13 @@ shell removed the only candidate named pipe client, so no second transport
 implementation is warranted now. The descriptor and token contract is unchanged
 so future local clients can adopt it as is.
 
-## Open: replacement UI for the removed desktop UI
+## Resolved: replacement UI for the removed desktop UI
 
-The removed Electron window needs a successor eventually. The leading option is
-a web UI served by the FastAPI service itself, which keeps one process and one
-deployment story. Deciding whether that lands now or in a later phase, and
-which component approach it uses, belongs to the product side. Until then the
-tray menu plus the token guarded local API are the whole interaction surface.
+A React/Vite web UI is now served by the FastAPI service itself at `/ui`. A
+pywebview desktop window opens that origin on startup, keeping one process and
+one deployment story. The tray gains an Open Atlas entry that opens or focuses
+the window. Closing the window does not stop the service. This keeps the single
+executable shipping story intact while providing a full browser-rendered UI.
 
 ## Open: MY-DL runtime
 

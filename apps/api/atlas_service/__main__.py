@@ -22,6 +22,11 @@ from atlas_service.infrastructure.descriptor import (
 from atlas_service.infrastructure.migrations import run_migrations
 from atlas_service.logging_setup import configure_logging, get_logger
 from atlas_service.runtime.tray import ServiceTray
+from atlas_service.runtime.window import (
+    PyWebViewHost,
+    ServiceWindow,
+    handoff_url,
+)
 
 BIND_HOST = "127.0.0.1"
 logger = get_logger("service")
@@ -42,7 +47,7 @@ def relay_shutdown(server: uvicorn.Server, shutdown: ShutdownSignal) -> None:
 
 
 def main() -> int:
-    """Run the service until quit is requested from the tray or the API."""
+    """Run the service, its window, and its tray until quit is requested."""
     settings = ServiceSettings()
     settings.ensure_directories()
     configure_logging(settings.log_directory, settings.log_level)
@@ -79,6 +84,12 @@ def main() -> int:
     )
     watcher.start()
 
+    window = ServiceWindow(
+        host=PyWebViewHost(),
+        url_factory=lambda: handoff_url(
+            port, container.ui_access.issue_handoff().token
+        ),
+    )
     tray: ServiceTray | None = None
     if settings.enable_tray:
         tray = ServiceTray(
@@ -86,9 +97,12 @@ def main() -> int:
             data_directory=settings.data_directory,
             log_directory=settings.log_directory,
             descriptor_path=settings.descriptor_path,
+            on_open_window=window.open,
             on_quit=shutdown.request,
         )
         tray.start()
+    if settings.open_window_on_start:
+        window.open()
     logger.info("atlas service listening on %s:%s", BIND_HOST, port)
     try:
         server.run()

@@ -1,0 +1,131 @@
+/**
+ * HTTP client for the Atlas service API.
+ *
+ * All requests go to window.location.origin so the same code runs inside the
+ * pywebview window and in a plain browser tab during development. Auth uses the
+ * HttpOnly session cookie set by the /ui/start handoff; no token is embedded
+ * in this file.
+ */
+
+export interface ApiError {
+  code: string
+  message: string
+}
+
+export class AtlasApiError extends Error {
+  readonly status: number
+  readonly code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'AtlasApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = `${window.location.origin}${path}`
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    ...init,
+  })
+  if (!response.ok) {
+    let code = 'api_error'
+    let message = `HTTP ${response.status}`
+    try {
+      const body = (await response.json()) as { error?: ApiError }
+      if (body.error) {
+        code = body.error.code
+        message = body.error.message
+      }
+    } catch {
+      // keep defaults
+    }
+    throw new AtlasApiError(response.status, code, message)
+  }
+  return response.json() as Promise<T>
+}
+
+// --- Types ----------------------------------------------------------------
+
+export interface ServiceHealth {
+  status: string
+  service: string
+  version: string
+  uptime_seconds: number
+}
+
+export interface DownloadItem {
+  download_id: string
+  url: string
+  filename: string
+  status: string
+  priority: string
+  engine_name: string | null
+  received_bytes: number
+  total_bytes: number | null
+  error: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Settings {
+  download_directory: string
+  max_concurrent_downloads: number
+  preferred_engine: string
+  my_dl_executable: string | null
+  engine_choices: string[]
+}
+
+export interface SettingsUpdate {
+  download_directory?: string
+  max_concurrent_downloads?: number
+  preferred_engine?: string
+  my_dl_executable?: string | null
+}
+
+// --- Health ---------------------------------------------------------------
+
+export function fetchHealth(): Promise<ServiceHealth> {
+  return request<ServiceHealth>('/healthz')
+}
+
+// --- Downloads ------------------------------------------------------------
+
+export function listDownloads(): Promise<DownloadItem[]> {
+  return request<DownloadItem[]>('/api/v1/downloads')
+}
+
+export function createDownload(url: string): Promise<DownloadItem> {
+  return request<DownloadItem>('/api/v1/downloads', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  })
+}
+
+export function pauseDownload(id: string): Promise<DownloadItem> {
+  return request<DownloadItem>(`/api/v1/downloads/${id}/pause`, { method: 'POST' })
+}
+
+export function resumeDownload(id: string): Promise<DownloadItem> {
+  return request<DownloadItem>(`/api/v1/downloads/${id}/resume`, { method: 'POST' })
+}
+
+export function retryDownload(id: string): Promise<DownloadItem> {
+  return request<DownloadItem>(`/api/v1/downloads/${id}/retry`, { method: 'POST' })
+}
+
+// --- Settings -------------------------------------------------------------
+
+export function fetchSettings(): Promise<Settings> {
+  return request<Settings>('/api/v1/settings')
+}
+
+export function updateSettings(patch: SettingsUpdate): Promise<Settings> {
+  return request<Settings>('/api/v1/settings', {
+    method: 'PUT',
+    body: JSON.stringify(patch),
+  })
+}

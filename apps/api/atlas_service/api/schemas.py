@@ -75,6 +75,18 @@ class ServiceShutdownResponse(BaseModel):
     status: str
 
 
+class UiHandoffRequest(BaseModel):
+    """One time handoff code carried by the window URL."""
+
+    handoff: str
+
+
+class UiSessionResponse(BaseModel):
+    """Reply sent once the page holds its session cookie."""
+
+    status: str
+
+
 class ErrorBody(BaseModel):
     """Error envelope shared by every failure response."""
 

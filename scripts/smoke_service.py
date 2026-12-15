@@ -28,6 +28,7 @@ def main() -> int:
     state_directory = Path(tempfile.mkdtemp(prefix="atlas-smoke-"))
     os.environ["ATLAS_DATA_DIRECTORY"] = str(state_directory)
     os.environ["ATLAS_ENABLE_TRAY"] = "false"
+    os.environ["ATLAS_ENABLE_WINDOW"] = "false"
 
     import httpx
     import uvicorn
