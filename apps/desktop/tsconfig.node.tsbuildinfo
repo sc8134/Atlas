@@ -1,0 +1,1 @@
+{"root":["./src/main/ipc.ts","./src/main/main.ts","./src/main/runtimeinfo.ts","./src/main/serviceclient.ts","./src/main/serviceprocess.ts","./src/preload/preload.ts","./src/shared/ipcchannels.ts"],"version":"5.9.3"}
