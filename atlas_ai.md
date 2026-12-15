@@ -57,7 +57,7 @@ Atlas AI:
 ```text
 Atlas AI
 
-├── Atlas Desktop
+├── Atlas Tray
 ├── Atlas Service
 ├── MY-Engine
 ├── AI Core
@@ -75,13 +75,8 @@ Atlas AI
 
 ```text
 ┌─────────────────────────┐
-│      React UI Layer     │
-└─────────────┬───────────┘
-              │
-              ▼
-┌─────────────────────────┐
-│      Atlas Desktop      │
-│       Electron App      │
+│   Atlas System Tray     │
+│     User Surface        │
 └─────────────┬───────────┘
               │
               ▼
@@ -114,23 +109,19 @@ SQLite   Storage    Analytics
 
 # 5. Technology Stack
 
-## Frontend
+## User Surface
 
 ```yaml
-React
-TypeScript
-Electron
-Tailwind CSS
-Shadcn UI
-TanStack Query
-React Router
+pystray System Tray
+FastAPI Local API
+HTTP and JSON
 ```
 
 Purpose:
 
-- Modern UI
-- High Performance
-- Cross Platform
+- Tray Status and Control
+- Local API for Clients
+- Web UI Pending Decision
 
 ---
 
@@ -508,7 +499,7 @@ Responsibilities:
 Version 1
 
 ```yaml
-Electron WebView
+Embedded WebView To Be Decided
 ```
 
 Version 2
@@ -653,9 +644,8 @@ atlas-ai/
 
 apps/
 │
-├── desktop/
-├── web/
-└── api/
+├── api/
+└── web/
 
 packages/
 │
@@ -664,7 +654,6 @@ packages/
 ├── ai-core/
 ├── agents/
 ├── plugin-system/
-├── shared/
 └── analytics/
 
 engines/
@@ -701,8 +690,7 @@ Duration: 4 Weeks
 - SQLite
 - Download Manager
 - Queue Manager
-- System Tray
-- Electron UI
+- System Tray Menu
 - MY-DL Integration
 
 Deliverable:

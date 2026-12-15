@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from atlas_service.api.auth import ServiceTokenGuard
 from atlas_service.application.download_service import DownloadService
 from atlas_service.application.settings_service import SettingsService
+from atlas_service.application.shutdown import ShutdownSignal
 from atlas_service.config import ServiceSettings
 from atlas_service.infrastructure.database import create_session_factory
 from atlas_service.infrastructure.engines import SettingsDrivenEngines
@@ -30,10 +31,15 @@ class ServiceContainer:
     downloads: DownloadService
     engines: SettingsDrivenEngines
     guard: ServiceTokenGuard
+    shutdown: ShutdownSignal
     uptime_origin: float
 
 
-def build_container(settings: ServiceSettings, token: str) -> ServiceContainer:
+def build_container(
+    settings: ServiceSettings,
+    token: str,
+    shutdown: ShutdownSignal,
+) -> ServiceContainer:
     """Build the container from settings, repositories, and use cases."""
     session_factory: sessionmaker[Session] = create_session_factory(settings.database_url)
     settings_service = SettingsService(SqlSettingsRepository(session_factory))
@@ -49,5 +55,6 @@ def build_container(settings: ServiceSettings, token: str) -> ServiceContainer:
         downloads=downloads,
         engines=engines,
         guard=ServiceTokenGuard(token),
+        shutdown=shutdown,
         uptime_origin=time.monotonic(),
     )

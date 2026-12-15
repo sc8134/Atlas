@@ -1,4 +1,4 @@
-"""Health endpoint used by the desktop shell to detect the service."""
+"""Health endpoint used to detect a live service."""
 
 from __future__ import annotations
 

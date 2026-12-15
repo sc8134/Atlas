@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from atlas_service.api.app import create_app
+from atlas_service.application.shutdown import ShutdownSignal
 from atlas_service.config import ServiceSettings
 from atlas_service.container import ServiceContainer, build_container
 from atlas_service.infrastructure.database import create_session_factory
@@ -98,14 +99,20 @@ def service_settings(tmp_path: Path) -> ServiceSettings:
 
 
 @pytest.fixture
+def shutdown_signal() -> ShutdownSignal:
+    return ShutdownSignal()
+
+
+@pytest.fixture
 def container(
     service_settings: ServiceSettings,
+    shutdown_signal: ShutdownSignal,
     loopback_server: LoopbackUrls,
 ) -> Iterator[ServiceContainer]:
     """A fully wired container against a migrated temporary database."""
     service_settings.ensure_directories()
     run_migrations(service_settings.database_url, MIGRATIONS_PATH)
-    yield build_container(service_settings, SERVICE_TOKEN)
+    yield build_container(service_settings, SERVICE_TOKEN, shutdown_signal)
 
 
 @pytest.fixture

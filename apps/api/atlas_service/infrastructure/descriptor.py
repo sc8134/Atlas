@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 
 class ServiceDescriptor(BaseModel):
-    """What the desktop shell needs in order to reach a running service."""
+    """What a local client needs in order to reach a running service."""
 
     port: int = Field(ge=1, le=65535)
     token: str

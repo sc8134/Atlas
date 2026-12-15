@@ -19,7 +19,7 @@ class CreateDownloadRequest(BaseModel):
 
 
 class DownloadResponse(BaseModel):
-    """Download representation returned to the desktop shell."""
+    """Download representation returned to local API clients."""
 
     download_id: str
     url: str
@@ -45,7 +45,7 @@ class SettingsResponse(BaseModel):
 
 
 class SettingsUpdateRequest(BaseModel):
-    """Partial settings update accepted from the shell."""
+    """Partial settings update accepted from local API clients."""
 
     download_directory: str | None = None
     max_concurrent_downloads: int | None = Field(default=None, ge=1, le=8)
@@ -61,12 +61,18 @@ class EngineStatusResponse(BaseModel):
 
 
 class ServiceHealthResponse(BaseModel):
-    """Health payload used by the shell to detect a live service."""
+    """Health payload used to detect a live service."""
 
     status: str
     service: str
     version: str
     uptime_seconds: float
+
+
+class ServiceShutdownResponse(BaseModel):
+    """Reply sent after a shutdown request has been accepted."""
+
+    status: str
 
 
 class ErrorBody(BaseModel):

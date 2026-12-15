@@ -1,39 +1,101 @@
-"""System tray presence owned by the Atlas background service."""
+"""System tray menu owned by the Atlas service."""
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
 
 import pystray
 from PIL import Image, ImageDraw
+
+from atlas_service.logging_setup import get_logger
 
 ICON_SIZE = 64
 ICON_BACKGROUND = (30, 41, 59, 255)
 ICON_FOREGROUND = (226, 232, 240, 255)
 
+logger = get_logger("tray")
+
+
+@dataclass(frozen=True, slots=True)
+class TrayActions:
+    """Operations the tray menu offers, injected so tests can record them."""
+
+    open_data_folder: Callable[[], None]
+    open_logs_folder: Callable[[], None]
+    show_descriptor_info: Callable[[], None]
+    quit_service: Callable[[], None]
+
+
+def tray_status_text(port: int) -> str:
+    """Tray copy naming the port the local API listens on."""
+    return f"Atlas Service, listening on port {port}"
+
+
+def descriptor_info_text(port: int, descriptor_path: Path) -> str:
+    """Copy for the descriptor notification, port plus token file location."""
+    return (
+        f"Listening port: {port}\n"
+        f"Descriptor and bearer token file: {descriptor_path}"
+    )
+
+
+def reveal_path(path: Path) -> None:
+    """Open a directory in the platform file manager after ensuring it exists."""
+    path.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(str(path))
+        return
+    opener = "open" if sys.platform == "darwin" else "xdg-open"
+    subprocess.run([opener, str(path)], check=False)
+
+
+def build_tray_menu(status_text: str, actions: TrayActions) -> pystray.Menu:
+    """Assemble the tray menu as data, so tests can build it without an icon."""
+    return pystray.Menu(
+        pystray.MenuItem(status_text, None, enabled=False),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Open data folder", actions.open_data_folder),
+        pystray.MenuItem("Open logs folder", actions.open_logs_folder),
+        pystray.MenuItem("Descriptor info", actions.show_descriptor_info),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Quit Atlas Service", actions.quit_service),
+    )
+
 
 class ServiceTray:
-    """Keeps an always available tray entry while the service runs."""
+    """Tray icon plus the menu that is the user facing surface for now."""
 
-    def __init__(self, tooltip: str, on_quit: Callable[[], None]) -> None:
-        self._tooltip = tooltip
+    def __init__(
+        self,
+        port: int,
+        data_directory: Path,
+        log_directory: Path,
+        descriptor_path: Path,
+        on_quit: Callable[[], None],
+    ) -> None:
+        self._port = port
+        self._data_directory = data_directory
+        self._log_directory = log_directory
+        self._descriptor_path = descriptor_path
         self._on_quit = on_quit
         self._icon: pystray.Icon | None = None
 
     def start(self) -> None:
         """Show the tray icon and its menu."""
-        menu = pystray.Menu(
-            pystray.MenuItem(self._tooltip, None, enabled=False),
-            pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Quit Atlas Service", self._handle_quit),
-        )
+        status_text = tray_status_text(self._port)
         self._icon = pystray.Icon(
             name="atlas-service",
             icon=build_tray_icon_image(),
-            title=self._tooltip,
-            menu=menu,
+            title=status_text,
+            menu=build_tray_menu(status_text, self._actions()),
         )
         self._icon.run_detached()
+        logger.info("atlas tray menu is active on port %s", self._port)
 
     def stop(self) -> None:
         """Remove the tray icon during shutdown."""
@@ -41,10 +103,34 @@ class ServiceTray:
             self._icon.stop()
             self._icon = None
 
-    def _handle_quit(self) -> None:
-        if self._icon is not None:
-            self._icon.stop()
-            self._icon = None
+    def _actions(self) -> TrayActions:
+        return TrayActions(
+            open_data_folder=self._open_data_folder,
+            open_logs_folder=self._open_logs_folder,
+            show_descriptor_info=self._show_descriptor_info,
+            quit_service=self._quit,
+        )
+
+    def _open_data_folder(self) -> None:
+        reveal_path(self._data_directory)
+
+    def _open_logs_folder(self) -> None:
+        reveal_path(self._log_directory)
+
+    def _show_descriptor_info(self) -> None:
+        """Notify the port and the descriptor file location through pystray."""
+        if self._icon is None:
+            return
+        try:
+            self._icon.notify(
+                descriptor_info_text(self._port, self._descriptor_path),
+                title="Atlas Service descriptor",
+            )
+        except Exception as error:
+            logger.warning("descriptor notification failed: %s", error)
+
+    def _quit(self) -> None:
+        self.stop()
         self._on_quit()
 
 

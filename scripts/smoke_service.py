@@ -33,6 +33,7 @@ def main() -> int:
     import uvicorn
     from atlas_service.__main__ import BIND_HOST, reserve_free_port
     from atlas_service.api.app import create_app
+    from atlas_service.application.shutdown import ShutdownSignal
     from atlas_service.config import ServiceSettings
     from atlas_service.container import build_container
     from atlas_service.domain.clock import to_iso, utc_now
@@ -51,7 +52,7 @@ def main() -> int:
     run_migrations(settings.database_url, settings.migrations_path)
 
     token = settings.auth_token
-    container = build_container(settings, token)
+    container = build_container(settings, token, ShutdownSignal())
     port = reserve_free_port()
     write_descriptor(
         settings.descriptor_path,

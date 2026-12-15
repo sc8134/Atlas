@@ -1,5 +1,10 @@
 # Phase 1 validation report
 
+This report describes the working tree of the commit that produced it. The
+Electron and React desktop sections below are historical: the desktop shell was
+removed afterwards and the tray first run is documented in
+`docs/validation/tray-first-report.md`.
+
 Date: 2025 build session on the development Windows machine.
 Toolchain: Python 3.14.4 inside `.venv`, Node 26.2.0 with npm 11.13.0.
 

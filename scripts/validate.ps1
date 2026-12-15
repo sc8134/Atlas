@@ -1,6 +1,6 @@
-# Runs the full Phase 1 validation loop for the Atlas repository.
+# Runs the full Python validation loop for the Atlas repository.
 param(
-    [switch]$SkipFrontend
+    [switch]$SkipFrozenBuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,30 +31,12 @@ try {
     & $python scripts\smoke_service.py
     if ($LASTEXITCODE -ne 0) { throw "service smoke check failed" }
 
-    if (-not $SkipFrontend) {
-        npm install --no-audit --no-fund
-        if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
+    if (-not $SkipFrozenBuild) {
+        & $python -m PyInstaller --noconfirm --clean --workpath build\pyinstaller --distpath build\service scripts\atlas-service.spec
+        if ($LASTEXITCODE -ne 0) { throw "pyinstaller build failed" }
 
-        npm run typecheck --workspace @atlas/shared
-        if ($LASTEXITCODE -ne 0) { throw "shared typecheck failed" }
-
-        npm run build --workspace @atlas/shared
-        if ($LASTEXITCODE -ne 0) { throw "shared build failed" }
-
-        npm run typecheck --workspace @atlas/desktop
-        if ($LASTEXITCODE -ne 0) { throw "desktop typecheck failed" }
-
-        npm run lint --workspace @atlas/shared
-        if ($LASTEXITCODE -ne 0) { throw "shared lint failed" }
-
-        npm run lint --workspace @atlas/desktop
-        if ($LASTEXITCODE -ne 0) { throw "desktop lint failed" }
-
-        npm run test --workspace @atlas/desktop
-        if ($LASTEXITCODE -ne 0) { throw "desktop vitest failed" }
-
-        npm run build --workspace @atlas/desktop
-        if ($LASTEXITCODE -ne 0) { throw "desktop build failed" }
+        & $python scripts\check_frozen_service.py
+        if ($LASTEXITCODE -ne 0) { throw "frozen service check failed" }
     }
 }
 finally {
