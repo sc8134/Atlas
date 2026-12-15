@@ -1,6 +1,6 @@
-# Atlas AI
+# Atlas
 
-Atlas AI is an AI powered universal download platform. This repository contains
+Atlas is an AI powered universal download platform. This repository contains
 the Phase 2 layer: the FastAPI background service, a React/Vite web UI served
 by that service, a pywebview desktop window that shows the UI, the SQLite
 storage layer with Alembic migrations, and the MY-Engine download abstractions
