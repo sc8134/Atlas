@@ -47,7 +47,13 @@ def relay_shutdown(server: uvicorn.Server, shutdown: ShutdownSignal) -> None:
 
 
 def main() -> int:
-    """Run the service, its window, and its tray until quit is requested."""
+    """Run the service, its window, and its tray until quit is requested.
+
+    Thread ownership on Windows:
+      - Main thread: pywebview GUI loop (required by pywebview on Windows).
+      - Daemon thread: uvicorn / FastAPI.
+      - Daemon thread: pystray icon.
+    """
     settings = ServiceSettings()
     settings.ensure_directories()
     configure_logging(settings.log_directory, settings.log_level)
@@ -77,6 +83,7 @@ def main() -> int:
         log_level=settings.log_level.lower(),
     )
     server = uvicorn.Server(server_config)
+
     watcher = threading.Thread(
         target=relay_shutdown,
         args=(server, shutdown),
@@ -84,12 +91,20 @@ def main() -> int:
     )
     watcher.start()
 
+    server_thread = threading.Thread(
+        target=server.run,
+        daemon=True,
+    )
+    server_thread.start()
+
+    host = PyWebViewHost()
     window = ServiceWindow(
-        host=PyWebViewHost(),
+        host=host,
         url_factory=lambda: handoff_url(
             port, container.ui_access.issue_handoff().token
         ),
     )
+
     tray: ServiceTray | None = None
     if settings.enable_tray:
         tray = ServiceTray(
@@ -101,15 +116,19 @@ def main() -> int:
             on_quit=shutdown.request,
         )
         tray.start()
+
     if settings.open_window_on_start:
         window.open()
+
     logger.info("atlas service listening on %s:%s", BIND_HOST, port)
+
     try:
-        server.run()
+        host.run_loop()
     finally:
         remove_descriptor(settings.descriptor_path)
         if tray is not None:
             tray.stop()
+        server.should_exit = True
         logger.info("atlas service stopped")
     return 0
 

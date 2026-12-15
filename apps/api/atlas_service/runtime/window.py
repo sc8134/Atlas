@@ -20,28 +20,57 @@ class WindowHost(Protocol):
 
     def show(self, url: str) -> None: ...
 
+    def run_loop(self) -> None: ...
+
 
 class PyWebViewHost:
-    """pywebview backed host, which uses WebView2 on Windows."""
+    """pywebview backed host, using WebView2 on Windows.
+
+    Call show() to create or reveal the window, then call run_loop()
+    from the main thread to start the pywebview GUI loop.  After the
+    loop is running, further calls to show() reveal and reload the
+    existing window so the tray Open Atlas item works correctly.
+    """
 
     def __init__(self) -> None:
-        self._started = False
         self._lock = threading.Lock()
+        self._window: object | None = None
+        self._running = False
 
     def show(self, url: str) -> None:
+        """Create the window before the loop starts, or reload it after."""
         import webview
 
         with self._lock:
-            webview.create_window(
-                WINDOW_TITLE,
-                url,
-                width=WINDOW_WIDTH,
-                height=WINDOW_HEIGHT,
-            )
-            if self._started:
+            if not self._running:
+                self._window = webview.create_window(
+                    WINDOW_TITLE,
+                    url,
+                    width=WINDOW_WIDTH,
+                    height=WINDOW_HEIGHT,
+                )
                 return
-            self._started = True
-            threading.Thread(target=webview.start, daemon=True).start()
+            win = self._window
+        if win is not None:
+            win.show()  # type: ignore[attr-defined]
+            win.load_url(url)  # type: ignore[attr-defined]
+        else:
+            with self._lock:
+                new_win = webview.create_window(
+                    WINDOW_TITLE,
+                    url,
+                    width=WINDOW_WIDTH,
+                    height=WINDOW_HEIGHT,
+                )
+                self._window = new_win
+
+    def run_loop(self) -> None:
+        """Start the pywebview GUI loop.  Must be called from the main thread."""
+        import webview
+
+        with self._lock:
+            self._running = True
+        webview.start()
 
 
 def handoff_url(port: int, token: str) -> str:

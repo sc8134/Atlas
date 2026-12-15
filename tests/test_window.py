@@ -14,6 +14,9 @@ class RecordingHost:
     def show(self, url: str) -> None:
         self.urls.append(url)
 
+    def run_loop(self) -> None:
+        pass
+
 
 def test_handoff_url_carries_the_port_and_the_one_time_token() -> None:
     url = handoff_url(53124, "one-time-token")
