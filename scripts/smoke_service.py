@@ -31,7 +31,6 @@ def main() -> int:
 
     import httpx
     import uvicorn
-
     from atlas_service.__main__ import BIND_HOST, reserve_free_port
     from atlas_service.api.app import create_app
     from atlas_service.config import ServiceSettings
