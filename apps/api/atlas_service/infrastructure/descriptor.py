@@ -8,6 +8,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+import atlas_service
+
 
 class ServiceDescriptor(BaseModel):
     """What a local client needs in order to reach a running service."""
@@ -16,6 +18,7 @@ class ServiceDescriptor(BaseModel):
     token: str
     pid: int
     started_at: str
+    version: str = ""
 
 
 def write_descriptor(path: Path, descriptor: ServiceDescriptor) -> None:
@@ -38,6 +41,29 @@ def read_descriptor(path: Path) -> ServiceDescriptor | None:
         return ServiceDescriptor.model_validate(payload)
     except ValueError:
         return None
+
+
+def check_descriptor_version(path: Path) -> bool:
+    """Return True if descriptor version matches current app version.
+
+    Logs a warning when a stale descriptor from a different version is found.
+    Removes the stale file so the new run writes a fresh one.
+    """
+    import logging
+    logger = logging.getLogger("atlas.service")
+    descriptor = read_descriptor(path)
+    if descriptor is None:
+        return True
+    current = atlas_service.__version__
+    if descriptor.version and descriptor.version != current:
+        logger.warning(
+            "Stale service descriptor found (version %s, current %s). Removing.",
+            descriptor.version,
+            current,
+        )
+        path.unlink(missing_ok=True)
+        return False
+    return True
 
 
 def remove_descriptor(path: Path) -> None:

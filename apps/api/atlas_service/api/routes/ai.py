@@ -3,6 +3,7 @@
 POST /api/v1/ai/chat   -- run the full AI pipeline on a user message
 GET  /api/v1/ai/sessions/{session_id}  -- return session history and slots
 DELETE /api/v1/ai/sessions/{session_id} -- clear the session
+POST /api/v1/ai/knowledge/reload  -- reload knowledge files from disk
 
 The route handler is the only place that imports both atlas_service and
 atlas_ai. All atlas_ai types are free of FastAPI imports.
@@ -14,19 +15,49 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from atlas_ai.pipeline import AIPipeline
-from atlas_ai.routing.actions import ActionType, StartDownloadAction
+from atlas_ai.routing.actions import (
+    ActionType,
+    CancelDownloadAction,
+    PauseDownloadAction,
+    QueueControlAction,
+    ResumeDownloadAction,
+    RetryDownloadAction,
+    StartDownloadAction,
+)
 from fastapi import APIRouter, status
 from pydantic import BaseModel, Field
 
 from atlas_service.api.schemas import download_response
 from atlas_service.domain.downloads import DownloadPriority
+from atlas_service.domain.errors import DownloadNotFoundError, DownloadStateError
 
 if TYPE_CHECKING:
     from atlas_service.application.download_service import DownloadService
 
 logger = logging.getLogger(__name__)
 
+CONFIDENCE_THRESHOLD: float = 0.65
 AUTO_ENQUEUE_CONFIDENCE_THRESHOLD: float = 0.85
+
+LOW_CONF_ACTIONS_LIST = (
+    "StartDownload: download a file from a URL",
+    "PauseDownload: pause an active download",
+    "ResumeDownload: resume a paused download",
+    "CancelDownload: cancel a download",
+    "RetryDownload: retry a failed download",
+    "QueueControl: pause all, resume all, or clear queue",
+    "SystemStatus: show queue and service status",
+)
+
+COMING_SOON_REPLY = (
+    "That feature is coming in a future phase. "
+    "Currently Atlas can download, pause, resume, cancel, and retry downloads."
+)
+
+UNKNOWN_REPLY = (
+    "I'm not sure what you need. Here is what I can do:\n"
+    + "\n".join(f"  {item}" for item in LOW_CONF_ACTIONS_LIST)
+)
 
 
 class ChatRequest(BaseModel):
@@ -70,6 +101,13 @@ class SessionResponse(BaseModel):
     last_active: str
 
 
+class KnowledgeReloadResponse(BaseModel):
+    """Confirmation of a knowledge base reload."""
+
+    status: str
+    message: str
+
+
 def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
     """Build the AI router around a fully initialized AIPipeline."""
 
@@ -77,50 +115,165 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
 
     @router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
     async def chat(payload: ChatRequest) -> ChatResponse:
-        """Run the full AI pipeline and return the structured response.
-
-        When the action is StartDownload, confidence is >= 0.85, and all
-        required slots are filled, the download is enqueued automatically.
-        """
+        """Run the full AI pipeline and return the structured response."""
         result = pipeline.run(payload.session_id, payload.message)
 
+        reply = result.reply
         download_card: DownloadCardData | None = None
+        action = result.action
+        action_type_str = action.action_type.value
 
-        if (
-            result.action.action_type == ActionType.START_DOWNLOAD
-            and result.confidence >= AUTO_ENQUEUE_CONFIDENCE_THRESHOLD
-            and not result.clarification_needed
-        ):
-            action = result.action
+        if result.confidence < CONFIDENCE_THRESHOLD and not result.clarification_needed:
+            logger.info(
+                "low-confidence classification: session=%s intent=%s confidence=%.3f message=%r",
+                payload.session_id,
+                result.intent,
+                result.confidence,
+                payload.message,
+            )
+            reply = UNKNOWN_REPLY
+            action_type_str = ActionType.UNKNOWN.value
+            return ChatResponse(
+                intent=result.intent,
+                confidence=result.confidence,
+                action_type=action_type_str,
+                reply=reply,
+                clarification_needed=False,
+                clarification_question=None,
+                download_card=None,
+                session_id=payload.session_id,
+            )
+
+        if result.clarification_needed:
+            return ChatResponse(
+                intent=result.intent,
+                confidence=result.confidence,
+                action_type=action_type_str,
+                reply=result.reply,
+                clarification_needed=True,
+                clarification_question=result.clarification_question,
+                download_card=None,
+                session_id=payload.session_id,
+            )
+
+        if action.action_type == ActionType.START_DOWNLOAD:
             assert isinstance(action, StartDownloadAction)
-            try:
-                priority = DownloadPriority(action.priority)
-            except ValueError:
-                priority = DownloadPriority.NORMAL
-            try:
-                download = downloads.enqueue(
-                    action.url,
-                    priority,
-                    action.format,
-                )
-                dr = download_response(download)
-                download_card = DownloadCardData(
-                    download_id=dr.download_id,
-                    filename=dr.filename,
-                    engine=action.engine_hint,
-                    priority=dr.priority,
-                )
-                result.action.reply += f" Download queued with ID {dr.download_id}."
-            except Exception as exc:
-                logger.warning("Auto-enqueue failed: %s", exc)
+            if result.confidence >= AUTO_ENQUEUE_CONFIDENCE_THRESHOLD and action.url:
+                try:
+                    priority = DownloadPriority(action.priority)
+                except ValueError:
+                    priority = DownloadPriority.NORMAL
+                try:
+                    download = downloads.enqueue(action.url, priority, action.format)
+                    dr = download_response(download)
+                    download_card = DownloadCardData(
+                        download_id=dr.download_id,
+                        filename=dr.filename,
+                        engine=action.engine_hint,
+                        priority=dr.priority,
+                    )
+                    reply = (
+                        f"Download queued successfully. "
+                        f"ID: {dr.download_id}, file: {dr.filename}."
+                    )
+                    # Record successful enqueue as a learned preference
+                    if action.engine_hint:
+                        pipeline._memory.record_successful_download(
+                            action.url,
+                            action.engine_hint,
+                            action.quality,
+                        )
+                except Exception as exc:
+                    logger.warning(
+                        "auto-enqueue failed for session %s: %s",
+                        payload.session_id,
+                        exc,
+                    )
+                    reply = f"I tried to queue the download but hit an error: {exc}"
+
+        elif action.action_type == ActionType.PAUSE_DOWNLOAD:
+            assert isinstance(action, PauseDownloadAction)
+            if action.pause_all:
+                count = downloads.pause_all()
+                reply = f"Paused {count} download(s)."
+            elif action.download_id:
+                try:
+                    dl = downloads.pause(action.download_id)
+                    reply = f"Paused download {action.download_id} (status: {dl.status.value})."
+                except (DownloadStateError, DownloadNotFoundError) as exc:
+                    reply = f"Could not pause: {exc}"
+            else:
+                reply = "Which download should I pause? Please provide the download ID."
+
+        elif action.action_type == ActionType.RESUME_DOWNLOAD:
+            assert isinstance(action, ResumeDownloadAction)
+            if action.resume_all:
+                count = downloads.resume_all()
+                reply = f"Resumed {count} download(s)."
+            elif action.download_id:
+                try:
+                    dl = downloads.resume(action.download_id)
+                    reply = f"Resumed download {action.download_id} (status: {dl.status.value})."
+                except (DownloadStateError, DownloadNotFoundError) as exc:
+                    reply = f"Could not resume: {exc}"
+            else:
+                reply = "Which download should I resume? Please provide the download ID."
+
+        elif action.action_type == ActionType.CANCEL_DOWNLOAD:
+            assert isinstance(action, CancelDownloadAction)
+            if action.cancel_all:
+                count = downloads.pause_all()
+                reply = f"Cancelled {count} download(s)."
+            elif action.download_id:
+                try:
+                    dl = downloads.cancel(action.download_id)
+                    reply = f"Cancelled download {action.download_id} (status: {dl.status.value})."
+                except (DownloadStateError, DownloadNotFoundError) as exc:
+                    reply = f"Could not cancel: {exc}"
+            else:
+                reply = "Which download should I cancel? Please provide the download ID."
+
+        elif action.action_type == ActionType.RETRY_DOWNLOAD:
+            assert isinstance(action, RetryDownloadAction)
+            if action.download_id:
+                try:
+                    dl = downloads.retry(action.download_id)
+                    reply = f"Retrying download {action.download_id} (status: {dl.status.value})."
+                except (DownloadStateError, DownloadNotFoundError) as exc:
+                    reply = f"Could not retry: {exc}"
+            else:
+                reply = "Which download should I retry? Please provide the download ID."
+
+        elif action.action_type == ActionType.QUEUE_CONTROL:
+            assert isinstance(action, QueueControlAction)
+            if action.operation == "pause_all":
+                count = downloads.pause_all()
+                reply = f"Paused {count} download(s)."
+            elif action.operation == "resume_all":
+                count = downloads.resume_all()
+                reply = f"Resumed {count} download(s)."
+            elif action.operation == "clear_queue":
+                count = downloads.clear_queue()
+                reply = f"Cleared {count} pending download(s) from the queue."
+            else:
+                reply = action.reply
+
+        elif action.action_type in (ActionType.MEDIA_CONVERT, ActionType.SEARCH_CONTENT):
+            reply = COMING_SOON_REPLY
+
+        elif action.action_type == ActionType.UNKNOWN:
+            reply = UNKNOWN_REPLY
+
+        else:
+            reply = action.reply
 
         return ChatResponse(
             intent=result.intent,
             confidence=result.confidence,
-            action_type=result.action.action_type.value,
-            reply=result.action.reply if not result.clarification_needed else result.reply,
-            clarification_needed=result.clarification_needed,
-            clarification_question=result.clarification_question,
+            action_type=action_type_str,
+            reply=reply,
+            clarification_needed=False,
+            clarification_question=None,
             download_card=download_card,
             session_id=payload.session_id,
         )
@@ -147,5 +300,26 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
     async def delete_session(session_id: str) -> None:
         """Clear the specified session."""
         pipeline._sessions.delete(session_id)
+
+    @router.post("/knowledge/reload", response_model=KnowledgeReloadResponse)
+    async def reload_knowledge() -> KnowledgeReloadResponse:
+        """Reload all knowledge files from disk without restarting the service."""
+        try:
+            pipeline._knowledge._entries.clear()
+            pipeline._knowledge._entry_texts.clear()
+            pipeline._knowledge._idf.clear()
+            pipeline._knowledge._load()
+            pipeline._knowledge._build_idf()
+            count = len(pipeline._knowledge._entries)
+            return KnowledgeReloadResponse(
+                status="ok",
+                message=f"Knowledge base reloaded. {count} entries loaded.",
+            )
+        except Exception as exc:
+            logger.exception("knowledge reload failed")
+            return KnowledgeReloadResponse(
+                status="error",
+                message=f"Reload failed: {exc}",
+            )
 
     return router

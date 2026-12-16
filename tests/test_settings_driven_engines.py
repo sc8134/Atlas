@@ -25,10 +25,16 @@ def _settings_service(session_factory: sessionmaker[Session]) -> SettingsService
 def test_gateway_routes_to_http_when_my_dl_is_absent(
     session_factory: sessionmaker[Session],
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     monkeypatch.setattr("my_dl.cli_engine.shutil.which", lambda name: None)
     monkeypatch.setattr("my_engine.ytdlp_engine.YTDLP_AVAILABLE", False)
     monkeypatch.setattr("my_engine.aria2_engine.shutil.which", lambda name: None)
+    # Patch the embedded cli path to simulate fully absent my-dl
+    monkeypatch.setattr(
+        "my_dl.cli_engine._embedded_cli_path",
+        lambda: tmp_path / "nonexistent_cli.py",
+    )
 
     gateway = _gateway(session_factory)
 

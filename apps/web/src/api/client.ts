@@ -174,6 +174,34 @@ export function listEngines(): Promise<EngineStatus[]> {
   return request<EngineStatus[]>('/api/v1/engines')
 }
 
+export function refreshEngines(): Promise<{ message: string; engines: EngineStatus[] }> {
+  return request<{ message: string; engines: EngineStatus[] }>('/api/v1/engines/refresh')
+}
+
+// --- Queue ----------------------------------------------------------------
+
+export interface QueueMetrics {
+  active_workers: number
+  queued_items: number
+  average_wait_seconds: number
+}
+
+export function getQueueMetrics(): Promise<QueueMetrics> {
+  return request<QueueMetrics>('/api/v1/queue/metrics')
+}
+
+export function pauseAllDownloads(): Promise<{ affected: number; message: string }> {
+  return request<{ affected: number; message: string }>('/api/v1/queue/pause-all', { method: 'POST' })
+}
+
+export function resumeAllDownloads(): Promise<{ affected: number; message: string }> {
+  return request<{ affected: number; message: string }>('/api/v1/queue/resume-all', { method: 'POST' })
+}
+
+export function clearQueue(): Promise<{ affected: number; message: string }> {
+  return request<{ affected: number; message: string }>('/api/v1/queue/clear', { method: 'POST' })
+}
+
 // --- Settings -------------------------------------------------------------
 
 export function fetchSettings(): Promise<Settings> {

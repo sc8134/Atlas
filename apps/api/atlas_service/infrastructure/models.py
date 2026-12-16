@@ -66,3 +66,20 @@ class BandwidthSampleRow(Base):
     download_id: Mapped[str] = mapped_column(String(36), index=True)
     bytes_per_second: Mapped[float] = mapped_column(Float)
     sampled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ChunkStateRow(Base):
+    """Persisted progress for a single byte-range chunk."""
+
+    __tablename__ = "chunk_state"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    download_id: Mapped[str] = mapped_column(String(36), index=True)
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    byte_offset: Mapped[int] = mapped_column(Integer)
+    byte_length: Mapped[int] = mapped_column(Integer)
+    received_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    temp_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -1,0 +1,22 @@
+[
+  {"input": "atlas i'm getting a 429 too many requests error", "intent": "troubleshoot"},
+  {"input": "my download failed with a geo-block error", "intent": "troubleshoot"},
+  {"input": "atlas shows age gate error on this video", "intent": "troubleshoot"},
+  {"input": "atlas getting missing codec error on download", "intent": "troubleshoot"},
+  {"input": "atlas ran out of disk space during download", "intent": "troubleshoot"},
+  {"input": "atlas ssl certificate error on this site", "intent": "troubleshoot"},
+  {"input": "my download timed out", "intent": "troubleshoot"},
+  {"input": "atlas dns lookup failed for this url", "intent": "troubleshoot"},
+  {"input": "corrupted partial file on restart", "intent": "troubleshoot"},
+  {"input": "atlas shows 403 forbidden on this link", "intent": "troubleshoot"},
+  {"input": "atlas all engines are showing offline", "intent": "troubleshoot"},
+  {"input": "atlas yt-dlp is not being detected", "intent": "troubleshoot"},
+  {"input": "atlas shows checksum mismatch on file", "intent": "troubleshoot"},
+  {"input": "atlas progress bar stuck at 50 percent", "intent": "troubleshoot"},
+  {"input": "atlas i cannot resume my paused download", "intent": "troubleshoot"},
+  {"input": "atlas download speed is 0 bytes per second", "intent": "troubleshoot"},
+  {"input": "atlas getting connection refused error", "intent": "troubleshoot"},
+  {"input": "atlas shows file is empty after download", "intent": "troubleshoot"},
+  {"input": "atlas cannot write to the download folder", "intent": "troubleshoot"},
+  {"input": "atlas crashes when i start a download", "intent": "troubleshoot"}
+]

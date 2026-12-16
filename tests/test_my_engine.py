@@ -124,6 +124,11 @@ async def test_my_dl_reports_missing_executable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr("my_dl.cli_engine.shutil.which", lambda name: None)
+    # Also patch embedded CLI path to simulate a fully missing executable
+    monkeypatch.setattr(
+        "my_dl.cli_engine._embedded_cli_path",
+        lambda: tmp_path / "nonexistent_cli.py",
+    )
     engine = MyDlCliEngine(executable=str(tmp_path / "my-dl.exe"))
     request = EngineRequest(
         download_id="id",
@@ -176,7 +181,8 @@ async def test_my_dl_builds_the_documented_command(tmp_path: Path) -> None:
 
 async def test_my_dl_surfaces_command_failures(tmp_path: Path) -> None:
     async def runner(command: Sequence[str]) -> CommandOutcome:
-        return CommandOutcome(return_code=2, output="line one\nboom")
+        # exit code 1 means error, exit code 2 means cancelled
+        return CommandOutcome(return_code=1, output='{"type":"error","message":"boom"}')
 
     engine = MyDlCliEngine(executable=str(_installed_stub(tmp_path)), runner=runner)
     request = EngineRequest(

@@ -15,6 +15,7 @@ from atlas_service.api.routes.ai import ai_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
 from atlas_service.api.routes.health import health_router
+from atlas_service.api.routes.queue import queue_router
 from atlas_service.api.routes.service import service_router
 from atlas_service.api.routes.settings import settings_router
 from atlas_service.api.routes.ui import ui_router
@@ -53,6 +54,7 @@ def create_app(
     api.include_router(settings_router(container.settings_service, container.engines))
     api.include_router(engines_router(container.engines))
     api.include_router(downloads_router(container.downloads))
+    api.include_router(queue_router(container.downloads))
     api.include_router(service_router(container.shutdown))
     api.include_router(ai_router(container.ai_pipeline, container.downloads))
     app.include_router(api)

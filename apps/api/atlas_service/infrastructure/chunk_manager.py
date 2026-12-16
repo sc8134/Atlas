@@ -1,4 +1,4 @@
-"""Chunk manager: parallel multi-connection HTTP chunk downloads."""
+"""Chunk manager: parallel multi-connection HTTP chunk downloads with SQLite resume."""
 
 from __future__ import annotations
 
@@ -6,13 +6,16 @@ import asyncio
 import uuid
 from collections.abc import Callable, Coroutine
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
 from atlas_service.domain.chunks import DownloadChunk
 from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
 from atlas_service.logging_setup import get_logger
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session, sessionmaker
 
 logger = get_logger("chunk_manager")
 
@@ -33,9 +36,11 @@ class ChunkManager:
         self,
         chunk_count: int = 4,
         bandwidth_manager: BandwidthManager | None = None,
+        session_factory: sessionmaker[Session] | None = None,
     ) -> None:
         self._chunk_count = chunk_count
         self._bandwidth = bandwidth_manager
+        self._session_factory = session_factory
 
     async def download(
         self,
@@ -76,11 +81,63 @@ class ChunkManager:
             )
         except Exception as exc:
             self._cleanup_temp(temp_dir)
+            self._clear_chunk_state(download_id)
             raise ChunkDownloadError(str(exc)) from exc
 
         self._merge_chunks(chunks, temp_dir, destination)
         self._cleanup_temp(temp_dir)
+        self._clear_chunk_state(download_id)
         return destination.stat().st_size
+
+    def _persist_chunk(self, chunk: DownloadChunk, temp_path: Path | None = None) -> None:
+        """Save chunk progress to the database when a session factory is available."""
+        if self._session_factory is None:
+            return
+        from atlas_service.domain.clock import utc_now
+        from atlas_service.infrastructure.models import ChunkStateRow
+        try:
+            with self._session_factory() as session:
+                row = session.get(ChunkStateRow, chunk.chunk_id)
+                now = utc_now()
+                if row is None:
+                    row = ChunkStateRow(
+                        id=chunk.chunk_id,
+                        download_id=chunk.download_id,
+                        chunk_index=chunk.index,
+                        byte_offset=chunk.byte_offset,
+                        byte_length=chunk.byte_length,
+                        received_bytes=chunk.received_bytes,
+                        status=chunk.status.value,
+                        temp_path=str(temp_path) if temp_path else None,
+                        created_at=now,
+                        updated_at=now,
+                    )
+                    session.add(row)
+                else:
+                    row.received_bytes = chunk.received_bytes
+                    row.status = chunk.status.value
+                    row.updated_at = now
+                    if temp_path:
+                        row.temp_path = str(temp_path)
+                session.commit()
+        except Exception as exc:
+            logger.debug("chunk state persist failed for %s: %s", chunk.chunk_id, exc)
+
+    def _clear_chunk_state(self, download_id: str) -> None:
+        """Remove all chunk state rows for a download after completion or cancel."""
+        if self._session_factory is None:
+            return
+        from sqlalchemy import delete
+
+        from atlas_service.infrastructure.models import ChunkStateRow
+        try:
+            with self._session_factory() as session:
+                session.execute(
+                    delete(ChunkStateRow).where(ChunkStateRow.download_id == download_id)
+                )
+                session.commit()
+        except Exception as exc:
+            logger.debug("chunk state clear failed for %s: %s", download_id, exc)
 
     def _plan_chunks(self, download_id: str, total_size: int) -> list[DownloadChunk]:
         """Split total_size into equal chunks."""

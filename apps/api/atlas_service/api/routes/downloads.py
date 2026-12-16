@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+from collections.abc import AsyncGenerator
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Query, status
+from fastapi.responses import StreamingResponse
 
 from atlas_service.api.schemas import (
     CreateDownloadRequest,
@@ -16,6 +20,8 @@ from atlas_service.domain.downloads import DownloadPriority
 
 if TYPE_CHECKING:
     from atlas_service.application.download_service import DownloadService
+
+SSE_INTERVAL_SECONDS = 0.5
 
 
 def downloads_router(downloads: DownloadService) -> APIRouter:
@@ -38,6 +44,48 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
     ) -> list[DownloadResponse]:
         items = downloads.list_downloads(status=status)
         return [download_response(item) for item in list(items)[offset : offset + limit]]
+
+    # NOTE: /stream must be registered before /{download_id} so the
+    # literal path wins over the parametric capture.
+    @router.get("/stream")
+    async def stream_progress() -> StreamingResponse:
+        """SSE endpoint streaming progress for all active downloads every 500ms.
+
+        Each event carries a JSON object:
+        {"download_id": ..., "percent": ..., "speed_bps": ...,
+         "eta_seconds": ..., "status": ...}
+
+        Connect with:  new EventSource('/api/v1/downloads/stream')
+        """
+        active_statuses = {"downloading", "pending", "analyzing"}
+
+        async def event_generator() -> AsyncGenerator[str, None]:
+            while True:
+                items = downloads.list_downloads()
+                active = [d for d in items if d.status.value in active_statuses]
+                for dl in active:
+                    pct = 0.0
+                    if dl.total_bytes and dl.total_bytes > 0:
+                        pct = min(100.0, dl.received_bytes / dl.total_bytes * 100.0)
+                    payload = {
+                        "download_id": dl.download_id,
+                        "percent": round(pct, 1),
+                        "speed_bps": dl.speed_bytes_per_second,
+                        "eta_seconds": dl.eta_seconds,
+                        "status": dl.status.value,
+                    }
+                    yield f"data: {json.dumps(payload)}\n\n"
+                yield ": keep-alive\n\n"
+                await asyncio.sleep(SSE_INTERVAL_SECONDS)
+
+        return StreamingResponse(
+            event_generator(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
 
     @router.get("/{download_id}", response_model=DownloadResponse)
     async def read_download(download_id: str) -> DownloadResponse:

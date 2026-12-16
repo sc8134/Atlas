@@ -1,0 +1,22 @@
+[
+  {"input": "atlas please convert evalvideo.avi to mp4", "intent": "media_action"},
+  {"input": "atlas extract audio from evalvid.mkv", "intent": "media_action"},
+  {"input": "convert this new file to webm", "intent": "media_action"},
+  {"input": "atlas compress evalvideo.mp4 to smaller size", "intent": "media_action"},
+  {"input": "atlas trim evalclip.mp4 from 00:00:30 to 00:02:00", "intent": "media_action"},
+  {"input": "atlas re-encode evalvideo.mkv to h265", "intent": "media_action"},
+  {"input": "atlas make an mp3 from evalvideo.mp4", "intent": "media_action"},
+  {"input": "atlas transcode evalvideo to 720p", "intent": "media_action"},
+  {"input": "atlas convert evalaudio.wav to flac", "intent": "media_action"},
+  {"input": "atlas convert evalfile.flv to mkv format", "intent": "media_action"},
+  {"input": "atlas please reduce size of evalvideo.mp4", "intent": "media_action"},
+  {"input": "atlas make gif from evalvideo.mp4", "intent": "media_action"},
+  {"input": "atlas split evalaudio.mp3 into chapters", "intent": "media_action"},
+  {"input": "atlas mux evalaudio.mp3 with evalvideo.mp4", "intent": "media_action"},
+  {"input": "atlas embed subtitles into evalmovie.mkv", "intent": "media_action"},
+  {"input": "atlas convert evalaudio.aac to mp3", "intent": "media_action"},
+  {"input": "atlas encode evalvideo.mp4 as h264", "intent": "media_action"},
+  {"input": "atlas take screenshot from evalvideo.mp4 at 00:01:00", "intent": "media_action"},
+  {"input": "atlas normalize volume in evalaudio.wav", "intent": "media_action"},
+  {"input": "atlas scale evalvideo.mp4 down to 480p", "intent": "media_action"}
+]

@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent, useCallback } from 'react'
+import { useEffect, useState, FormEvent, useCallback, useRef } from 'react'
 import {
   listDownloads,
   createDownload,
@@ -18,6 +18,15 @@ import StatusBar from '../components/StatusBar'
 import NewDownloadModal from '../components/NewDownloadModal'
 
 const POLL_INTERVAL_MS = 1000
+const SSE_PATH = '/api/v1/downloads/stream'
+
+interface SseProgress {
+  download_id: string
+  percent: number
+  speed_bps: number
+  eta_seconds: number | null
+  status: string
+}
 
 function isActiveStatus(status: string): boolean {
   return status === 'downloading' || status === 'pending' || status === 'analyzing'
@@ -41,12 +50,15 @@ export default function DownloadsPage() {
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('')
   const [searchQuery, setSearchQuery] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [sseConnected, setSseConnected] = useState(false)
 
-  // Legacy form state kept for test compatibility (tests interact with the hidden legacy form)
+  // Legacy form state kept for test compatibility
   const [addUrl, setAddUrl] = useState('')
   const [addPriority] = useState<DownloadPriority>('normal')
   const [addFormat] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
+
+  const sseRef = useRef<EventSource | null>(null)
 
   const load = useCallback(() => {
     listDownloads(statusFilter || undefined)
@@ -61,23 +73,74 @@ export default function DownloadsPage() {
       })
   }, [statusFilter])
 
+  // Initial load and reload on filter change
   useEffect(() => {
     load()
   }, [load])
 
+  // SSE connection for real-time progress
   useEffect(() => {
+    if (typeof EventSource === 'undefined') return
+
+    const connect = () => {
+      const url = `${window.location.origin}${SSE_PATH}`
+      const es = new EventSource(url, { withCredentials: true })
+      sseRef.current = es
+      setSseConnected(true)
+
+      es.onmessage = (evt) => {
+        const data = evt.data as string
+        if (!data || data.startsWith(':')) return
+        try {
+          const progress = JSON.parse(data) as SseProgress
+          setDownloads((prev) =>
+            prev.map((d) => {
+              if (d.download_id !== progress.download_id) return d
+              const total = d.total_bytes ?? null
+              const received = total ? Math.round((progress.percent / 100) * total) : d.received_bytes
+              return {
+                ...d,
+                status: progress.status,
+                received_bytes: received,
+                speed_bytes_per_second: progress.speed_bps,
+                eta_seconds: progress.eta_seconds,
+              }
+            }),
+          )
+        } catch {
+          // non-JSON keep-alive line; ignore
+        }
+      }
+
+      es.onerror = () => {
+        es.close()
+        sseRef.current = null
+        setSseConnected(false)
+      }
+    }
+
+    connect()
+
+    return () => {
+      sseRef.current?.close()
+      sseRef.current = null
+    }
+  }, [])
+
+  // Fallback polling when SSE is not connected and there are active downloads
+  useEffect(() => {
+    if (sseConnected) return
     const hasActive = downloads.some((d) => isActiveStatus(d.status))
     if (!hasActive) return
     const timer = setInterval(load, POLL_INTERVAL_MS)
     return () => clearInterval(timer)
-  }, [downloads, load])
+  }, [downloads, load, sseConnected])
 
   async function handleModalSubmit(payload: CreateDownloadPayload) {
     const item = await createDownload(payload)
     setDownloads((prev) => [item, ...prev])
   }
 
-  // Legacy form submit - kept so tests can interact with the hidden form
   async function handleLegacyAdd(e: FormEvent) {
     e.preventDefault()
     if (!addUrl.trim()) return
@@ -114,17 +177,13 @@ export default function DownloadsPage() {
   const visibleDownloads = downloads.filter((d) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
-    return (
-      d.filename.toLowerCase().includes(q) ||
-      d.url.toLowerCase().includes(q)
-    )
+    return d.filename.toLowerCase().includes(q) || d.url.toLowerCase().includes(q)
   })
 
   const subtitle = buildSubtitle(downloads)
 
   return (
     <>
-      {/* Top bar fixed */}
       <TopBar
         title="Downloads"
         subtitle={subtitle}
@@ -133,17 +192,14 @@ export default function DownloadsPage() {
         onSearchChange={setSearchQuery}
       />
 
-      {/* Scrollable main content between topbar and statusbar */}
       <main
         className="pt-20 pb-20 px-6 min-h-screen page-fade"
         style={{ backgroundColor: 'transparent' }}
       >
-        {/* Filter tabs */}
         <div className="mb-4">
           <FilterTabs active={statusFilter} onChange={setStatusFilter} />
         </div>
 
-        {/* Error banner */}
         {error && (
           <div
             className="rounded-lg border p-3 text-sm mb-4"
@@ -153,7 +209,6 @@ export default function DownloadsPage() {
           </div>
         )}
 
-        {/* Add error banner */}
         {addError && (
           <div
             className="rounded-lg border p-3 text-sm mb-4"
@@ -163,11 +218,9 @@ export default function DownloadsPage() {
           </div>
         )}
 
-        {/* Loading state */}
         {loading ? (
           <p style={{ color: '#475569' }}>Loading...</p>
         ) : visibleDownloads.length === 0 ? (
-          /* Empty state */
           <EmptyState
             hasFilter={!!statusFilter || !!searchQuery}
             onNewDownload={() => setShowModal(true)}
@@ -192,17 +245,14 @@ export default function DownloadsPage() {
           <button type="submit">Add</button>
         </form>
 
-        {/* Legacy progress bar class hooks for test selectors */}
         {downloads.map((item) => {
           const pct = item.total_bytes ? Math.round((item.received_bytes / item.total_bytes) * 100) : null
           return <LegacyProgressBar key={`pb-${item.download_id}`} status={item.status} pct={pct} />
         })}
       </main>
 
-      {/* Status bar fixed at bottom */}
       <StatusBar downloads={downloads} version="0.1.0" />
 
-      {/* New download modal */}
       {showModal && (
         <NewDownloadModal
           onSubmit={handleModalSubmit}
@@ -221,33 +271,22 @@ interface EmptyStateProps {
 function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      {/* Dot-grid SVG background element */}
       <div className="relative mb-6">
         <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
-          {/* Globe outline */}
           <circle cx="60" cy="60" r="45" fill="none" stroke="#1e3a5f" strokeWidth="1.5" />
           <ellipse cx="60" cy="60" rx="45" ry="18" fill="none" stroke="#1e3a5f" strokeWidth="1" />
           <line x1="60" y1="15" x2="60" y2="105" stroke="#1e3a5f" strokeWidth="1" />
           <ellipse cx="60" cy="60" rx="28" ry="45" fill="none" stroke="#1e3a5f" strokeWidth="1" />
-          {/* Orbit */}
           <ellipse cx="60" cy="60" rx="52" ry="18" fill="none" stroke="#f59e0b" strokeWidth="1.5" opacity="0.4" transform="rotate(-20 60 60)" />
-          {/* Center A */}
           <text x="60" y="68" textAnchor="middle" fontFamily='"Space Grotesk", sans-serif' fontWeight="700" fontSize="28" fill="#1e3a5f">A</text>
         </svg>
       </div>
-
-      <p
-        className="text-lg font-semibold mb-1"
-        style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
-      >
+      <p className="text-lg font-semibold mb-1" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
         {hasFilter ? 'No downloads match' : 'No downloads yet'}
       </p>
       <p className="text-sm mb-6" style={{ color: '#475569' }}>
-        {hasFilter
-          ? 'Try changing the filter or search query'
-          : 'Start by adding a URL to download'}
+        {hasFilter ? 'Try changing the filter or search query' : 'Start by adding a URL to download'}
       </p>
-
       {!hasFilter && (
         <button
           onClick={onNewDownload}

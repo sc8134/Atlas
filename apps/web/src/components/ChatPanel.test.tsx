@@ -23,7 +23,10 @@ const baseResponse: chatApi.ChatResponse = {
 }
 
 describe('ChatPanel', () => {
-  afterEach(() => vi.clearAllMocks())
+  afterEach(() => {
+    vi.clearAllMocks()
+    sessionStorage.clear()
+  })
 
   it('renders the panel with header', () => {
     render(<ChatPanel onClose={vi.fn()} />)
@@ -45,7 +48,7 @@ describe('ChatPanel', () => {
   it('renders suggested prompts when no messages', () => {
     render(<ChatPanel onClose={vi.fn()} />)
     expect(screen.getByText('Download a YouTube video')).toBeInTheDocument()
-    expect(screen.getByText('Pause all downloads')).toBeInTheDocument()
+    expect(screen.getAllByText('Pause all downloads').length).toBeGreaterThan(0)
   })
 
   it('renders the message input', () => {
@@ -83,7 +86,7 @@ describe('ChatPanel', () => {
     const input = screen.getByLabelText('Chat message input')
     fireEvent.change(input, { target: { value: 'hello atlas' } })
     fireEvent.click(screen.getByLabelText('Send message'))
-    await waitFor(() => expect(screen.getByText('hello atlas')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('hello atlas').length).toBeGreaterThan(0))
   })
 
   it('displays AI response after sending', async () => {
@@ -92,7 +95,9 @@ describe('ChatPanel', () => {
     const input = screen.getByLabelText('Chat message input')
     fireEvent.change(input, { target: { value: 'hi' } })
     fireEvent.click(screen.getByLabelText('Send message'))
-    await waitFor(() => expect(screen.getByText('Hello! I am Atlas AI.')).toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.getAllByText('Hello! I am Atlas AI.').length).toBeGreaterThan(0),
+    )
   })
 
   it('shows download card when response includes one', async () => {
@@ -146,7 +151,10 @@ describe('ChatPanel', () => {
   it('clicking a suggested prompt sends it as a message', async () => {
     mockSend.mockResolvedValue(baseResponse)
     render(<ChatPanel onClose={vi.fn()} />)
-    fireEvent.click(screen.getByText('Pause all downloads'))
-    await waitFor(() => expect(mockSend).toHaveBeenCalledWith(expect.any(String), 'Pause all downloads'))
+    const prompts = screen.getAllByText('Pause all downloads')
+    fireEvent.click(prompts[0])
+    await waitFor(() =>
+      expect(mockSend).toHaveBeenCalledWith(expect.any(String), 'Pause all downloads'),
+    )
   })
 })

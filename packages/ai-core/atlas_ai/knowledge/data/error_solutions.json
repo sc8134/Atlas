@@ -3,11 +3,12 @@
     "id": "http_403",
     "keywords": ["403", "forbidden", "access denied", "blocked"],
     "error_pattern": "HTTP 403",
-    "cause": "The server rejected the request, usually due to missing cookies, authentication, or geographic restriction.",
+    "cause": "The server rejected the request due to missing authentication, cookies, or geographic restriction.",
     "solutions": [
-      "Try a different engine such as yt-dlp which handles cookies and headers automatically.",
-      "Check if the site requires login. Use yt-dlp with --cookies-from-browser if needed.",
-      "The content may be geo-restricted. Consider using a VPN."
+      "Try yt-dlp which handles cookies and authentication headers automatically.",
+      "Check if the site requires a login. Use yt-dlp with --cookies-from-browser if needed.",
+      "The content may be geo-restricted. Consider using a VPN.",
+      "If the link expired, try refreshing the page and copying the URL again."
     ]
   },
   {
@@ -17,94 +18,228 @@
     "cause": "The file or page at the URL no longer exists.",
     "solutions": [
       "Verify the URL is correct and the resource still exists.",
-      "Check if the link has an expiry time."
+      "Check if the link has an expiry time and try re-generating it.",
+      "Search for an alternate mirror or source of the file."
+    ]
+  },
+  {
+    "id": "http_429",
+    "keywords": ["429", "too many requests", "rate limit", "rate limited", "throttled"],
+    "error_pattern": "HTTP 429 Too Many Requests",
+    "cause": "The server is rate-limiting your requests due to too many downloads in a short period.",
+    "solutions": [
+      "Wait a few minutes before retrying.",
+      "Reduce the number of concurrent downloads from this server in Atlas Settings.",
+      "Use a different IP address or VPN if rate-limiting is IP-based.",
+      "Some sites allow authenticated users higher rate limits."
     ]
   },
   {
     "id": "ssl_error",
-    "keywords": ["ssl", "certificate", "tls", "ssl error", "ssl certificate"],
+    "keywords": ["ssl", "certificate", "tls", "ssl error", "ssl certificate", "handshake failed"],
     "error_pattern": "SSL/TLS error",
-    "cause": "SSL certificate validation failed.",
+    "cause": "SSL certificate validation failed or the TLS handshake could not complete.",
     "solutions": [
       "Ensure your system date and time are correct.",
       "The server may have an expired or self-signed certificate.",
-      "Try updating your CA certificates."
+      "Try updating your CA certificates with: pip install --upgrade certifi",
+      "On Windows, run Windows Update to get current root certificates."
     ]
   },
   {
     "id": "connection_refused",
-    "keywords": ["connection refused", "refused", "connect", "timeout", "network error"],
+    "keywords": ["connection refused", "refused", "connect", "timeout", "network error", "unreachable"],
     "error_pattern": "Connection refused or timeout",
     "cause": "The server is unreachable or the connection timed out.",
     "solutions": [
       "Check your internet connection.",
       "The server may be down. Try again later.",
-      "If behind a firewall or proxy, check your network settings."
+      "If behind a firewall or proxy, check your network settings.",
+      "Try increasing the connection timeout in Atlas Settings."
+    ]
+  },
+  {
+    "id": "geo_block",
+    "keywords": ["geo", "geo-block", "not available in your country", "region", "region locked", "geographic"],
+    "error_pattern": "Geo-blocked content",
+    "cause": "The content is not available in your geographic region.",
+    "solutions": [
+      "Use a VPN to connect through a supported region.",
+      "Check if there is an alternate version available without geo-restrictions.",
+      "Some yt-dlp options can help: use --geo-bypass or --geo-bypass-country."
+    ]
+  },
+  {
+    "id": "age_gate",
+    "keywords": ["age gate", "age restricted", "age verification", "18+", "adult content"],
+    "error_pattern": "Age gate or age-restricted content",
+    "cause": "The platform requires age verification to access this content.",
+    "solutions": [
+      "Log in to the platform in your browser and use yt-dlp with --cookies-from-browser chrome.",
+      "Provide a valid cookies.txt file to yt-dlp with --cookies cookies.txt.",
+      "Some platforms allow bypass with an authenticated account."
+    ]
+  },
+  {
+    "id": "missing_codec",
+    "keywords": ["codec", "missing codec", "codec not found", "unsupported codec", "no codec"],
+    "error_pattern": "Missing or unsupported codec",
+    "cause": "The required audio or video codec is not installed on your system.",
+    "solutions": [
+      "Install FFmpeg which includes most codecs: download from ffmpeg.org.",
+      "On Windows, install the K-Lite Codec Pack for playback codecs.",
+      "If using yt-dlp, ensure FFmpeg is in your PATH for post-processing."
     ]
   },
   {
     "id": "disk_full",
-    "keywords": ["disk", "storage", "space", "full", "no space", "out of disk"],
+    "keywords": ["disk", "storage", "space", "full", "no space", "out of disk", "disk full", "insufficient space"],
     "error_pattern": "Disk full or insufficient space",
     "cause": "The download directory does not have enough free space.",
     "solutions": [
       "Free up space on the download disk.",
-      "Change the download directory to a drive with more space in Settings."
+      "Change the download directory to a drive with more space in Atlas Settings.",
+      "Delete old or completed downloads to free space.",
+      "Use the storage manager in Atlas to check disk usage."
+    ]
+  },
+  {
+    "id": "timeout",
+    "keywords": ["timeout", "timed out", "read timeout", "connection timeout", "request timeout"],
+    "error_pattern": "Request or read timeout",
+    "cause": "The server took too long to respond or the download stalled.",
+    "solutions": [
+      "Try retrying the download; timeouts are often transient.",
+      "Check if the server is under heavy load and try at a different time.",
+      "Increase the timeout value in Atlas Settings.",
+      "Switch to aria2 engine which handles stalls better with multi-connection."
+    ]
+  },
+  {
+    "id": "dns_failure",
+    "keywords": ["dns", "dns failure", "dns error", "resolve host", "name resolution", "could not resolve"],
+    "error_pattern": "DNS resolution failure",
+    "cause": "The domain name could not be resolved to an IP address.",
+    "solutions": [
+      "Check your internet connection and DNS settings.",
+      "Try using a public DNS server like 8.8.8.8 (Google) or 1.1.1.1 (Cloudflare).",
+      "On Windows: open Command Prompt and run 'ipconfig /flushdns'.",
+      "Verify the URL is correct and the domain still exists."
+    ]
+  },
+  {
+    "id": "corrupted_partial",
+    "keywords": ["corrupted", "partial file", "corrupted partial", "resume failed", "corrupt chunk"],
+    "error_pattern": "Corrupted or unresumable partial file",
+    "cause": "The partially downloaded file is corrupted and cannot be resumed.",
+    "solutions": [
+      "Delete the .part file and restart the download from scratch.",
+      "Atlas will automatically clean up partial files on a fresh retry.",
+      "If the issue persists, try a different download engine.",
+      "Disable chunked downloading in Settings and use single-stream instead."
     ]
   },
   {
     "id": "checksum_failed",
-    "keywords": ["checksum", "hash", "corrupted", "mismatch", "integrity"],
+    "keywords": ["checksum", "hash", "corrupted", "mismatch", "integrity", "sha256", "md5"],
     "error_pattern": "Checksum or hash mismatch",
     "cause": "The downloaded file does not match the expected hash, indicating corruption.",
     "solutions": [
       "Retry the download. Network corruption is often transient.",
       "Disable checksum verification in Settings if the source does not provide hashes.",
-      "The original file on the server may be corrupted."
+      "The original file on the server may be corrupted; check with the source."
     ]
   },
   {
     "id": "engine_not_found",
-    "keywords": ["engine not found", "engine not installed", "not installed", "executable not found"],
+    "keywords": ["engine not found", "engine not installed", "not installed", "executable not found", "not in path"],
     "error_pattern": "Engine executable not found",
     "cause": "The selected engine binary is not installed or not in the system PATH.",
     "solutions": [
       "For yt-dlp: install with 'pip install yt-dlp' or download from yt-dlp.org.",
       "For aria2: download from aria2.github.io and place aria2c in your PATH.",
-      "Set the engine path manually in Settings or switch to the HTTP engine."
+      "Set the engine path manually in Atlas Settings or switch to the HTTP engine.",
+      "Restart Atlas after installing a new engine so it can detect the executable."
     ]
   },
   {
     "id": "unsupported_url",
-    "keywords": ["unsupported", "unsupported url", "not recognized", "invalid url"],
+    "keywords": ["unsupported", "unsupported url", "not recognized", "invalid url", "invalid scheme"],
     "error_pattern": "Unsupported URL",
     "cause": "The URL scheme or site is not supported by the selected engine.",
     "solutions": [
       "Try switching to yt-dlp which supports over 1000 sites.",
       "Make sure the URL starts with http:// or https://.",
-      "Verify the URL is complete and correctly formatted."
+      "Verify the URL is complete and correctly formatted.",
+      "Check the Atlas knowledge base for engine recommendations for this site."
     ]
   },
   {
     "id": "queue_stuck",
-    "keywords": ["stuck", "frozen", "not moving", "not progressing", "queue stuck"],
+    "keywords": ["stuck", "frozen", "not moving", "not progressing", "queue stuck", "not processing"],
     "error_pattern": "Queue not processing",
     "cause": "The download queue may have stalled due to a failed engine process or resource exhaustion.",
     "solutions": [
       "Pause all downloads and resume them.",
       "Restart the Atlas service from the system tray.",
-      "Check the logs for error details."
+      "Check the logs for error details.",
+      "Increase max concurrent downloads if the queue is backing up."
     ]
   },
   {
     "id": "slow_speed",
-    "keywords": ["slow", "speed", "slow download", "0 bytes", "zero speed"],
+    "keywords": ["slow", "speed", "slow download", "0 bytes", "zero speed", "low speed"],
     "error_pattern": "Very slow download speed",
     "cause": "Network congestion, server throttling, or speed limits applied by Atlas.",
     "solutions": [
       "Check if a speed limit is set in Atlas Settings and increase or remove it.",
       "Try aria2 engine which uses multi-connection downloads for better speed.",
-      "Verify your internet connection speed."
+      "Verify your internet connection speed.",
+      "Reduce concurrent downloads to give each one more bandwidth."
+    ]
+  },
+  {
+    "id": "authentication_required",
+    "keywords": ["login required", "authentication required", "must be logged in", "sign in required", "401"],
+    "error_pattern": "Authentication required",
+    "cause": "The site requires you to be logged in to download this content.",
+    "solutions": [
+      "Log in to the site in your browser and use yt-dlp with --cookies-from-browser chrome.",
+      "Export cookies from your browser to a cookies.txt file and pass it to the engine.",
+      "Check if a free account grants download access."
+    ]
+  },
+  {
+    "id": "file_permission_denied",
+    "keywords": ["permission denied", "access denied write", "cannot write", "write error", "permission error"],
+    "error_pattern": "File write permission denied",
+    "cause": "Atlas does not have write permissions to the download directory.",
+    "solutions": [
+      "Change the download directory in Atlas Settings to a folder you own.",
+      "On Windows, run Atlas as Administrator or adjust folder permissions.",
+      "Check that the antivirus is not blocking file writes."
+    ]
+  },
+  {
+    "id": "http_500",
+    "keywords": ["500", "internal server error", "server error", "502", "503", "bad gateway"],
+    "error_pattern": "HTTP 5xx Server Error",
+    "cause": "The server is experiencing an internal error or is temporarily unavailable.",
+    "solutions": [
+      "Wait and retry the download. Server errors are often temporary.",
+      "Check the site status page or social media for outage announcements.",
+      "Try a mirror or alternate source if available."
+    ]
+  },
+  {
+    "id": "disk_io_error",
+    "keywords": ["io error", "read error", "write error", "i/o error", "disk error", "disk failure"],
+    "error_pattern": "Disk I/O error",
+    "cause": "A hardware-level error occurred while reading or writing to disk.",
+    "solutions": [
+      "Check the disk for errors using Windows CHKDSK or Linux fsck.",
+      "Change the download directory to a healthy drive.",
+      "If the drive is failing, back up your data immediately."
     ]
   }
 ]

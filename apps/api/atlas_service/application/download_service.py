@@ -7,6 +7,7 @@ import heapq
 import time
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from my_engine.engine import EngineRequest, ProgressReport, TransferStatus
@@ -42,6 +43,15 @@ PRIORITY_ORDER: dict[DownloadPriority, int] = {
 logger = get_logger("downloads")
 
 
+@dataclass(frozen=True, slots=True)
+class QueueMetrics:
+    """Live snapshot of queue health statistics."""
+
+    active_workers: int
+    queued_items: int
+    average_wait_seconds: float
+
+
 class DownloadService:
     """Coordinates the download lifecycle on top of the repository and engines."""
 
@@ -66,6 +76,54 @@ class DownloadService:
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._counter = 0
         self._progress: dict[str, dict[str, object]] = {}
+        self._enqueue_times: dict[str, float] = {}
+        self._completed_wait_times: list[float] = []
+
+    def get_metrics(self) -> QueueMetrics:
+        """Return a live snapshot of queue metrics."""
+        recent = self._completed_wait_times[-100:] if self._completed_wait_times else []
+        avg_wait = sum(recent) / len(recent) if recent else 0.0
+        return QueueMetrics(
+            active_workers=len(self._tasks),
+            queued_items=len(self._pending),
+            average_wait_seconds=avg_wait,
+        )
+
+    def pause_all(self) -> int:
+        """Pause every active or pending download. Returns count affected."""
+        affected = 0
+        for download in self._repository.list_all():
+            if download.status in PAUSABLE_STATUSES:
+                try:
+                    self.pause(download.download_id)
+                    affected += 1
+                except DownloadStateError:
+                    pass
+        return affected
+
+    def resume_all(self) -> int:
+        """Resume every paused download. Returns count affected."""
+        affected = 0
+        for download in self._repository.list_all():
+            if download.status is DownloadStatus.PAUSED:
+                try:
+                    self.resume(download.download_id)
+                    affected += 1
+                except DownloadStateError:
+                    pass
+        return affected
+
+    def clear_queue(self) -> int:
+        """Cancel every pending download (not downloading). Returns count affected."""
+        affected = 0
+        for download in self._repository.list_all():
+            if download.status is DownloadStatus.PENDING:
+                try:
+                    self.cancel(download.download_id)
+                    affected += 1
+                except DownloadStateError:
+                    pass
+        return affected
 
     def list_downloads(self, status: str | None = None) -> Sequence[Download]:
         all_downloads = self._repository.list_all()
@@ -115,6 +173,7 @@ class DownloadService:
         )
         self._repository.add(download)
         self._enqueue_id(download.download_id, priority)
+        self._enqueue_times[download.download_id] = time.monotonic()
         if self._bandwidth is not None:
             self._bandwidth.register_download(download.download_id)
         self._dispatch()
@@ -240,6 +299,12 @@ class DownloadService:
 
     async def _execute(self, download_id: str) -> None:
         """Run one download to a terminal state or a pause."""
+        enqueue_time = self._enqueue_times.pop(download_id, None)
+        if enqueue_time is not None:
+            wait = time.monotonic() - enqueue_time
+            self._completed_wait_times.append(wait)
+            if len(self._completed_wait_times) > 1000:
+                self._completed_wait_times = self._completed_wait_times[-1000:]
         download = self._repository.get(download_id)
         settings = self._settings.current()
         try:

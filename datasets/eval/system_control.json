@@ -1,0 +1,22 @@
+[
+  {"input": "atlas pause all active downloads now", "intent": "system_control"},
+  {"input": "atlas resume all paused downloads", "intent": "system_control"},
+  {"input": "atlas clear everything from queue", "intent": "system_control"},
+  {"input": "atlas how many downloads are currently running", "intent": "system_control"},
+  {"input": "atlas set speed cap to 2mb per second", "intent": "system_control"},
+  {"input": "atlas remove speed cap", "intent": "system_control"},
+  {"input": "atlas set engine preference to aria2c", "intent": "system_control"},
+  {"input": "atlas set download concurrency to 6", "intent": "system_control"},
+  {"input": "atlas bump this download to critical priority", "intent": "system_control"},
+  {"input": "atlas change download folder to C:/NewFolder", "intent": "system_control"},
+  {"input": "atlas how is your service health", "intent": "system_control"},
+  {"input": "atlas show me system status", "intent": "system_control"},
+  {"input": "atlas are there workers available", "intent": "system_control"},
+  {"input": "atlas what is average wait time in queue", "intent": "system_control"},
+  {"input": "atlas detect all engines right now", "intent": "system_control"},
+  {"input": "atlas what version is running", "intent": "system_control"},
+  {"input": "atlas set retry attempts to 4", "intent": "system_control"},
+  {"input": "atlas turn off organize by category", "intent": "system_control"},
+  {"input": "atlas how long have items been queued", "intent": "system_control"},
+  {"input": "atlas show queue length", "intent": "system_control"}
+]

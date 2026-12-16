@@ -138,12 +138,16 @@ export default function Sidebar({ engines, storageUsedBytes, storageTotalBytes, 
                 key={eng.name}
                 className="flex items-center gap-2 px-2 py-1 rounded text-xs"
                 style={{ backgroundColor: '#0d1f3c' }}
+                title={!eng.available ? `${eng.name} is not installed` : eng.name}
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: eng.available ? '#10b981' : '#334155' }}
+                  style={{ backgroundColor: eng.available ? '#10b981' : '#f59e0b' }}
                 />
                 <span style={{ color: '#94a3b8' }}>{eng.name}</span>
+                {!eng.available && (
+                  <span className="ml-auto text-[8px]" style={{ color: '#f59e0b' }}>!</span>
+                )}
               </div>
             ))
           )}

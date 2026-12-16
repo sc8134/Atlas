@@ -1,0 +1,22 @@
+[
+  {"input": "get this file from https://evaltest.com/archive.zip", "intent": "download_file"},
+  {"input": "i want to grab https://evaltest.com/video.mp4 please", "intent": "download_file"},
+  {"input": "atlas please fetch https://evaltest.com/data.csv right now", "intent": "download_file"},
+  {"input": "pull https://evaltest.com/image.png to my machine", "intent": "download_file"},
+  {"input": "atlas snag this https://evaltest.com/package.msi", "intent": "download_file"},
+  {"input": "get this youtube video https://youtube.com/watch?v=eval01 in 720p", "intent": "download_file"},
+  {"input": "fetch https://evaltest.com/book.epub with high priority", "intent": "download_file"},
+  {"input": "atlas dl this iso https://evaltest.com/ubuntu.iso urgently", "intent": "download_file"},
+  {"input": "queue https://evaltest.com/resource.tar.gz for download", "intent": "download_file"},
+  {"input": "atlas i need https://evaltest.com/firmware.bin downloaded asap", "intent": "download_file"},
+  {"input": "dwnload https://evaltest.com/file.zip for me", "intent": "download_file"},
+  {"input": "atlas enqueue this https://evaltest.com/dataset.zip", "intent": "download_file"},
+  {"input": "retrieve https://evaltest.com/article.pdf", "intent": "download_file"},
+  {"input": "grab audio-only from https://youtube.com/watch?v=eval02", "intent": "download_file"},
+  {"input": "atlas please save https://evaltest.com/song.mp3", "intent": "download_file"},
+  {"input": "use yt-dlp for https://vimeo.com/eval999", "intent": "download_file"},
+  {"input": "get this 4k video from https://youtube.com/watch?v=eval4k", "intent": "download_file"},
+  {"input": "atlas add https://evaltest.com/update.pkg to queue", "intent": "download_file"},
+  {"input": "atlas i really need https://evaltest.com/critical.zip downloaded now", "intent": "download_file"},
+  {"input": "atlas transfer https://evaltest.com/model.bin to my downloads", "intent": "download_file"}
+]

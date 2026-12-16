@@ -1,23 +1,31 @@
-"""Adapter that drives the external MY-DL command line tool.
+"""Adapter that drives the MY-DL CLI tool.
 
-MY-DL is a separate runtime owned outside this repository. This module is the
-integration boundary: it resolves the executable, reports honest availability,
-and executes the documented command contract when the tool is present. When the
-executable is missing the engine answers `available=False` and every transfer
-attempt fails with an explicit message instead of pretending to work.
+MY-DL is an embedded Python downloader (my_dl.cli) owned by this package.
+This module is the integration boundary: it resolves the executable,
+reports honest availability, spawns the process, and streams parsed
+progress events back to the caller.
 
-Documented command contract, version 1:
+Documented command contract (version 1):
 
+    my-dl download <url> --output <absolute path> [--format <code>]
     my-dl --version
-    my-dl download <url> --output <absolute path>
 
-Exit code zero means the file exists at the output path.
+Progress: one JSON object per line on stdout.
+  {"type": "progress", "percent": 45.2, "speed": 102400, "eta": 10.5,
+   "filename": "file.zip", "received_bytes": 45200, "total_bytes": 100000}
+
+Exit codes:
+  0  success
+  1  error
+  2  cancelled (SIGTERM received or user requested pause)
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 import shutil
+import sys
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,21 +49,54 @@ class CommandOutcome:
 CommandRunner = Callable[[Sequence[str]], Awaitable[CommandOutcome]]
 
 
+def _embedded_cli_path() -> Path:
+    """Return the path to the embedded my_dl/cli.py module."""
+    return Path(__file__).parent / "cli.py"
+
+
 def locate_my_dl(executable: str | None) -> Path | None:
-    """Resolve the MY-DL executable, explicit path first then PATH lookup."""
+    """Resolve the MY-DL executable.
+
+    Priority order:
+    1. Explicit path supplied in settings.
+    2. 'my-dl' on PATH.
+    3. The embedded cli.py script inside this package (always available).
+    """
     if executable:
         candidate = Path(executable).expanduser()
         if candidate.is_file():
             return candidate
         return None
     found = shutil.which("my-dl")
-    return Path(found) if found else None
+    if found:
+        return Path(found)
+    embedded = _embedded_cli_path()
+    if embedded.is_file():
+        return embedded
+    return None
+
+
+def _build_command(executable: Path, request: EngineRequest) -> list[str]:
+    """Build the subprocess argv for a download request."""
+    embedded = _embedded_cli_path()
+    if executable == embedded:
+        cmd = [sys.executable, str(executable)]
+    else:
+        cmd = [str(executable)]
+    cmd += ["download", request.url, "--output", str(request.destination)]
+    if request.format_option:
+        cmd += ["--format", request.format_option]
+    return cmd
 
 
 class MyDlCliEngine:
     """Engine implementation that delegates transfers to MY-DL."""
 
-    def __init__(self, executable: str | None = None, runner: CommandRunner | None = None) -> None:
+    def __init__(
+        self,
+        executable: str | None = None,
+        runner: CommandRunner | None = None,
+    ) -> None:
         self._executable = executable
         self._runner: CommandRunner = runner or self._run_command
 
@@ -78,31 +119,32 @@ class MyDlCliEngine:
                 status=TransferStatus.FAILED,
                 received_bytes=0,
                 total_bytes=None,
-                error="MY-DL executable was not found, set its path in Atlas settings",
+                error="MY-DL executable was not found; set its path in Atlas settings",
             )
         destination = request.destination
         destination.parent.mkdir(parents=True, exist_ok=True)
-        command = [
-            str(executable),
-            "download",
-            request.url,
-            "--output",
-            str(destination),
-        ]
+        command = _build_command(executable, request)
         outcome = await self._runner(command)
-        if outcome.return_code != 0:
-            detail_lines = outcome.output.strip().splitlines()
-            detail = detail_lines[-1] if detail_lines else (
-                f"MY-DL exited with code {outcome.return_code}"
+
+        if outcome.return_code == 2:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=None,
+                error="download was cancelled",
             )
+
+        if outcome.return_code != 0:
+            error_message = _extract_error(outcome.output)
             destination.unlink(missing_ok=True)
             return EngineResult(
                 status=TransferStatus.FAILED,
                 received_bytes=0,
                 total_bytes=None,
-                error=detail,
+                error=error_message,
             )
-        received = destination.stat().st_size
+
+        received = destination.stat().st_size if destination.is_file() else 0
         if on_progress is not None:
             on_progress(ProgressReport(received, None))
         return EngineResult(
@@ -121,3 +163,106 @@ class MyDlCliEngine:
         output = stdout.decode("utf-8", errors="replace")
         return_code = process.returncode if process.returncode is not None else -1
         return CommandOutcome(return_code=return_code, output=output)
+
+    async def download_with_progress(
+        self,
+        request: EngineRequest,
+        on_progress: Callable[[ProgressReport], None] | None = None,
+    ) -> EngineResult:
+        """Spawn MY-DL and stream progress events as they arrive.
+
+        Unlike the basic download() method, this reads stdout line by line
+        and calls on_progress for every progress event so the UI can update
+        in near real time without waiting for the full transfer to finish.
+        """
+        executable = locate_my_dl(self._executable)
+        if executable is None:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=None,
+                error="MY-DL executable was not found; set its path in Atlas settings",
+            )
+        request.destination.parent.mkdir(parents=True, exist_ok=True)
+        command = _build_command(executable, request)
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
+        )
+        received_bytes = 0
+        total_bytes: int | None = None
+        output_lines: list[str] = []
+        assert process.stdout is not None
+        async for raw_line in process.stdout:
+            line = raw_line.decode("utf-8", errors="replace").strip()
+            output_lines.append(line)
+            event = _parse_progress_line(line)
+            if event is None:
+                continue
+            evt_type = event.get("type")
+            if evt_type == "progress" and on_progress is not None:
+                rb_raw = event.get("received_bytes") or 0
+                rb = int(str(rb_raw))
+                tb_raw = event.get("total_bytes")
+                tb = int(str(tb_raw)) if tb_raw is not None else None
+                received_bytes = rb
+                total_bytes = tb
+                on_progress(ProgressReport(rb, tb))
+            elif evt_type == "complete":
+                rb_raw2 = event.get("received_bytes") or 0
+                received_bytes = int(str(rb_raw2))
+                tb_raw2 = event.get("total_bytes")
+                total_bytes = int(str(tb_raw2)) if tb_raw2 is not None else None
+        return_code = await process.wait()
+        if return_code == 2:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=received_bytes,
+                total_bytes=total_bytes,
+                error="download was cancelled",
+            )
+        if return_code != 0:
+            error_message = _extract_error("\n".join(output_lines))
+            request.destination.unlink(missing_ok=True)
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=total_bytes,
+                error=error_message,
+            )
+        final_size = (
+            request.destination.stat().st_size
+            if request.destination.is_file()
+            else received_bytes
+        )
+        return EngineResult(
+            status=TransferStatus.COMPLETED,
+            received_bytes=final_size,
+            total_bytes=total_bytes,
+        )
+
+
+def _parse_progress_line(line: str) -> dict[str, object] | None:
+    """Parse one stdout line from MY-DL. Returns None for non-JSON lines."""
+    line = line.strip()
+    if not line.startswith("{"):
+        return None
+    try:
+        return json.loads(line)
+    except (json.JSONDecodeError, ValueError):
+        return None
+
+
+def _extract_error(output: str) -> str:
+    """Find the most useful error message from MY-DL output."""
+    for line in reversed(output.strip().splitlines()):
+        event = _parse_progress_line(line)
+        if event and event.get("type") == "error":
+            msg = event.get("message")
+            if isinstance(msg, str):
+                return msg
+    lines = [line for line in output.strip().splitlines() if line.strip()]
+    if lines:
+        return lines[-1]
+    return "MY-DL exited with an error"

@@ -5,9 +5,11 @@ Usage:
 
 The script loads all six intent datasets from datasets/, trains a
 scikit-learn Pipeline (TF-IDF features + calibrated LinearSVC), prints
-the cross-validated accuracy, and saves the model to
-packages/ai-core/atlas_ai/nlp/model/intent_classifier.joblib.
+the cross-validated accuracy and the held-out eval accuracy, and saves
+the model to packages/ai-core/atlas_ai/nlp/model/intent_classifier.joblib.
 
+A completely separate eval set lives under datasets/eval/ (one file per
+intent). Those examples are never used for training or cross-validation.
 Run this script before building the PyInstaller executable so the trained
 model is available for bundling.
 """
@@ -18,8 +20,6 @@ import json
 import sys
 from pathlib import Path
 
-# Extend sys.path before importing project packages so the script works
-# both from an installed editable package and a bare source checkout.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "packages" / "ai-core"))
 sys.path.insert(0, str(_REPO_ROOT / "apps" / "api"))
@@ -27,10 +27,12 @@ sys.path.insert(0, str(_REPO_ROOT / "apps" / "api"))
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH, IntentClassifier, _build_pipeline  # noqa: E402
 from atlas_ai.nlp.features import build_feature_union  # noqa: F401, E402
 from atlas_ai.nlp.preprocessing import preprocess_to_string  # noqa: E402
-from sklearn.model_selection import cross_val_score, train_test_split  # noqa: E402
+from sklearn.model_selection import cross_val_score  # noqa: E402
 
 REPO_ROOT = _REPO_ROOT
 DATASET_DIR = REPO_ROOT / "datasets"
+EVAL_DIR = REPO_ROOT / "datasets" / "eval"
+
 DATASET_FILES = [
     "greetings.json",
     "download_commands.json",
@@ -39,6 +41,15 @@ DATASET_FILES = [
     "system_commands.json",
     "troubleshooting_commands.json",
 ]
+
+EVAL_FILES: dict[str, str] = {
+    "greet.json": "greet",
+    "download_file.json": "download_file",
+    "media_action.json": "media_action",
+    "search_content.json": "search_content",
+    "system_control.json": "system_control",
+    "troubleshoot.json": "troubleshoot",
+}
 
 
 def load_datasets() -> tuple[list[str], list[str]]:
@@ -60,25 +71,51 @@ def load_datasets() -> tuple[list[str], list[str]]:
     return texts, labels
 
 
+def load_eval_set() -> tuple[list[str], list[str]]:
+    """Load the held-out eval examples. Returns (texts, labels)."""
+    texts: list[str] = []
+    labels: list[str] = []
+    if not EVAL_DIR.exists():
+        return texts, labels
+    for filename, _intent in EVAL_FILES.items():
+        path = EVAL_DIR / filename
+        if not path.exists():
+            print(f"WARNING: Eval file not found: {path}", file=sys.stderr)
+            continue
+        with path.open(encoding="utf-8") as fh:
+            entries = json.load(fh)
+        for entry in entries:
+            texts.append(entry["input"])
+            labels.append(entry["intent"])
+        print(f"Loaded {len(entries)} eval examples from {filename}")
+    return texts, labels
+
+
 def main() -> None:
     """Main training entry point."""
-    print("Loading datasets...")
+    print("Loading training datasets...")
     texts, labels = load_datasets()
     if not texts:
         print("ERROR: No dataset entries found. Aborting.", file=sys.stderr)
         sys.exit(1)
 
-    print(f"\nTotal examples: {len(texts)}")
+    print(f"\nTotal training examples: {len(texts)}")
     intent_counts: dict[str, int] = {}
     for label in labels:
         intent_counts[label] = intent_counts.get(label, 0) + 1
     for intent, count in sorted(intent_counts.items()):
         print(f"  {intent}: {count} examples")
 
-    print("\nRunning 5-fold cross-validation...")
+    min_count = min(intent_counts.values()) if intent_counts else 0
+    cv_folds = min(5, min_count)
+    if cv_folds < 2:
+        print("WARNING: Too few examples per class for cross-validation.", file=sys.stderr)
+        cv_folds = 2
+
+    print(f"\nRunning {cv_folds}-fold cross-validation...")
     processed = [preprocess_to_string(t, keep_stop_words=True) for t in texts]
     pipeline = _build_pipeline()
-    cv_scores = cross_val_score(pipeline, processed, labels, cv=5, scoring="accuracy")
+    cv_scores = cross_val_score(pipeline, processed, labels, cv=cv_folds, scoring="accuracy")
     mean_cv = cv_scores.mean()
     print(f"Cross-validation accuracy: {cv_scores}")
     print(f"Mean CV accuracy: {mean_cv:.4f} ({mean_cv * 100:.1f}%)")
@@ -89,34 +126,45 @@ def main() -> None:
             file=sys.stderr,
         )
 
-    print("\nTraining final model on full dataset...")
+    print("\nTraining final model on full training dataset...")
     classifier = IntentClassifier.train(texts, labels)
 
-    print("\nValidation split (10% held-out):")
-    x_train, x_val, y_train, y_val = train_test_split(
-        texts, labels, test_size=0.10, random_state=42, stratify=labels
-    )
-    val_classifier = IntentClassifier.train(x_train, y_train)
-    correct = sum(
-        1
-        for text, true_label in zip(x_val, y_val, strict=False)
-        if val_classifier.predict(text).raw_intent == true_label
-    )
-    val_accuracy = correct / len(y_val) if y_val else 0.0
-    print(f"Held-out validation accuracy: {val_accuracy:.4f} ({val_accuracy * 100:.1f}%)")
-
-    if val_accuracy < 0.90:
-        print(
-            f"WARNING: Held-out accuracy {val_accuracy:.4f} is below 0.90 target.",
-            file=sys.stderr,
+    print("\nLoading held-out eval set...")
+    eval_texts, eval_labels = load_eval_set()
+    if eval_texts:
+        print(f"Eval set size: {len(eval_texts)} examples")
+        correct = sum(
+            1
+            for t, true_label in zip(eval_texts, eval_labels, strict=False)
+            if classifier.predict(t).raw_intent == true_label
         )
+        eval_accuracy = correct / len(eval_labels)
+        print(f"Held-out eval accuracy: {eval_accuracy:.4f} ({eval_accuracy * 100:.1f}%)")
+
+        per_intent: dict[str, list[int]] = {}
+        for t, true_label in zip(eval_texts, eval_labels, strict=False):
+            pred = classifier.predict(t).raw_intent
+            per_intent.setdefault(true_label, []).append(1 if pred == true_label else 0)
+        for intent, results in sorted(per_intent.items()):
+            acc = sum(results) / len(results) if results else 0.0
+            print(f"  {intent}: {acc * 100:.0f}% ({sum(results)}/{len(results)})")
+
+        if eval_accuracy < 0.92:
+            print(
+                f"WARNING: Held-out eval accuracy {eval_accuracy:.4f} is below the 0.92 target.",
+                file=sys.stderr,
+            )
+    else:
+        print("No eval examples found; skipping eval accuracy report.")
+        eval_accuracy = 0.0
 
     model_path = DEFAULT_MODEL_PATH
     print(f"\nSaving model to {model_path}...")
     classifier.save(model_path)
     print("Model saved successfully.")
     print(f"\nFinal mean CV accuracy: {mean_cv * 100:.1f}%")
-    print(f"Held-out validation accuracy: {val_accuracy * 100:.1f}%")
+    if eval_texts:
+        print(f"Held-out eval accuracy: {eval_accuracy * 100:.1f}%")
 
 
 if __name__ == "__main__":

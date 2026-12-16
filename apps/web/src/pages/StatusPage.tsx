@@ -10,10 +10,12 @@ function formatUptime(seconds: number): string {
   return `${s}s`
 }
 
-interface ActivityItem {
-  id: string
-  message: string
-  time: string
+async function refreshEngines(): Promise<EngineStatus[]> {
+  const url = `${window.location.origin}/api/v1/engines/refresh`
+  const res = await fetch(url, { credentials: 'same-origin' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data = (await res.json()) as { engines: EngineStatus[] }
+  return data.engines
 }
 
 export default function StatusPage() {
@@ -21,6 +23,8 @@ export default function StatusPage() {
   const [engines, setEngines] = useState<EngineStatus[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshMsg, setRefreshMsg] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -39,23 +43,33 @@ export default function StatusPage() {
         }
       })
 
-    // Engines are supplementary - a failure here does not block the page
     try {
       listEngines()
         .then((engs) => {
           if (!cancelled) setEngines(engs)
         })
-        .catch(() => {
-          // Not critical; engine section simply stays empty
-        })
+        .catch(() => {})
     } catch {
-      // listEngines may be absent in test environments
+      // Not available in all environments
     }
 
-    return () => {
-      cancelled = true
-    }
+    return () => { cancelled = true }
   }, [])
+
+  async function handleRefreshEngines() {
+    setRefreshing(true)
+    setRefreshMsg(null)
+    try {
+      const updated = await refreshEngines()
+      setEngines(updated)
+      setRefreshMsg('Engines refreshed.')
+    } catch {
+      setRefreshMsg('Refresh failed.')
+    } finally {
+      setRefreshing(false)
+      setTimeout(() => setRefreshMsg(null), 3000)
+    }
+  }
 
   if (loading) {
     return (
@@ -80,39 +94,28 @@ export default function StatusPage() {
 
   if (!health) return null
 
-  // Minimal activity feed from health data
-  const activity: ActivityItem[] = [
+  const activity = [
     { id: '1', message: `Service started (${health.service} v${health.version})`, time: 'on boot' },
     { id: '2', message: 'API listening on loopback port', time: 'on boot' },
   ]
 
   return (
     <div className="pt-20 pb-20 px-6 page-fade">
-      {/* Page heading */}
       <div className="mb-6">
-        <h1
-          className="text-xl font-bold"
-          style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
-        >
+        <h1 className="text-xl font-bold" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
           Service Status
         </h1>
         <p className="text-sm" style={{ color: '#475569' }}>System health and engine availability</p>
       </div>
 
       {/* Service health card */}
-      <div
-        className="rounded-xl border p-5 mb-6"
-        style={{ background: 'linear-gradient(135deg, #141e33 0%, #0f172a 100%)', borderColor: '#1e3a5f' }}
-      >
+      <div className="rounded-xl border p-5 mb-6" style={{ background: 'linear-gradient(135deg, #141e33 0%, #0f172a 100%)', borderColor: '#1e3a5f' }}>
         <div className="flex items-center gap-2 mb-4">
           <span
             className="w-2 h-2 rounded-full status-pulse-active"
             style={{ backgroundColor: health.status === 'ok' ? '#10b981' : '#ef4444' }}
           />
-          <h2
-            className="text-sm font-semibold"
-            style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
-          >
+          <h2 className="text-sm font-semibold" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
             Atlas Service
           </h2>
         </div>
@@ -127,12 +130,26 @@ export default function StatusPage() {
       {/* Engine cards */}
       {engines.length > 0 && (
         <div className="mb-6">
-          <h2
-            className="text-xs font-semibold tracking-widest mb-3"
-            style={{ color: '#475569' }}
-          >
-            ENGINES
-          </h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-xs font-semibold tracking-widest" style={{ color: '#475569' }}>
+              ENGINES
+            </h2>
+            <button
+              onClick={handleRefreshEngines}
+              disabled={refreshing}
+              className="text-xs px-2.5 py-1 rounded border transition-colors"
+              style={{
+                borderColor: '#1e3a5f',
+                color: refreshing ? '#334155' : '#94a3b8',
+                backgroundColor: '#0d1f3c',
+              }}
+            >
+              {refreshing ? 'Refreshing...' : 'Refresh Engines'}
+            </button>
+          </div>
+          {refreshMsg && (
+            <p className="text-xs mb-2" style={{ color: '#10b981' }}>{refreshMsg}</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {engines.map((eng) => (
               <EngineCard key={eng.name} engine={eng} />
@@ -141,24 +158,15 @@ export default function StatusPage() {
         </div>
       )}
 
-      {/* Recent activity feed */}
+      {/* Recent activity */}
       <div>
-        <h2
-          className="text-xs font-semibold tracking-widest mb-3"
-          style={{ color: '#475569' }}
-        >
+        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#475569' }}>
           RECENT ACTIVITY
         </h2>
-        <div
-          className="rounded-xl border divide-y"
-          style={{ borderColor: '#1e3a5f' }}
-        >
+        <div className="rounded-xl border divide-y" style={{ borderColor: '#1e3a5f' }}>
           {activity.map((item) => (
             <div key={item.id} className="flex items-center gap-3 px-4 py-3">
-              <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: '#06b6d4' }}
-              />
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: '#06b6d4' }} />
               <span className="text-sm flex-1" style={{ color: '#94a3b8' }}>{item.message}</span>
               <span className="text-xs" style={{ color: '#334155' }}>{item.time}</span>
             </div>
@@ -189,36 +197,60 @@ function InfoCell({ label, value, accent }: InfoCellProps) {
   )
 }
 
-function EngineCard({ engine }: { engine: EngineStatus }) {
+interface EngineCardExtended extends EngineStatus {
+  install_tip?: string | null
+}
+
+function EngineCard({ engine }: { engine: EngineCardExtended }) {
+  const [showTip, setShowTip] = useState(false)
+
   return (
     <div
-      className="rounded-xl border p-4"
-      style={{
-        background: 'linear-gradient(135deg, #111827 0%, #0f1829 100%)',
-        borderColor: '#1e3a5f',
-      }}
+      className="rounded-xl border p-4 relative"
+      style={{ background: 'linear-gradient(135deg, #111827 0%, #0f1829 100%)', borderColor: '#1e3a5f' }}
     >
       <div className="flex items-center gap-2 mb-2">
+        {/* Green dot for available, amber warning dot for unavailable */}
         <span
-          className="w-2 h-2 rounded-full"
-          style={{ backgroundColor: engine.available ? '#10b981' : '#334155' }}
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ backgroundColor: engine.available ? '#10b981' : '#f59e0b' }}
         />
-        <span
-          className="text-sm font-semibold"
-          style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
-        >
+        <span className="text-sm font-semibold" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
           {engine.name}
         </span>
         <span
           className="ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded"
           style={{
-            backgroundColor: engine.available ? 'rgba(16,185,129,0.15)' : 'rgba(51,65,85,0.5)',
-            color: engine.available ? '#10b981' : '#475569',
+            backgroundColor: engine.available ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
+            color: engine.available ? '#10b981' : '#f59e0b',
           }}
         >
           {engine.available ? 'Online' : 'Offline'}
         </span>
+        {/* Info button when engine is offline and has install tip */}
+        {!engine.available && engine.install_tip && (
+          <button
+            className="ml-1 w-4 h-4 rounded-full text-[9px] flex items-center justify-center shrink-0"
+            style={{ backgroundColor: '#1e3a5f', color: '#94a3b8', fontWeight: 700 }}
+            onClick={() => setShowTip((v) => !v)}
+            aria-label={`Install tip for ${engine.name}`}
+            title={engine.install_tip}
+          >
+            ?
+          </button>
+        )}
       </div>
+
+      {/* Install tip tooltip */}
+      {!engine.available && engine.install_tip && showTip && (
+        <div
+          className="text-xs mt-1 px-2 py-1.5 rounded border"
+          style={{ backgroundColor: '#0d1f3c', borderColor: '#f59e0b44', color: '#94a3b8' }}
+        >
+          {engine.install_tip}
+        </div>
+      )}
+
       {engine.capabilities.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {engine.capabilities.map((cap) => (

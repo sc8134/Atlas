@@ -1,0 +1,22 @@
+[
+  {"input": "hey atlas just started", "intent": "greet"},
+  {"input": "good morning atlas time to work", "intent": "greet"},
+  {"input": "hi atlas checking in", "intent": "greet"},
+  {"input": "atlas hello are you ready today", "intent": "greet"},
+  {"input": "heyyy atlas whats up", "intent": "greet"},
+  {"input": "good afternoon atlas how are you", "intent": "greet"},
+  {"input": "atlas i'm back ready to go", "intent": "greet"},
+  {"input": "ohh hello atlas", "intent": "greet"},
+  {"input": "atlas hello good to see you", "intent": "greet"},
+  {"input": "atlas are you awake today", "intent": "greet"},
+  {"input": "atlas sup ready", "intent": "greet"},
+  {"input": "good evening atlas let's download", "intent": "greet"},
+  {"input": "heya atlas hope you're doing well", "intent": "greet"},
+  {"input": "atlas hey how are things", "intent": "greet"},
+  {"input": "hi atlas first time user here", "intent": "greet"},
+  {"input": "atlas good morning ready to help me", "intent": "greet"},
+  {"input": "atlas i just launched you", "intent": "greet"},
+  {"input": "atlas hello from a new session", "intent": "greet"},
+  {"input": "atlas good night one last thing", "intent": "greet"},
+  {"input": "yooo atlas whats happening", "intent": "greet"}
+]

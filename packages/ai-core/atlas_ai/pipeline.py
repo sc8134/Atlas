@@ -7,11 +7,12 @@ pipeline and returns a structured PipelineResult with no FastAPI imports.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from atlas_ai.conversation.session import ConversationSession
-from atlas_ai.conversation.slots import extract_slots
+from atlas_ai.conversation.slots import Slots, extract_slots
 from atlas_ai.conversation.store import SessionStore
 from atlas_ai.knowledge.store import KnowledgeStore
 from atlas_ai.memory.long_term import LongTermMemory
@@ -20,6 +21,30 @@ from atlas_ai.routing.actions import AtlasAction
 from atlas_ai.routing.router import RoutingEngine
 
 logger = logging.getLogger(__name__)
+
+_SAME_LINK_RE = re.compile(
+    r"\b(do the same|same thing|same for|repeat|again|also)\b",
+    re.I,
+)
+
+
+def _resolve_context_references(
+    message: str,
+    slots: Slots,
+    session: ConversationSession,
+) -> Slots:
+    """Fill empty slots from session history when the user refers back.
+
+    Handles phrases like 'do the same for this link' or 'also download this'.
+    When the user says 'do the same' without a new URL, the previous URL is
+    reused from the session context.
+    """
+    lower = message.lower()
+    if _SAME_LINK_RE.search(lower) and not slots.url and session.slots.url:
+        new_url = extract_slots(message).url
+        if not new_url:
+            slots.url = session.slots.url
+    return slots
 
 
 @dataclass
@@ -75,7 +100,10 @@ class AIPipeline:
         session = self._sessions.get_or_create(session_id)
         session.add_message("user", message)
 
+        # Apply explicit preference statement before reading prefs
+        self._memory.apply_explicit_preference(message)
         prefs = self._memory.inject_context()
+
         augmented_message = message
         if prefs:
             context_parts = [f"{k}={v}" for k, v in prefs.items()]
@@ -95,6 +123,8 @@ class AIPipeline:
                 session.merge_slots(new_slots)
         else:
             new_slots = extract_slots(message)
+            # Resolve contextual references ("do the same for this", etc.)
+            new_slots = _resolve_context_references(message, new_slots, session)
             session.update_intent(intent)
             session.merge_slots(new_slots)
 
