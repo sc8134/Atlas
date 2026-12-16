@@ -40,6 +40,9 @@ hiddenimports = [
     "pystray._win32",
     "webview.platforms.edgechrom",
     "webview.platforms.winforms",
+    "yt_dlp",
+    "yt_dlp.extractor",
+    "yt_dlp.postprocessor",
 ]
 
 a = Analysis(

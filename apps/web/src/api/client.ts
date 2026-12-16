@@ -57,18 +57,38 @@ export interface ServiceHealth {
   uptime_seconds: number
 }
 
+export type DownloadPriority = 'low' | 'normal' | 'high' | 'critical'
+
 export interface DownloadItem {
   download_id: string
   url: string
   filename: string
   status: string
-  priority: string
+  priority: DownloadPriority
   engine_name: string | null
   received_bytes: number
   total_bytes: number | null
   error: string | null
   created_at: string
   updated_at: string
+  speed_bytes_per_second: number
+  eta_seconds: number | null
+  format_option: string | null
+}
+
+export interface DownloadProgress {
+  download_id: string
+  status: string
+  received_bytes: number
+  total_bytes: number | null
+  speed_bytes_per_second: number
+  eta_seconds: number | null
+}
+
+export interface EngineStatus {
+  name: string
+  available: boolean
+  capabilities: string[]
 }
 
 export interface Settings {
@@ -77,6 +97,12 @@ export interface Settings {
   preferred_engine: string
   my_dl_executable: string | null
   engine_choices: string[]
+  global_speed_limit_bytes: number
+  per_download_speed_limit_bytes: number
+  max_retries: number
+  chunk_count: number
+  organize_by_category: boolean
+  verify_checksums: boolean
 }
 
 export interface SettingsUpdate {
@@ -84,6 +110,18 @@ export interface SettingsUpdate {
   max_concurrent_downloads?: number
   preferred_engine?: string
   my_dl_executable?: string | null
+  global_speed_limit_bytes?: number
+  per_download_speed_limit_bytes?: number
+  max_retries?: number
+  chunk_count?: number
+  organize_by_category?: boolean
+  verify_checksums?: boolean
+}
+
+export interface CreateDownloadPayload {
+  url: string
+  priority?: DownloadPriority
+  format_option?: string | null
 }
 
 // --- Health ---------------------------------------------------------------
@@ -94,15 +132,24 @@ export function fetchHealth(): Promise<ServiceHealth> {
 
 // --- Downloads ------------------------------------------------------------
 
-export function listDownloads(): Promise<DownloadItem[]> {
-  return request<DownloadItem[]>('/api/v1/downloads')
+export function listDownloads(status?: string): Promise<DownloadItem[]> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : ''
+  return request<DownloadItem[]>(`/api/v1/downloads${query}`)
 }
 
-export function createDownload(url: string): Promise<DownloadItem> {
+export function createDownload(payload: CreateDownloadPayload): Promise<DownloadItem> {
   return request<DownloadItem>('/api/v1/downloads', {
     method: 'POST',
-    body: JSON.stringify({ url }),
+    body: JSON.stringify(payload),
   })
+}
+
+export function getDownload(id: string): Promise<DownloadItem> {
+  return request<DownloadItem>(`/api/v1/downloads/${id}`)
+}
+
+export function getProgress(id: string): Promise<DownloadProgress> {
+  return request<DownloadProgress>(`/api/v1/downloads/${id}/progress`)
 }
 
 export function pauseDownload(id: string): Promise<DownloadItem> {
@@ -113,8 +160,18 @@ export function resumeDownload(id: string): Promise<DownloadItem> {
   return request<DownloadItem>(`/api/v1/downloads/${id}/resume`, { method: 'POST' })
 }
 
+export function cancelDownload(id: string): Promise<DownloadItem> {
+  return request<DownloadItem>(`/api/v1/downloads/${id}/cancel`, { method: 'POST' })
+}
+
 export function retryDownload(id: string): Promise<DownloadItem> {
   return request<DownloadItem>(`/api/v1/downloads/${id}/retry`, { method: 'POST' })
+}
+
+// --- Engines --------------------------------------------------------------
+
+export function listEngines(): Promise<EngineStatus[]> {
+  return request<EngineStatus[]>('/api/v1/engines')
 }
 
 // --- Settings -------------------------------------------------------------

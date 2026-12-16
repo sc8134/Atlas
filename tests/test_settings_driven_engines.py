@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from atlas_service.application.settings_service import SettingsService
 from atlas_service.domain.settings import SettingsUpdate
-from atlas_service.infrastructure.engines import SettingsDrivenEngines
+from atlas_service.infrastructure.engines import ENGINE_NAMES, SettingsDrivenEngines
 from atlas_service.infrastructure.repositories import SqlSettingsRepository
 from my_engine.http_engine import HttpEngine
 from sqlalchemy.orm import Session, sessionmaker
@@ -27,11 +27,13 @@ def test_gateway_routes_to_http_when_my_dl_is_absent(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr("my_dl.cli_engine.shutil.which", lambda name: None)
+    monkeypatch.setattr("my_engine.ytdlp_engine.YTDLP_AVAILABLE", False)
+    monkeypatch.setattr("my_engine.aria2_engine.shutil.which", lambda name: None)
 
     gateway = _gateway(session_factory)
 
     assert isinstance(gateway.select("auto"), HttpEngine)
-    assert gateway.names() == ["my-dl", "http"]
+    assert set(gateway.names()) == set(ENGINE_NAMES)
     assert dict(gateway.describe())["http"] is True
 
 

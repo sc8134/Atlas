@@ -1,26 +1,44 @@
-"""Download queue use cases: enqueue, pause, resume, retry, execute."""
+"""Download queue use cases: enqueue, pause, resume, cancel, retry, execute."""
 
 from __future__ import annotations
 
 import asyncio
+import heapq
 import time
 import uuid
-from collections import deque
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from my_engine.engine import EngineRequest, ProgressReport, TransferStatus
 
-from atlas_service.domain.downloads import Download, DownloadStatus, suggested_filename
+from atlas_service.domain.downloads import (
+    Download,
+    DownloadPriority,
+    DownloadStatus,
+    suggested_filename,
+)
 from atlas_service.domain.errors import DownloadStateError
+from atlas_service.domain.storage import destination_in
 from atlas_service.logging_setup import get_logger
 
 if TYPE_CHECKING:
     from atlas_service.application.settings_service import SettingsService
     from atlas_service.domain.ports import DownloadRepository, EngineGateway
+    from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
+    from atlas_service.infrastructure.retry_manager import RetryManager
+    from atlas_service.infrastructure.storage_manager import StorageManager
+    from atlas_service.infrastructure.verification_manager import VerificationManager
 
 PROGRESS_WRITE_INTERVAL_SECONDS = 0.25
 PAUSABLE_STATUSES = frozenset({DownloadStatus.PENDING, DownloadStatus.DOWNLOADING})
+
+PRIORITY_ORDER: dict[DownloadPriority, int] = {
+    DownloadPriority.CRITICAL: 0,
+    DownloadPriority.HIGH: 1,
+    DownloadPriority.NORMAL: 2,
+    DownloadPriority.LOW: 3,
+}
+
 logger = get_logger("downloads")
 
 
@@ -32,30 +50,73 @@ class DownloadService:
         repository: DownloadRepository,
         engines: EngineGateway,
         settings: SettingsService,
+        bandwidth_manager: BandwidthManager | None = None,
+        retry_manager: RetryManager | None = None,
+        storage_manager: StorageManager | None = None,
+        verification_manager: VerificationManager | None = None,
     ) -> None:
         self._repository = repository
         self._engines = engines
         self._settings = settings
-        self._pending: deque[str] = deque()
+        self._bandwidth = bandwidth_manager
+        self._retry = retry_manager
+        self._storage = storage_manager
+        self._verification = verification_manager
+        self._pending: list[tuple[int, int, str]] = []
         self._tasks: dict[str, asyncio.Task[None]] = {}
+        self._counter = 0
+        self._progress: dict[str, dict[str, object]] = {}
 
-    def list_downloads(self) -> Sequence[Download]:
-        return self._repository.list_all()
+    def list_downloads(self, status: str | None = None) -> Sequence[Download]:
+        all_downloads = self._repository.list_all()
+        if status is not None:
+            return [d for d in all_downloads if d.status.value == status]
+        return all_downloads
 
     def get(self, download_id: str) -> Download:
         return self._repository.get(download_id)
 
-    def enqueue(self, url: str) -> Download:
-        """Register a new download and hand it to the scheduler."""
+    def get_progress(self, download_id: str) -> dict[str, object]:
+        """Return live progress for an active download."""
+        download = self._repository.get(download_id)
+        base: dict[str, object] = {
+            "download_id": download_id,
+            "status": download.status.value,
+            "received_bytes": download.received_bytes,
+            "total_bytes": download.total_bytes,
+            "speed_bytes_per_second": download.speed_bytes_per_second,
+            "eta_seconds": download.eta_seconds,
+        }
+        if self._bandwidth is not None:
+            base["speed_bytes_per_second"] = self._bandwidth.current_speed(download_id)
+        return base
+
+    def enqueue(
+        self,
+        url: str,
+        priority: DownloadPriority = DownloadPriority.NORMAL,
+        format_option: str | None = None,
+    ) -> Download:
+        """Register a new download and add it to the priority queue."""
         settings = self._settings.current()
-        destination = settings.download_directory / suggested_filename(url)
+        filename = suggested_filename(url)
+        base_dir = settings.download_directory
+        if settings.organize_by_category:
+            destination = destination_in(base_dir, filename)
+        else:
+            destination = base_dir / filename
+
         download = Download.create(
             download_id=uuid.uuid4().hex,
             url=url,
             destination=destination,
+            priority=priority,
+            format_option=format_option,
         )
         self._repository.add(download)
-        self._pending.append(download.download_id)
+        self._enqueue_id(download.download_id, priority)
+        if self._bandwidth is not None:
+            self._bandwidth.register_download(download.download_id)
         self._dispatch()
         logger.info("queued download %s for %s", download.download_id, url)
         return download
@@ -69,9 +130,7 @@ class DownloadService:
             )
         task = self._tasks.get(download_id)
         if task is None:
-            self._pending = deque(
-                pending_id for pending_id in self._pending if pending_id != download_id
-            )
+            self._remove_from_queue(download_id)
             download.mark_paused()
             self._repository.save(download)
         else:
@@ -87,35 +146,88 @@ class DownloadService:
             )
         download.mark_pending()
         self._repository.save(download)
-        self._pending.append(download_id)
+        self._enqueue_id(download.download_id, download.priority)
         self._dispatch()
         return self._repository.get(download_id)
 
+    def cancel(self, download_id: str) -> Download:
+        """Cancel a download in any non-terminal state."""
+        download = self._repository.get(download_id)
+        terminal = {DownloadStatus.COMPLETED, DownloadStatus.ARCHIVED}
+        if download.status in terminal:
+            raise DownloadStateError(
+                f"download '{download_id}' cannot be cancelled while {download.status}"
+            )
+        task = self._tasks.get(download_id)
+        if task is not None:
+            task.cancel()
+        else:
+            self._remove_from_queue(download_id)
+            download.mark_failed("cancelled by user")
+            self._repository.save(download)
+        if self._bandwidth is not None:
+            self._bandwidth.remove_download(download_id)
+        if self._storage is not None:
+            download_fresh = self._repository.get(download_id)
+            self._storage.cleanup_partial(download_fresh.destination)
+        return self._repository.get(download_id)
+
     def retry(self, download_id: str) -> Download:
-        """Requeue a failed download."""
+        """Requeue a failed download, resetting its retry counter."""
         download = self._repository.get(download_id)
         if download.status is not DownloadStatus.FAILED:
             raise DownloadStateError(
                 f"download '{download_id}' cannot be retried while {download.status}"
             )
+        if self._retry is not None:
+            self._retry.reset(download_id)
         download.mark_pending()
         self._repository.save(download)
-        self._pending.append(download_id)
+        self._enqueue_id(download.download_id, download.priority)
+        if self._bandwidth is not None:
+            self._bandwidth.register_download(download_id)
         self._dispatch()
+        return self._repository.get(download_id)
+
+    def reorder(self, download_id: str, priority: DownloadPriority) -> Download:
+        """Change the priority of a pending download."""
+        download = self._repository.get(download_id)
+        if download.status is not DownloadStatus.PENDING:
+            raise DownloadStateError(
+                f"download '{download_id}' cannot be reordered while {download.status}"
+            )
+        download.priority = priority
+        self._repository.save(download)
+        self._remove_from_queue(download_id)
+        self._enqueue_id(download_id, priority)
         return self._repository.get(download_id)
 
     async def restore_pending(self) -> None:
         """Put downloads left pending by a previous run back on the queue."""
         for download in self._repository.list_all():
             if download.status is DownloadStatus.PENDING:
-                self._pending.append(download.download_id)
+                self._enqueue_id(download.download_id, download.priority)
+                if self._bandwidth is not None:
+                    self._bandwidth.register_download(download.download_id)
         self._dispatch()
 
+    def _enqueue_id(self, download_id: str, priority: DownloadPriority) -> None:
+        order: int = PRIORITY_ORDER.get(priority, 2)
+        self._counter += 1
+        item: tuple[int, int, str] = (order, self._counter, download_id)
+        heapq.heappush(self._pending, item)
+
+    def _remove_from_queue(self, download_id: str) -> None:
+        self._pending = [
+            item for item in self._pending if item[2] != download_id
+        ]
+        heapq.heapify(self._pending)
+
     def _dispatch(self) -> None:
-        """Start workers while slots remain, honoring the concurrency setting."""
+        """Start workers while slots remain, honouring the concurrency setting."""
         limit = self._settings.current().max_concurrent_downloads
         while self._pending and len(self._tasks) < limit:
-            download_id = self._pending.popleft()
+            _, _, download_id = heapq.heappop(self._pending)
             if download_id in self._tasks:
                 continue
             task = asyncio.ensure_future(self._execute(download_id))
@@ -131,25 +243,34 @@ class DownloadService:
         download = self._repository.get(download_id)
         settings = self._settings.current()
         try:
-            engine = self._engines.select(settings.preferred_engine.value)
+            engine = self._engines.select(settings.preferred_engine.value, download.url)
         except RuntimeError as error:
             download.mark_failed(str(error))
             self._repository.save(download)
             logger.warning("engine selection failed for %s: %s", download_id, error)
+            if self._bandwidth is not None:
+                self._bandwidth.remove_download(download_id)
             return
+
         download.mark_downloading(engine.name)
         self._repository.save(download)
         logger.info("started %s with engine %s", download_id, engine.name)
+
         request = EngineRequest(
             download_id=download.download_id,
             url=download.url,
             destination=download.destination,
+            format_option=download.format_option,
         )
         last_write = time.monotonic()
 
         def report(progress: ProgressReport) -> None:
             nonlocal last_write
-            download.apply_progress(progress.received_bytes, progress.total_bytes)
+            speed = 0.0
+            if self._bandwidth is not None:
+                self._bandwidth.record_sample(download_id, len(b""))
+                speed = self._bandwidth.current_speed(download_id)
+            download.apply_progress(progress.received_bytes, progress.total_bytes, speed)
             now = time.monotonic()
             if now - last_write >= PROGRESS_WRITE_INTERVAL_SECONDS:
                 last_write = now
@@ -160,18 +281,74 @@ class DownloadService:
         except asyncio.CancelledError:
             download.mark_paused()
             self._repository.save(download)
+            if self._bandwidth is not None:
+                self._bandwidth.remove_download(download_id)
             raise
         except Exception as error:
-            download.mark_failed(str(error))
-            self._repository.save(download)
-            logger.exception("engine crashed while running %s", download_id)
+            error_str = str(error)
+            should_retry = (
+                self._retry is not None
+                and self._retry.should_retry(download_id, error_str)
+            )
+            if should_retry and self._retry is not None:
+                self._retry.record_failure(download_id, error_str)
+                download.mark_pending()
+                self._repository.save(download)
+                await self._retry.wait_before_retry(download_id)
+                self._enqueue_id(download_id, download.priority)
+                self._dispatch()
+            else:
+                download.mark_failed(error_str)
+                self._repository.save(download)
+                logger.exception("engine crashed while running %s", download_id)
+            if self._bandwidth is not None:
+                self._bandwidth.remove_download(download_id)
             return
+
         if download.status is DownloadStatus.PAUSED:
+            if self._bandwidth is not None:
+                self._bandwidth.remove_download(download_id)
             return
+
         if result.status is TransferStatus.COMPLETED:
             download.apply_progress(result.received_bytes, result.total_bytes)
+
+            if self._verification is not None and settings.verify_checksums:
+                try:
+                    self._verification.verify(
+                        download.destination,
+                        expected_sha256=download.checksum_sha256,
+                        expected_md5=download.checksum_md5,
+                        expected_size=result.total_bytes,
+                    )
+                except Exception as verr:
+                    download.mark_failed(f"verification failed: {verr}")
+                    self._repository.save(download)
+                    if self._bandwidth is not None:
+                        self._bandwidth.remove_download(download_id)
+                    self._dispatch()
+                    return
+
             download.mark_completed()
         else:
-            download.mark_failed(result.error or "engine reported an unknown failure")
+            error_str = result.error or "engine reported an unknown failure"
+            should_retry = (
+                self._retry is not None
+                and self._retry.should_retry(download_id, error_str)
+            )
+            if should_retry and self._retry is not None:
+                self._retry.record_failure(download_id, error_str)
+                download.mark_pending()
+                self._repository.save(download)
+                await self._retry.wait_before_retry(download_id)
+                self._enqueue_id(download_id, download.priority)
+                if self._bandwidth is not None:
+                    self._bandwidth.remove_download(download_id)
+                self._dispatch()
+                return
+            download.mark_failed(error_str)
+
         self._repository.save(download)
+        if self._bandwidth is not None:
+            self._bandwidth.remove_download(download_id)
         self._dispatch()

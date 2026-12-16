@@ -94,6 +94,11 @@ def _apply_entity(row: DownloadRow, download: Download) -> None:
     row.error = download.error
     row.created_at = download.created_at
     row.updated_at = download.updated_at
+    row.speed_bytes_per_second = download.speed_bytes_per_second
+    row.eta_seconds = download.eta_seconds
+    row.checksum_sha256 = download.checksum_sha256
+    row.checksum_md5 = download.checksum_md5
+    row.format_option = download.format_option
 
 
 def _entity_from(row: DownloadRow) -> Download:
@@ -109,4 +114,9 @@ def _entity_from(row: DownloadRow) -> Download:
         error=row.error,
         created_at=row.created_at,
         updated_at=row.updated_at,
+        speed_bytes_per_second=row.speed_bytes_per_second or 0.0,
+        eta_seconds=row.eta_seconds,
+        checksum_sha256=row.checksum_sha256,
+        checksum_md5=row.checksum_md5,
+        format_option=row.format_option,
     )
