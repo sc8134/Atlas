@@ -1,0 +1,34 @@
+[
+  {
+    "id": "http_engine",
+    "engine": "http",
+    "keywords": ["direct download", "http link", "cdn link", "file download", "zip", "exe", "iso", "tar", "gz"],
+    "best_for": ["direct HTTP/HTTPS file downloads", "CDN files", "software releases", "ISO images"],
+    "limitations": ["no streaming site support", "no quality selection", "no audio extraction"],
+    "notes": "Built-in engine. Always available. Best for direct file URLs without media processing."
+  },
+  {
+    "id": "ytdlp_engine",
+    "engine": "yt-dlp",
+    "keywords": ["youtube", "vimeo", "twitch", "video", "streaming", "quality", "1080p", "720p", "4k", "audio only", "mp3"],
+    "best_for": ["YouTube", "Vimeo", "Twitch", "SoundCloud", "any supported streaming site", "quality selection", "audio extraction"],
+    "limitations": ["requires yt-dlp installed", "slower than HTTP for direct files"],
+    "notes": "Most capable for media. Supports hundreds of sites. Use when URL is from a streaming platform."
+  },
+  {
+    "id": "aria2_engine",
+    "engine": "aria2",
+    "keywords": ["large file", "torrent", "fast download", "parallel", "multi-connection", "aria2"],
+    "best_for": ["large files over 1GB", "multi-connection acceleration", "torrents"],
+    "limitations": ["requires aria2c installed", "no streaming site support"],
+    "notes": "Fastest for large file downloads. Use for ISOs, archives, and anything where speed matters."
+  },
+  {
+    "id": "mydl_engine",
+    "engine": "my-dl",
+    "keywords": ["my-dl", "mydl", "atlas engine"],
+    "best_for": ["atlas-native downloads", "extended protocol support"],
+    "limitations": ["requires my-dl runtime installed"],
+    "notes": "Atlas-native engine. Falls back to HTTP engine if my-dl is not installed."
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "extension": "mp4",
+    "type": "video",
+    "preferred_engine": "yt-dlp",
+    "fallback_engine": "http",
+    "notes": "Common video container. yt-dlp can re-encode to MP4 from streaming sites."
+  },
+  {
+    "extension": "mkv",
+    "type": "video",
+    "preferred_engine": "yt-dlp",
+    "fallback_engine": "http",
+    "notes": "MKV container supports multiple audio and subtitle tracks."
+  },
+  {
+    "extension": "webm",
+    "type": "video",
+    "preferred_engine": "yt-dlp",
+    "fallback_engine": "http",
+    "notes": "WebM is used by YouTube for VP9 and AV1 streams."
+  },
+  {
+    "extension": "avi",
+    "type": "video",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "Legacy AVI container. Direct download via HTTP is usually sufficient."
+  },
+  {
+    "extension": "mov",
+    "type": "video",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "Apple QuickTime format. Direct download via HTTP."
+  },
+  {
+    "extension": "mp3",
+    "type": "audio",
+    "preferred_engine": "yt-dlp",
+    "fallback_engine": "http",
+    "notes": "MP3 audio. yt-dlp can extract and encode to MP3 from streaming sites."
+  },
+  {
+    "extension": "flac",
+    "type": "audio",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "Lossless audio. Usually a direct download."
+  },
+  {
+    "extension": "aac",
+    "type": "audio",
+    "preferred_engine": "yt-dlp",
+    "fallback_engine": "http",
+    "notes": "AAC audio stream. yt-dlp handles extraction from streaming sites."
+  },
+  {
+    "extension": "ogg",
+    "type": "audio",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "Ogg Vorbis audio. Usually a direct download."
+  },
+  {
+    "extension": "wav",
+    "type": "audio",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "Uncompressed PCM audio. Direct download."
+  },
+  {
+    "extension": "zip",
+    "type": "archive",
+    "preferred_engine": "http",
+    "fallback_engine": "aria2",
+    "notes": "ZIP archives. HTTP engine handles these well. aria2 for large files."
+  },
+  {
+    "extension": "tar",
+    "type": "archive",
+    "preferred_engine": "http",
+    "fallback_engine": "aria2",
+    "notes": "TAR archives. Use aria2 for large ones."
+  },
+  {
+    "extension": "gz",
+    "type": "archive",
+    "preferred_engine": "http",
+    "fallback_engine": "aria2",
+    "notes": "Gzip compressed files."
+  },
+  {
+    "extension": "iso",
+    "type": "disk_image",
+    "preferred_engine": "aria2",
+    "fallback_engine": "http",
+    "notes": "ISO disk images are typically large. aria2 multi-connection is preferred."
+  },
+  {
+    "extension": "exe",
+    "type": "executable",
+    "preferred_engine": "http",
+    "fallback_engine": "aria2",
+    "notes": "Windows executables. Direct HTTP download."
+  },
+  {
+    "extension": "dmg",
+    "type": "executable",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "macOS disk images. Direct HTTP download."
+  },
+  {
+    "extension": "pdf",
+    "type": "document",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "PDF documents. Direct HTTP download."
+  },
+  {
+    "extension": "epub",
+    "type": "document",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "EPUB e-books. Direct HTTP download."
+  },
+  {
+    "extension": "png",
+    "type": "image",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "PNG images. Direct HTTP download."
+  },
+  {
+    "extension": "jpg",
+    "type": "image",
+    "preferred_engine": "http",
+    "fallback_engine": "http",
+    "notes": "JPEG images. Direct HTTP download."
+  }
+]

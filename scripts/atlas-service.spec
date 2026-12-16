@@ -12,9 +12,29 @@ if not (web_dist / "index.html").is_file():
         "npm run build --workspace @atlas/web before packaging the service"
     )
 
+model_file = (
+    repository_root
+    / "packages"
+    / "ai-core"
+    / "atlas_ai"
+    / "nlp"
+    / "model"
+    / "intent_classifier.joblib"
+)
+if not model_file.is_file():
+    raise SystemExit(
+        "trained model is missing, run "
+        "python scripts/train_nlp.py before packaging the service"
+    )
+
+knowledge_data = (
+    repository_root / "packages" / "ai-core" / "atlas_ai" / "knowledge" / "data"
+)
+
 entry = str(repository_root / "apps" / "api" / "service_entry.py")
 pathex = [
     str(repository_root / "apps" / "api"),
+    str(repository_root / "packages" / "ai-core"),
     str(repository_root / "packages" / "my-engine"),
     str(repository_root / "packages" / "my-dl"),
 ]
@@ -26,6 +46,14 @@ datas = [
     (
         str(web_dist),
         "web",
+    ),
+    (
+        str(model_file),
+        "atlas_ai/nlp/model",
+    ),
+    (
+        str(knowledge_data),
+        "atlas_ai/knowledge/data",
     ),
 ]
 
@@ -43,6 +71,30 @@ hiddenimports = [
     "yt_dlp",
     "yt_dlp.extractor",
     "yt_dlp.postprocessor",
+    "atlas_ai",
+    "atlas_ai.nlp",
+    "atlas_ai.nlp.classifier",
+    "atlas_ai.nlp.preprocessing",
+    "atlas_ai.nlp.features",
+    "atlas_ai.conversation",
+    "atlas_ai.conversation.session",
+    "atlas_ai.conversation.slots",
+    "atlas_ai.conversation.store",
+    "atlas_ai.memory",
+    "atlas_ai.memory.long_term",
+    "atlas_ai.knowledge",
+    "atlas_ai.knowledge.store",
+    "atlas_ai.routing",
+    "atlas_ai.routing.actions",
+    "atlas_ai.routing.router",
+    "atlas_ai.pipeline",
+    "sklearn",
+    "sklearn.svm",
+    "sklearn.calibration",
+    "sklearn.pipeline",
+    "sklearn.feature_extraction.text",
+    "sklearn.linear_model",
+    "joblib",
 ]
 
 a = Analysis(

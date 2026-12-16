@@ -1,0 +1,76 @@
+[
+  {
+    "id": "large_file_policy",
+    "keywords": ["large file", "big file", "iso", "over 1gb", "1gb", "2gb", "fast download"],
+    "policy": "For files larger than 500MB, prefer aria2 engine with multi-connection mode for maximum speed.",
+    "recommendation": {
+      "engine": "aria2",
+      "chunk_count": 8,
+      "priority": "normal"
+    }
+  },
+  {
+    "id": "streaming_site_policy",
+    "keywords": ["youtube", "vimeo", "twitch", "streaming", "video platform", "media site"],
+    "policy": "For streaming site URLs, always use yt-dlp for format selection and metadata extraction.",
+    "recommendation": {
+      "engine": "yt-dlp",
+      "chunk_count": 1,
+      "priority": "normal"
+    }
+  },
+  {
+    "id": "audio_extraction_policy",
+    "keywords": ["audio only", "mp3 only", "extract audio", "sound only", "music"],
+    "policy": "When audio-only format is requested, use yt-dlp with audio-only format code and encode to MP3.",
+    "recommendation": {
+      "engine": "yt-dlp",
+      "format": "audio_only",
+      "quality": "audio_only"
+    }
+  },
+  {
+    "id": "high_quality_policy",
+    "keywords": ["4k", "2160p", "best quality", "highest quality"],
+    "policy": "For 4K or best quality requests on streaming sites, use yt-dlp with bestvideo+bestaudio format.",
+    "recommendation": {
+      "engine": "yt-dlp",
+      "quality": "4k"
+    }
+  },
+  {
+    "id": "urgent_download_policy",
+    "keywords": ["urgent", "asap", "immediately", "critical", "right now"],
+    "policy": "Urgent downloads get critical priority and are placed at the front of the queue.",
+    "recommendation": {
+      "priority": "critical"
+    }
+  },
+  {
+    "id": "batch_download_policy",
+    "keywords": ["multiple", "batch", "all", "queue many", "bulk"],
+    "policy": "For batch downloads, use normal priority and limit concurrency to avoid overwhelming the server.",
+    "recommendation": {
+      "priority": "normal",
+      "max_concurrent": 2
+    }
+  },
+  {
+    "id": "slow_connection_policy",
+    "keywords": ["slow connection", "slow internet", "limited bandwidth", "bandwidth limit"],
+    "policy": "On slow connections, prefer the HTTP engine with a single chunk and no concurrency.",
+    "recommendation": {
+      "engine": "http",
+      "chunk_count": 1,
+      "priority": "low"
+    }
+  },
+  {
+    "id": "direct_link_policy",
+    "keywords": ["direct link", "direct download", "file link", "cdn"],
+    "policy": "Direct HTTP/HTTPS links from CDNs work best with the HTTP engine or aria2 for large files.",
+    "recommendation": {
+      "engine": "http"
+    }
+  }
+]

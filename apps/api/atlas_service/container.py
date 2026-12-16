@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
+
+from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
+from atlas_ai.pipeline import AIPipeline
 
 from atlas_service.api.auth import ServiceTokenGuard
 from atlas_service.application.download_service import DownloadService
@@ -27,6 +32,14 @@ if TYPE_CHECKING:
     from sqlalchemy.orm import Session, sessionmaker
 
 
+def _bundled_model_path() -> Path:
+    """Model file location inside a frozen build or the source checkout."""
+    base = getattr(sys, "_MEIPASS", None)
+    if base is not None:
+        return Path(base) / "atlas_ai" / "nlp" / "model" / "intent_classifier.joblib"
+    return DEFAULT_MODEL_PATH
+
+
 @dataclass(slots=True)
 class ServiceContainer:
     """The complete set of collaborators the API layer is served from."""
@@ -43,6 +56,7 @@ class ServiceContainer:
     retry_manager: RetryManager
     storage_manager: StorageManager
     verification_manager: VerificationManager
+    ai_pipeline: AIPipeline
 
 
 def build_container(
@@ -76,6 +90,14 @@ def build_container(
         verification_manager=verification_manager,
     )
     ui_access = UiAccess()
+
+    model_path = _bundled_model_path()
+    memory_db_path = settings.data_directory / "ai_memory.db"
+    ai_pipeline = AIPipeline.build(
+        model_path=model_path,
+        memory_db_path=memory_db_path,
+    )
+
     return ServiceContainer(
         settings=settings,
         settings_service=settings_service,
@@ -89,4 +111,5 @@ def build_container(
         retry_manager=retry_manager,
         storage_manager=storage_manager,
         verification_manager=verification_manager,
+        ai_pipeline=ai_pipeline,
     )

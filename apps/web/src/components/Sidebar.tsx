@@ -11,6 +11,7 @@ interface SidebarProps {
   storageUsedBytes: number
   storageTotalBytes: number
   bandwidthBytesPerSec: number
+  onOpenChat?: () => void
 }
 
 const NAV_ITEMS = [
@@ -35,7 +36,7 @@ function formatStorageGB(bytes: number): string {
   return (bytes / 1_073_741_824).toFixed(1)
 }
 
-export default function Sidebar({ engines, storageUsedBytes, storageTotalBytes, bandwidthBytesPerSec }: SidebarProps) {
+export default function Sidebar({ engines, storageUsedBytes, storageTotalBytes, bandwidthBytesPerSec, onOpenChat }: SidebarProps) {
   const storagePercent = storageTotalBytes > 0
     ? Math.min(100, Math.round((storageUsedBytes / storageTotalBytes) * 100))
     : 0
@@ -99,7 +100,31 @@ export default function Sidebar({ engines, storageUsedBytes, storageTotalBytes, 
       {/* Divider */}
       <div className="mx-3 my-3 h-px" style={{ backgroundColor: '#1e3a5f' }} />
 
-      {/* Engine status pills */}
+      {/* AI Chat button */}
+      <div className="px-2">
+        <button
+          onClick={onOpenChat}
+          className="flex items-center gap-2.5 px-3 py-2 rounded text-sm font-medium border-l-[3px] transition-colors w-full text-left"
+          style={{ backgroundColor: 'transparent', borderLeftColor: 'transparent', color: '#94a3b8' }}
+          onMouseEnter={(e) => {
+            const el = e.currentTarget as HTMLButtonElement
+            el.style.backgroundColor = 'rgba(245, 158, 11, 0.06)'
+            el.style.color = '#f1f5f9'
+          }}
+          onMouseLeave={(e) => {
+            const el = e.currentTarget as HTMLButtonElement
+            el.style.backgroundColor = 'transparent'
+            el.style.color = '#94a3b8'
+          }}
+          aria-label="Open AI Chat"
+        >
+          <ChatBubbleIcon />
+          AI Chat
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="mx-3 my-3 h-px" style={{ backgroundColor: '#1e3a5f' }} />
       <div className="px-3 space-y-2">
         <p className="text-[9px] font-semibold tracking-widest" style={{ color: '#475569' }}>
           ENGINES
@@ -230,6 +255,20 @@ function SettingsIcon({ active }: { active: boolean }) {
         stroke={active ? '#f59e0b' : '#475569'}
         strokeWidth="1.5"
         strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function ChatBubbleIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3 2v-2H3a1 1 0 0 1-1-1V3Z"
+        stroke="#94a3b8"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   )

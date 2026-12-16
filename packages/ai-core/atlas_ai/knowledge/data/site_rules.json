@@ -1,0 +1,92 @@
+[
+  {
+    "id": "youtube",
+    "keywords": ["youtube", "youtu.be", "youtube.com"],
+    "category": "video_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": true,
+    "supports_audio_only": true,
+    "notes": "Use yt-dlp for YouTube. Supports 4K, 1080p, 720p, and audio-only via format codes."
+  },
+  {
+    "id": "vimeo",
+    "keywords": ["vimeo", "vimeo.com"],
+    "category": "video_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": true,
+    "supports_audio_only": false,
+    "notes": "yt-dlp handles Vimeo well. Quality selection available."
+  },
+  {
+    "id": "twitch",
+    "keywords": ["twitch", "twitch.tv"],
+    "category": "video_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": true,
+    "supports_audio_only": false,
+    "notes": "yt-dlp supports Twitch VODs and clips."
+  },
+  {
+    "id": "soundcloud",
+    "keywords": ["soundcloud", "soundcloud.com"],
+    "category": "audio_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": false,
+    "supports_audio_only": true,
+    "notes": "yt-dlp downloads audio from SoundCloud tracks."
+  },
+  {
+    "id": "bandcamp",
+    "keywords": ["bandcamp", "bandcamp.com"],
+    "category": "audio_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": false,
+    "supports_audio_only": true,
+    "notes": "yt-dlp supports Bandcamp audio downloads."
+  },
+  {
+    "id": "github",
+    "keywords": ["github", "github.com", "githubusercontent"],
+    "category": "software_repository",
+    "preferred_engine": "http",
+    "supports_quality_selection": false,
+    "supports_audio_only": false,
+    "notes": "GitHub file releases use direct HTTP links. HTTP engine is sufficient."
+  },
+  {
+    "id": "generic_http",
+    "keywords": ["http", "https", "cdn", "direct link"],
+    "category": "generic",
+    "preferred_engine": "http",
+    "supports_quality_selection": false,
+    "supports_audio_only": false,
+    "notes": "Direct HTTP/HTTPS links are handled by the HTTP engine with chunked transfer."
+  },
+  {
+    "id": "dailymotion",
+    "keywords": ["dailymotion", "dailymotion.com"],
+    "category": "video_streaming",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": true,
+    "supports_audio_only": false,
+    "notes": "yt-dlp handles Dailymotion content."
+  },
+  {
+    "id": "reddit",
+    "keywords": ["reddit", "reddit.com", "redd.it", "v.redd.it"],
+    "category": "social_media",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": true,
+    "supports_audio_only": false,
+    "notes": "yt-dlp downloads Reddit hosted videos including v.redd.it."
+  },
+  {
+    "id": "twitter",
+    "keywords": ["twitter", "twitter.com", "x.com", "t.co"],
+    "category": "social_media",
+    "preferred_engine": "yt-dlp",
+    "supports_quality_selection": false,
+    "supports_audio_only": false,
+    "notes": "yt-dlp supports Twitter/X video downloads."
+  }
+]

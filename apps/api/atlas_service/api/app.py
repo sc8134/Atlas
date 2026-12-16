@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI
 
 import atlas_service
 from atlas_service.api.error_handlers import install_error_handlers
+from atlas_service.api.routes.ai import ai_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
 from atlas_service.api.routes.health import health_router
@@ -53,6 +54,7 @@ def create_app(
     api.include_router(engines_router(container.engines))
     api.include_router(downloads_router(container.downloads))
     api.include_router(service_router(container.shutdown))
+    api.include_router(ai_router(container.ai_pipeline, container.downloads))
     app.include_router(api)
     install_web_app(app, web_root)
     return app

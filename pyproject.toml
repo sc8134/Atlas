@@ -1,17 +1,19 @@
 [project]
 name = "atlas-ai"
-version = "0.2.0"
+version = "0.3.0"
 description = "Atlas AI, an AI powered universal download platform."
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.13",
     "fastapi>=0.115",
     "httpx>=0.27",
+    "joblib>=1.4",
     "pillow>=10.4",
     "pydantic>=2.8",
     "pydantic-settings>=2.5",
     "pystray>=0.19",
     "pywebview>=5.1",
+    "scikit-learn>=1.5",
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
     "yt-dlp>=2024.1.1",
@@ -29,6 +31,7 @@ dev = [
 [tool.setuptools.packages.find]
 where = [
     "apps/api",
+    "packages/ai-core",
     "packages/my-engine",
     "packages/my-dl",
 ]
@@ -53,5 +56,5 @@ no_implicit_optional = true
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*"]
+module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*", "sklearn.*", "joblib.*", "scipy.*"]
 ignore_missing_imports = true

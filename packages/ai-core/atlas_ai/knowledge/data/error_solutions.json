@@ -1,0 +1,110 @@
+[
+  {
+    "id": "http_403",
+    "keywords": ["403", "forbidden", "access denied", "blocked"],
+    "error_pattern": "HTTP 403",
+    "cause": "The server rejected the request, usually due to missing cookies, authentication, or geographic restriction.",
+    "solutions": [
+      "Try a different engine such as yt-dlp which handles cookies and headers automatically.",
+      "Check if the site requires login. Use yt-dlp with --cookies-from-browser if needed.",
+      "The content may be geo-restricted. Consider using a VPN."
+    ]
+  },
+  {
+    "id": "http_404",
+    "keywords": ["404", "not found", "file not found"],
+    "error_pattern": "HTTP 404",
+    "cause": "The file or page at the URL no longer exists.",
+    "solutions": [
+      "Verify the URL is correct and the resource still exists.",
+      "Check if the link has an expiry time."
+    ]
+  },
+  {
+    "id": "ssl_error",
+    "keywords": ["ssl", "certificate", "tls", "ssl error", "ssl certificate"],
+    "error_pattern": "SSL/TLS error",
+    "cause": "SSL certificate validation failed.",
+    "solutions": [
+      "Ensure your system date and time are correct.",
+      "The server may have an expired or self-signed certificate.",
+      "Try updating your CA certificates."
+    ]
+  },
+  {
+    "id": "connection_refused",
+    "keywords": ["connection refused", "refused", "connect", "timeout", "network error"],
+    "error_pattern": "Connection refused or timeout",
+    "cause": "The server is unreachable or the connection timed out.",
+    "solutions": [
+      "Check your internet connection.",
+      "The server may be down. Try again later.",
+      "If behind a firewall or proxy, check your network settings."
+    ]
+  },
+  {
+    "id": "disk_full",
+    "keywords": ["disk", "storage", "space", "full", "no space", "out of disk"],
+    "error_pattern": "Disk full or insufficient space",
+    "cause": "The download directory does not have enough free space.",
+    "solutions": [
+      "Free up space on the download disk.",
+      "Change the download directory to a drive with more space in Settings."
+    ]
+  },
+  {
+    "id": "checksum_failed",
+    "keywords": ["checksum", "hash", "corrupted", "mismatch", "integrity"],
+    "error_pattern": "Checksum or hash mismatch",
+    "cause": "The downloaded file does not match the expected hash, indicating corruption.",
+    "solutions": [
+      "Retry the download. Network corruption is often transient.",
+      "Disable checksum verification in Settings if the source does not provide hashes.",
+      "The original file on the server may be corrupted."
+    ]
+  },
+  {
+    "id": "engine_not_found",
+    "keywords": ["engine not found", "engine not installed", "not installed", "executable not found"],
+    "error_pattern": "Engine executable not found",
+    "cause": "The selected engine binary is not installed or not in the system PATH.",
+    "solutions": [
+      "For yt-dlp: install with 'pip install yt-dlp' or download from yt-dlp.org.",
+      "For aria2: download from aria2.github.io and place aria2c in your PATH.",
+      "Set the engine path manually in Settings or switch to the HTTP engine."
+    ]
+  },
+  {
+    "id": "unsupported_url",
+    "keywords": ["unsupported", "unsupported url", "not recognized", "invalid url"],
+    "error_pattern": "Unsupported URL",
+    "cause": "The URL scheme or site is not supported by the selected engine.",
+    "solutions": [
+      "Try switching to yt-dlp which supports over 1000 sites.",
+      "Make sure the URL starts with http:// or https://.",
+      "Verify the URL is complete and correctly formatted."
+    ]
+  },
+  {
+    "id": "queue_stuck",
+    "keywords": ["stuck", "frozen", "not moving", "not progressing", "queue stuck"],
+    "error_pattern": "Queue not processing",
+    "cause": "The download queue may have stalled due to a failed engine process or resource exhaustion.",
+    "solutions": [
+      "Pause all downloads and resume them.",
+      "Restart the Atlas service from the system tray.",
+      "Check the logs for error details."
+    ]
+  },
+  {
+    "id": "slow_speed",
+    "keywords": ["slow", "speed", "slow download", "0 bytes", "zero speed"],
+    "error_pattern": "Very slow download speed",
+    "cause": "Network congestion, server throttling, or speed limits applied by Atlas.",
+    "solutions": [
+      "Check if a speed limit is set in Atlas Settings and increase or remove it.",
+      "Try aria2 engine which uses multi-connection downloads for better speed.",
+      "Verify your internet connection speed."
+    ]
+  }
+]

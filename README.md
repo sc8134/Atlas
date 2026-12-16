@@ -17,11 +17,7 @@ Built by Sagar Roka Chhetri
 
 ---
 
-<div align="center">
 
-![Atlas Interface](docs/images/screenshot.png)
-
-</div>
 
 ---
 
@@ -124,21 +120,25 @@ npm run build
 cd ..\..
 ```
 
-**Step 3. Package the exe**
+**Step 3. Train the NLP classifier**
+
+```powershell
+.venv\Scripts\python.exe scripts\train_nlp.py
+```
+
+This loads the six intent datasets, trains the scikit-learn classifier, and saves the model to `packages/ai-core/atlas_ai/nlp/model/intent_classifier.joblib`. The model file is not committed to git; it is a build artifact you regenerate from the datasets.
+
+**Step 4. Package the exe**
 
 ```powershell
 .venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --workpath build\pyinstaller --distpath build\service scripts\atlas-service.spec
 ```
 
-**Step 4. Run**
+**Step 5. Run**
 
 ```powershell
 build\service\atlas-service.exe
 ```
-
----
-
-### Run in development mode
 
 Start the service directly from the venv without packaging:
 
@@ -158,11 +158,20 @@ apps/
   web/              React frontend (Vite, TypeScript, Tailwind)
 
 packages/
+  ai-core/          AI Core (atlas_ai): NLP, conversation, memory, knowledge, routing
   my-engine/        Download engine contracts, registry, and HTTP engine
   my-dl/            Adapter for the MY-DL command line tool
 
 database/
   migrations/       Alembic migration revisions
+
+datasets/
+  greetings.json          Training examples for greet intent
+  download_commands.json  Training examples for download_file intent
+  media_commands.json     Training examples for media_action intent
+  search_commands.json    Training examples for search_content intent
+  system_commands.json    Training examples for system_control intent
+  troubleshooting_commands.json  Training examples for troubleshoot intent
 
 docs/
   architecture.md   Layer diagram and dependency rules
@@ -172,6 +181,7 @@ docs/
 
 scripts/
   atlas-service.spec    PyInstaller build spec
+  train_nlp.py          Trains the intent classifier and saves the model
   smoke_service.py      Socket-level smoke check
   validate.ps1          Full validation loop (pytest, mypy, ruff, build)
 
@@ -198,7 +208,7 @@ This runs Alembic migrations against a temporary database, pytest (121 tests), m
 |-------|-------|--------|
 | 1 | Foundation: FastAPI service, SQLite, pywebview window, pystray tray, React UI | Done |
 | 2 | MY-Engine download core: queue, chunks, retries, verification, bandwidth, storage, yt-dlp, aria2 | Done |
-| 3 | AI Core: NLP engine, intent classifier, knowledge base, memory layer, conversation layer | Planned |
+| 3 | AI Core: NLP engine, intent classifier, knowledge base, memory layer, conversation layer, AI Chat panel | Done |
 | 4 | Agent Framework: Download, Search, Media, Browser, System, Verification agents | Planned |
 | 5 | Media Ecosystem: FFmpeg integration, media library, player, thumbnails, metadata | Planned |
 | 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard, team features | Planned |
