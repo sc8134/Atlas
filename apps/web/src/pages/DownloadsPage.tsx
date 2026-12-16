@@ -6,6 +6,8 @@ import {
   resumeDownload,
   cancelDownload,
   retryDownload,
+  deleteDownload,
+  openFolder,
   fetchHealth,
   DownloadItem,
   DownloadPriority,
@@ -168,10 +170,19 @@ export default function DownloadsPage() {
   }
 
   async function handleAction(
-    action: 'pause' | 'resume' | 'cancel' | 'retry',
+    action: 'pause' | 'resume' | 'cancel' | 'retry' | 'remove' | 'open-folder',
     id: string,
   ) {
     try {
+      if (action === 'remove') {
+        await deleteDownload(id)
+        setDownloads((prev) => prev.filter((d) => d.download_id !== id))
+        return
+      }
+      if (action === 'open-folder') {
+        await openFolder(id)
+        return
+      }
       let updated: DownloadItem
       if (action === 'pause') updated = await pauseDownload(id)
       else if (action === 'resume') updated = await resumeDownload(id)

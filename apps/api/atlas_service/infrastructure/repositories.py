@@ -47,6 +47,14 @@ class SqlDownloadRepository:
             _apply_entity(row, download)
             session.commit()
 
+    def delete(self, download_id: str) -> None:
+        with self._session_factory() as session:
+            row = session.get(DownloadRow, download_id)
+            if row is None:
+                raise DownloadNotFoundError(download_id)
+            session.delete(row)
+            session.commit()
+
 
 class SqlSettingsRepository:
     """Settings document persistence on top of the app_settings table."""

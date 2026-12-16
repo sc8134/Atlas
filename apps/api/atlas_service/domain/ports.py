@@ -21,6 +21,8 @@ class DownloadRepository(Protocol):
 
     def save(self, download: Download) -> None: ...
 
+    def delete(self, download_id: str) -> None: ...
+
 
 class SettingsRepository(Protocol):
     """Persistence contract for the settings document."""

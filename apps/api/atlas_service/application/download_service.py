@@ -248,6 +248,27 @@ class DownloadService:
         self._dispatch()
         return self._repository.get(download_id)
 
+    def remove(self, download_id: str) -> None:
+        """Delete a download record permanently.
+
+        If the download is still active (pending, downloading, analyzing, paused),
+        it is cancelled first so the engine stops before the row is deleted.
+        """
+        download = self._repository.get(download_id)
+        active_statuses = {
+            DownloadStatus.PENDING,
+            DownloadStatus.DOWNLOADING,
+            DownloadStatus.ANALYZING,
+            DownloadStatus.PAUSED,
+        }
+        if download.status in active_statuses:
+            try:
+                self.cancel(download_id)
+            except Exception:
+                pass
+        self._repository.delete(download_id)
+        logger.info("download %s removed by user", download_id)
+
     def reorder(self, download_id: str, priority: DownloadPriority) -> Download:
         """Change the priority of a pending download."""
         download = self._repository.get(download_id)

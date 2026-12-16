@@ -45,6 +45,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new AtlasApiError(response.status, code, message)
   }
+  if (response.status === 204) {
+    return undefined as unknown as T
+  }
   return response.json() as Promise<T>
 }
 
@@ -166,6 +169,14 @@ export function cancelDownload(id: string): Promise<DownloadItem> {
 
 export function retryDownload(id: string): Promise<DownloadItem> {
   return request<DownloadItem>(`/api/v1/downloads/${id}/retry`, { method: 'POST' })
+}
+
+export function deleteDownload(id: string): Promise<void> {
+  return request<void>(`/api/v1/downloads/${id}`, { method: 'DELETE' })
+}
+
+export function openFolder(id: string): Promise<void> {
+  return request<void>(`/api/v1/downloads/${id}/open-folder`)
 }
 
 // --- Engines --------------------------------------------------------------

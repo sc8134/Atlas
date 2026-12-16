@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import platform
+import subprocess
 from collections.abc import AsyncGenerator
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Query, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from atlas_service.api.schemas import (
     CreateDownloadRequest,
@@ -17,11 +20,20 @@ from atlas_service.api.schemas import (
     download_response,
 )
 from atlas_service.domain.downloads import DownloadPriority
+from atlas_service.logging_setup import get_logger
 
 if TYPE_CHECKING:
     from atlas_service.application.download_service import DownloadService
 
+logger = get_logger("downloads.routes")
+
 SSE_INTERVAL_SECONDS = 0.5
+
+
+def _open_folder_windows(file_path: Path) -> None:
+    """Open Explorer with the given path selected (Windows only)."""
+    # /select, makes Explorer highlight the file rather than just opening the folder.
+    subprocess.Popen(["explorer", f"/select,{file_path}"])
 
 
 def downloads_router(downloads: DownloadService) -> APIRouter:
@@ -127,5 +139,29 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
     @router.post("/{download_id}/retry", response_model=DownloadResponse)
     async def retry_download(download_id: str) -> DownloadResponse:
         return download_response(downloads.retry(download_id))
+
+    @router.delete("/{download_id}", status_code=status.HTTP_204_NO_CONTENT)
+    async def delete_download(download_id: str) -> None:
+        downloads.remove(download_id)
+
+    @router.get("/{download_id}/open-folder")
+    async def open_folder(download_id: str) -> JSONResponse:
+        if platform.system() != "Windows":
+            msg = "open-folder is only supported on Windows"
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"error": {"code": "unsupported_platform", "message": msg}},
+            )
+        download = downloads.get(download_id)
+        file_path = Path(str(download.destination))
+        try:
+            _open_folder_windows(file_path)
+        except Exception as exc:
+            logger.warning("open-folder failed for %s: %s", download_id, exc)
+            return JSONResponse(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                content={"error": {"code": "open_folder_failed", "message": str(exc)}},
+            )
+        return JSONResponse(status_code=status.HTTP_200_OK, content={"status": "ok"})
 
     return router

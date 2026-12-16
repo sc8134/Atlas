@@ -1,6 +1,6 @@
 import { DownloadItem } from '../api/client'
 
-type RowAction = 'pause' | 'resume' | 'cancel' | 'retry'
+type RowAction = 'pause' | 'resume' | 'cancel' | 'retry' | 'remove' | 'open-folder'
 
 interface DownloadRowProps {
   item: DownloadItem
@@ -290,7 +290,7 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
               {item.status === 'completed' && (
                 <IconButton
                   label="Open folder"
-                  onClick={() => {}}
+                  onClick={() => onAction('open-folder', item.download_id)}
                   title="Open folder"
                 >
                   <FolderIcon />
@@ -304,6 +304,16 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
                   danger
                 >
                   <CancelIcon />
+                </IconButton>
+              )}
+              {(item.status === 'completed' || item.status === 'failed' || item.status === 'archived' || item.status === 'cancelled') && (
+                <IconButton
+                  label="Remove"
+                  onClick={() => onAction('remove', item.download_id)}
+                  title="Remove from list"
+                  danger
+                >
+                  <TrashIcon />
                 </IconButton>
               )}
             </div>
@@ -440,6 +450,16 @@ function CancelIcon() {
     <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
       <line x1="1.5" y1="1.5" x2="8.5" y2="8.5" />
       <line x1="8.5" y1="1.5" x2="1.5" y2="8.5" />
+    </svg>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="1,3 11,3" />
+      <path d="M4 3V2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1" />
+      <path d="M2 3l.75 7.5A1 1 0 0 0 3.74 11h4.52a1 1 0 0 0 .99-.5L10 3" />
     </svg>
   )
 }
