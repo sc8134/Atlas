@@ -8,9 +8,9 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
-        <Route index element={<Navigate to="status" replace />} />
-        <Route path="status" element={<StatusPage />} />
+        <Route index element={<Navigate to="downloads" replace />} />
         <Route path="downloads" element={<DownloadsPage />} />
+        <Route path="status" element={<StatusPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
     </Routes>

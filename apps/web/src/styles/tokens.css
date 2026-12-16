@@ -1,0 +1,87 @@
+/* Atlas design tokens */
+
+:root {
+  --color-bg-base: #0a0f1e;
+  --color-bg-surface: #0f172a;
+  --color-bg-card-from: #111827;
+  --color-bg-card-to: #0f1829;
+  --color-bg-elevated: #141e33;
+  --color-bg-sidebar: #070d1a;
+  --color-bg-inset: #0d1f3c;
+  --color-border: #1e3a5f;
+  --color-accent-amber: #f59e0b;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-green: #10b981;
+  --color-accent-red: #ef4444;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #475569;
+  --color-text-dim: #334155;
+}
+
+/* Dot-grid background */
+.dot-grid-bg {
+  background-color: var(--color-bg-base);
+  background-image: radial-gradient(
+    circle,
+    rgba(30, 58, 95, 0.4) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 24px 24px;
+}
+
+/* Keyframes */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px rgba(245, 158, 11, 0.7);
+  }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes pageFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.25s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+.btn-amber-glow:hover {
+  animation: glowPulse 1.5s ease-in-out infinite;
+}
+
+.status-pulse-active {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.page-fade {
+  animation: pageFade 0.15s ease-out forwards;
+}

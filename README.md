@@ -1,4 +1,4 @@
-# Atlas
+# Atlas 
 
 Atlas is an AI powered universal download platform. This repository contains
 the Phase 2 layer: the FastAPI background service, a React/Vite web UI served

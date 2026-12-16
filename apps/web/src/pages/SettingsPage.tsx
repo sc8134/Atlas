@@ -76,117 +76,133 @@ export default function SettingsPage() {
     }
   }
 
-  if (loading) return <p className="text-slate-400">Loading...</p>
+  if (loading) {
+    return (
+      <div className="pt-20 pb-20 px-6 page-fade">
+        <p style={{ color: '#475569' }}>Loading...</p>
+      </div>
+    )
+  }
 
   if (!settings) {
     return (
-      <div className="rounded-lg bg-red-900/40 border border-red-700 p-4 text-red-300">
-        {error ?? 'Could not load settings'}
+      <div className="pt-20 pb-20 px-6 page-fade">
+        <div
+          className="rounded-lg border p-4 text-sm"
+          style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: '#ef4444', color: '#ef4444' }}
+        >
+          {error ?? 'Could not load settings'}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 max-w-lg">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+    <div className="pt-20 pb-20 px-6 page-fade">
+      {/* Page heading */}
+      <div className="mb-6">
+        <h1
+          className="text-xl font-bold"
+          style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
+        >
+          Settings
+        </h1>
+        <p className="text-sm" style={{ color: '#475569' }}>Configure Atlas behaviour</p>
+      </div>
 
       {error && (
-        <div className="rounded-lg bg-red-900/40 border border-red-700 p-3 text-red-300 text-sm">
+        <div
+          className="rounded-lg border p-3 text-sm mb-4"
+          style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: '#ef4444', color: '#ef4444' }}
+        >
           {error}
         </div>
       )}
       {saved && (
-        <div className="rounded-lg bg-green-900/40 border border-green-700 p-3 text-green-300 text-sm">
+        <div
+          className="rounded-lg border p-3 text-sm mb-4"
+          style={{ backgroundColor: 'rgba(16,185,129,0.1)', borderColor: '#10b981', color: '#10b981' }}
+        >
           Settings saved.
         </div>
       )}
 
-      <form onSubmit={handleSave} className="space-y-5">
-        <Section title="Storage">
+      <form onSubmit={handleSave} className="space-y-6 max-w-lg">
+        <Section title="Downloads">
           <Field label="Download directory">
-            <input
+            <AtlasInput
               type="text"
               value={downloadDir}
               onChange={(e) => setDownloadDir(e.target.value)}
-              className={inputClass}
             />
           </Field>
 
-          <Field label="Organise into category folders">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={organizeByCategory}
-                onChange={(e) => setOrganizeByCategory(e.target.checked)}
-                className="rounded"
-              />
-              <span className="text-sm text-slate-300">
-                Sort downloads into Videos, Music, Documents, etc.
-              </span>
-            </label>
-          </Field>
-        </Section>
-
-        <Section title="Queue">
           <Field label="Max concurrent downloads">
-            <input
+            <AtlasInput
               type="number"
               min={1}
               max={16}
               value={maxConcurrent}
               onChange={(e) => setMaxConcurrent(Number(e.target.value))}
-              className={inputClass}
             />
           </Field>
 
-          <Field label="Parallel chunks per download">
-            <input
-              type="number"
-              min={1}
-              max={16}
-              value={chunkCount}
-              onChange={(e) => setChunkCount(Number(e.target.value))}
-              className={inputClass}
-            />
-          </Field>
-
-          <Field label="Max retry attempts on failure">
-            <input
-              type="number"
-              min={0}
-              max={10}
-              value={maxRetries}
-              onChange={(e) => setMaxRetries(Number(e.target.value))}
-              className={inputClass}
+          <Field label="Auto-organise into category folders">
+            <Toggle
+              checked={organizeByCategory}
+              onChange={setOrganizeByCategory}
+              label="Sort downloads into Videos, Music, Documents, etc."
             />
           </Field>
         </Section>
 
         <Section title="Bandwidth">
           <Field label={`Global speed limit: ${formatLimit(globalLimit)}`}>
-            <input
-              type="range"
-              min={0}
-              max={10_000_000}
-              step={100_000}
+            <SpeedSlider
               value={globalLimit}
-              onChange={(e) => setGlobalLimit(Number(e.target.value))}
-              className="w-full accent-sky-500"
+              onChange={setGlobalLimit}
+              max={10_000_000}
             />
-            <p className="text-xs text-slate-500 mt-1">0 = unlimited</p>
+            <p className="text-xs mt-1" style={{ color: '#334155' }}>0 = unlimited</p>
           </Field>
 
           <Field label={`Per-download speed limit: ${formatLimit(perLimit)}`}>
-            <input
-              type="range"
-              min={0}
-              max={10_000_000}
-              step={100_000}
+            <SpeedSlider
               value={perLimit}
-              onChange={(e) => setPerLimit(Number(e.target.value))}
-              className="w-full accent-sky-500"
+              onChange={setPerLimit}
+              max={10_000_000}
             />
-            <p className="text-xs text-slate-500 mt-1">0 = unlimited</p>
+            <p className="text-xs mt-1" style={{ color: '#334155' }}>0 = unlimited</p>
+          </Field>
+        </Section>
+
+        <Section title="Storage">
+          <Field label="Parallel chunks per download">
+            <AtlasInput
+              type="number"
+              min={1}
+              max={16}
+              value={chunkCount}
+              onChange={(e) => setChunkCount(Number(e.target.value))}
+            />
+          </Field>
+
+          <Field label="Max retry attempts">
+            <AtlasInput
+              type="number"
+              min={0}
+              max={10}
+              value={maxRetries}
+              onChange={(e) => setMaxRetries(Number(e.target.value))}
+            />
+          </Field>
+
+          <Field label="Verify checksums after download">
+            <Toggle
+              checked={verifyChecksums}
+              onChange={setVerifyChecksums}
+              label="Check SHA-256 / MD5 when provided"
+            />
           </Field>
         </Section>
 
@@ -195,7 +211,14 @@ export default function SettingsPage() {
             <select
               value={engine}
               onChange={(e) => setEngine(e.target.value)}
-              className={inputClass}
+              className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
+              style={{
+                backgroundColor: '#0d1f3c',
+                border: '1px solid #1e3a5f',
+                color: '#f1f5f9',
+              }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#06b6d4' }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#1e3a5f' }}
             >
               {settings.engine_choices.map((choice) => (
                 <option key={choice} value={choice}>
@@ -206,52 +229,54 @@ export default function SettingsPage() {
           </Field>
 
           <Field label="MY-DL executable path (optional)">
-            <input
+            <AtlasInput
               type="text"
               value={myDlPath}
               onChange={(e) => setMyDlPath(e.target.value)}
               placeholder="Leave empty to use the system PATH"
-              className={inputClass}
             />
           </Field>
         </Section>
 
-        <Section title="Verification">
-          <Field label="Verify checksums after download">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={verifyChecksums}
-                onChange={(e) => setVerifyChecksums(e.target.checked)}
-                className="rounded"
+        <Section title="Appearance">
+          <Field label="Theme">
+            <div
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded text-xs"
+              style={{ backgroundColor: '#0d1f3c', color: '#475569' }}
+            >
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: '#f59e0b' }}
               />
-              <span className="text-sm text-slate-300">
-                Check SHA-256 / MD5 when provided
-              </span>
-            </label>
+              Cartographic Dark (default)
+            </div>
           </Field>
         </Section>
 
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white transition-colors"
+          className="px-6 py-2 rounded-lg text-sm font-semibold btn-amber-glow transition-all disabled:opacity-50"
+          style={{ backgroundColor: '#f59e0b', color: '#0a0f1e' }}
         >
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </form>
     </div>
   )
 }
 
-const inputClass =
-  'w-full rounded-md bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500'
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-3">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-700 pb-1">
-        {title}
+    <div
+      className="rounded-xl border p-5 space-y-4"
+      style={{ background: 'linear-gradient(135deg, #141e33 0%, #0f172a 100%)', borderColor: '#1e3a5f' }}
+    >
+      <h2
+        className="text-xs font-semibold tracking-widest border-b pb-2"
+        style={{ color: '#475569', borderColor: '#1e3a5f' }}
+      >
+        {title.toUpperCase()}
       </h2>
       {children}
     </div>
@@ -261,8 +286,91 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm text-slate-300 mb-1">{label}</label>
+      <label className="block text-sm mb-1.5" style={{ color: '#94a3b8' }}>{label}</label>
       {children}
+    </div>
+  )
+}
+
+interface AtlasInputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+
+function AtlasInput(props: AtlasInputProps) {
+  return (
+    <input
+      {...props}
+      className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
+      style={{
+        backgroundColor: '#0d1f3c',
+        border: '1px solid #1e3a5f',
+        color: '#f1f5f9',
+      }}
+      onFocus={(e) => {
+        e.currentTarget.style.borderColor = '#06b6d4'
+        props.onFocus?.(e)
+      }}
+      onBlur={(e) => {
+        e.currentTarget.style.borderColor = '#1e3a5f'
+        props.onBlur?.(e)
+      }}
+    />
+  )
+}
+
+interface ToggleProps {
+  checked: boolean
+  onChange: (val: boolean) => void
+  label: string
+}
+
+function Toggle({ checked, onChange, label }: ToggleProps) {
+  return (
+    <label className="flex items-center gap-3 cursor-pointer">
+      <div
+        className="relative w-9 h-5 rounded-full transition-colors"
+        style={{ backgroundColor: checked ? '#f59e0b' : '#1e3a5f' }}
+        onClick={() => onChange(!checked)}
+      >
+        <span
+          className="absolute top-0.5 left-0.5 w-4 h-4 rounded-full transition-transform"
+          style={{
+            backgroundColor: '#f1f5f9',
+            transform: checked ? 'translateX(16px)' : 'translateX(0)',
+          }}
+        />
+      </div>
+      <span className="text-sm" style={{ color: '#94a3b8' }}>{label}</span>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="sr-only"
+      />
+    </label>
+  )
+}
+
+interface SpeedSliderProps {
+  value: number
+  onChange: (val: number) => void
+  max: number
+}
+
+function SpeedSlider({ value, onChange, max }: SpeedSliderProps) {
+  const pct = max > 0 ? (value / max) * 100 : 0
+  return (
+    <div className="relative">
+      <input
+        type="range"
+        min={0}
+        max={max}
+        step={100_000}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
+        style={{
+          background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${pct}%, #1e3a5f ${pct}%, #1e3a5f 100%)`,
+        }}
+      />
     </div>
   )
 }
