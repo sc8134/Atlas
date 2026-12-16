@@ -48,6 +48,7 @@ class EngineResult:
     received_bytes: int
     total_bytes: int | None
     error: str | None = None
+    destination: Path | None = None
 
 
 @runtime_checkable

@@ -161,14 +161,23 @@ class YtDlpEngine:
                 error="yt-dlp completed but output file was not found",
             )
 
+        # Keep the extension yt-dlp chose (e.g. .mp4, .mp3, .webm).
+        # Only rename when the destination already has the same extension;
+        # otherwise update destination to match the real file so the caller
+        # records the correct path.
         if actual_file != destination:
-            actual_file.replace(destination)
+            if actual_file.suffix.lower() == destination.suffix.lower():
+                actual_file.replace(destination)
+            else:
+                # The file has a different extension; use it as-is.
+                destination = actual_file
 
         final_size = destination.stat().st_size if destination.exists() else received_ref[0]
         return EngineResult(
             status=TransferStatus.COMPLETED,
             received_bytes=final_size,
             total_bytes=total_ref[0] or final_size,
+            destination=destination,
         )
 
 

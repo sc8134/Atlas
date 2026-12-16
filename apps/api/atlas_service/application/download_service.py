@@ -399,10 +399,16 @@ class DownloadService:
         if result.status is TransferStatus.COMPLETED:
             download.apply_progress(result.received_bytes, result.total_bytes)
 
+            # Use the actual output path the engine wrote (yt-dlp may choose a
+            # different extension than the requested destination).
+            actual_dest = result.destination or download.destination
+            if actual_dest != download.destination:
+                download.destination = actual_dest
+
             if self._verification is not None and settings.verify_checksums:
                 try:
                     await self._verification.verify_async(
-                        download.destination,
+                        actual_dest,
                         expected_sha256=download.checksum_sha256,
                         expected_md5=download.checksum_md5,
                         expected_size=result.total_bytes,
