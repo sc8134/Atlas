@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from typing import Any
 
@@ -22,6 +23,9 @@ class HttpEngine:
 
     Chunked resume support belongs to later MY-Engine phases. This engine owns
     the single connection path: stream, write, rename into place.
+
+    File writes are offloaded to a thread pool executor so the asyncio event
+    loop is not blocked by disk I/O while chunks arrive.
     """
 
     def __init__(self, client_factory: ClientFactory | None = None) -> None:
@@ -48,23 +52,33 @@ class HttpEngine:
         partial = destination.with_name(f"{destination.name}.part")
         received = 0
         total: int | None = None
+        loop = asyncio.get_event_loop()
         try:
-            destination.parent.mkdir(parents=True, exist_ok=True)
+            await loop.run_in_executor(
+                None, lambda: destination.parent.mkdir(parents=True, exist_ok=True)
+            )
             async with self._client_factory() as client:
                 async with client.stream("GET", request.url) as response:
                     response.raise_for_status()
                     header = response.headers.get("content-length")
                     if header is not None and header.isdigit():
                         total = int(header)
-                    with partial.open("wb") as handle:
+                    handle = await loop.run_in_executor(
+                        None, lambda: partial.open("wb")
+                    )
+                    try:
                         async for chunk in response.aiter_bytes():
-                            handle.write(chunk)
+                            await loop.run_in_executor(None, handle.write, chunk)
                             received += len(chunk)
                             if on_progress is not None:
                                 on_progress(ProgressReport(received, total))
-            partial.replace(destination)
+                    finally:
+                        await loop.run_in_executor(None, handle.close)
+            await loop.run_in_executor(None, partial.replace, destination)
         except (httpx.HTTPError, OSError) as error:
-            partial.unlink(missing_ok=True)
+            await loop.run_in_executor(
+                None, lambda: partial.unlink(missing_ok=True)
+            )
             return EngineResult(
                 status=TransferStatus.FAILED,
                 received_bytes=received,

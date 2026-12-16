@@ -8,6 +8,7 @@ string such as 720p).
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -138,8 +139,11 @@ class YtDlpEngine:
         opts["progress_hooks"] = [_hook]
 
         try:
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                ydl.download([request.url])
+            def _run_ydl() -> None:
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    ydl.download([request.url])
+
+            await asyncio.to_thread(_run_ydl)
         except Exception as exc:
             return EngineResult(
                 status=TransferStatus.FAILED,

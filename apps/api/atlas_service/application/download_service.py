@@ -380,7 +380,7 @@ class DownloadService:
 
             if self._verification is not None and settings.verify_checksums:
                 try:
-                    self._verification.verify(
+                    await self._verification.verify_async(
                         download.destination,
                         expected_sha256=download.checksum_sha256,
                         expected_md5=download.checksum_md5,

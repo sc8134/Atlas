@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from pathlib import Path
 
@@ -76,6 +77,26 @@ class VerificationManager:
                 )
 
         logger.debug("verified %s (%d bytes)", path.name, actual_size)
+
+    async def verify_async(
+        self,
+        path: Path,
+        expected_sha256: str | None = None,
+        expected_md5: str | None = None,
+        expected_size: int | None = None,
+    ) -> None:
+        """Async wrapper around verify() that runs in a thread pool.
+
+        Use this from async contexts so the event loop is not blocked by
+        file I/O during checksum computation.
+        """
+        await asyncio.to_thread(
+            self.verify,
+            path,
+            expected_sha256,
+            expected_md5,
+            expected_size,
+        )
 
     def is_partial(self, path: Path, expected_size: int) -> bool:
         """Return True when the file exists but is smaller than expected."""

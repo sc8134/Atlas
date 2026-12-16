@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import logging
-import sys
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 LOG_FILE_NAME = "atlas-service.log"
 BACKUP_COUNT = 5
 FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
+
+# Uvicorn logger names that must be routed to the file handler.
+UVICORN_LOGGER_NAMES = (
+    "uvicorn",
+    "uvicorn.error",
+    "uvicorn.access",
+)
 
 
 class DownloadContextFilter(logging.Filter):
@@ -22,18 +28,16 @@ class DownloadContextFilter(logging.Filter):
 
 
 def configure_logging(log_directory: Path, level: str) -> None:
-    """Route Atlas logs to a daily rotating file and to standard error.
+    """Route Atlas and uvicorn logs to a daily rotating file only.
 
-    The file rotates at midnight, keeping the last 5 log files.
+    The console window is absent in the packaged executable, so all output
+    goes to the rotating file. The file rotates at midnight, keeping the
+    last 5 log files.
     """
     resolved = level.upper()
     if resolved not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
         resolved = "INFO"
-    logger = logging.getLogger("atlas")
-    logger.setLevel(resolved)
-    for handler in list(logger.handlers):
-        logger.removeHandler(handler)
-        handler.close()
+
     formatter = logging.Formatter(FORMAT)
     file_handler = TimedRotatingFileHandler(
         log_directory / LOG_FILE_NAME,
@@ -44,11 +48,25 @@ def configure_logging(log_directory: Path, level: str) -> None:
     )
     file_handler.setFormatter(formatter)
     file_handler.addFilter(DownloadContextFilter())
-    stream_handler = logging.StreamHandler(sys.stderr)
-    stream_handler.setFormatter(formatter)
-    stream_handler.addFilter(DownloadContextFilter())
-    logger.addHandler(file_handler)
-    logger.addHandler(stream_handler)
+
+    atlas_logger = logging.getLogger("atlas")
+    atlas_logger.setLevel(resolved)
+    for handler in list(atlas_logger.handlers):
+        atlas_logger.removeHandler(handler)
+        handler.close()
+    atlas_logger.addHandler(file_handler)
+    atlas_logger.propagate = False
+
+    # Route uvicorn loggers to the same file handler so their output
+    # reaches the log file even when there is no console window.
+    for name in UVICORN_LOGGER_NAMES:
+        uv_logger = logging.getLogger(name)
+        uv_logger.setLevel(resolved)
+        for handler in list(uv_logger.handlers):
+            uv_logger.removeHandler(handler)
+            handler.close()
+        uv_logger.addHandler(file_handler)
+        uv_logger.propagate = False
 
 
 def get_logger(name: str) -> logging.Logger:

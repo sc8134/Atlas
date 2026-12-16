@@ -51,10 +51,9 @@ def _show_webview2_error() -> None:
             0x10,
         )
     except Exception:
-        print(
+        logger.error(
             "WebView2 is not installed. Download from "
-            "https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
-            file=sys.stderr,
+            "https://developer.microsoft.com/en-us/microsoft-edge/webview2/"
         )
 
 

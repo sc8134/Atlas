@@ -61,6 +61,10 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
 
         async def event_generator() -> AsyncGenerator[str, None]:
             while True:
+                # Yield control to the event loop before doing any work so
+                # other coroutines (request handlers, download tasks) are not
+                # starved by this long-running generator.
+                await asyncio.sleep(0)
                 items = downloads.list_downloads()
                 active = [d for d in items if d.status.value in active_statuses]
                 for dl in active:
@@ -84,6 +88,7 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
             headers={
                 "Cache-Control": "no-cache",
                 "X-Accel-Buffering": "no",
+                "Connection": "keep-alive",
             },
         )
 
