@@ -12,12 +12,16 @@ from atlas_service.application.settings_service import SettingsService
 from atlas_service.application.shutdown import ShutdownSignal
 from atlas_service.application.ui_access import UiAccess
 from atlas_service.config import ServiceSettings
+from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
 from atlas_service.infrastructure.database import create_session_factory
 from atlas_service.infrastructure.engines import SettingsDrivenEngines
 from atlas_service.infrastructure.repositories import (
     SqlDownloadRepository,
     SqlSettingsRepository,
 )
+from atlas_service.infrastructure.retry_manager import RetryManager
+from atlas_service.infrastructure.storage_manager import StorageManager
+from atlas_service.infrastructure.verification_manager import VerificationManager
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session, sessionmaker
@@ -35,6 +39,10 @@ class ServiceContainer:
     shutdown: ShutdownSignal
     ui_access: UiAccess
     uptime_origin: float
+    bandwidth_manager: BandwidthManager
+    retry_manager: RetryManager
+    storage_manager: StorageManager
+    verification_manager: VerificationManager
 
 
 def build_container(
@@ -45,11 +53,27 @@ def build_container(
     """Build the container from settings, repositories, and use cases."""
     session_factory: sessionmaker[Session] = create_session_factory(settings.database_url)
     settings_service = SettingsService(SqlSettingsRepository(session_factory))
+    app_settings = settings_service.current()
+
+    bandwidth_manager = BandwidthManager(
+        global_limit_bytes=app_settings.global_speed_limit_bytes,
+        per_download_limit_bytes=app_settings.per_download_speed_limit_bytes,
+    )
+    retry_manager = RetryManager(max_retries=app_settings.max_retries)
+    storage_manager = StorageManager(
+        base_directory=app_settings.download_directory,
+        organize_by_category=app_settings.organize_by_category,
+    )
+    verification_manager = VerificationManager()
     engines = SettingsDrivenEngines(settings_service)
     downloads = DownloadService(
         SqlDownloadRepository(session_factory),
         engines,
         settings_service,
+        bandwidth_manager=bandwidth_manager,
+        retry_manager=retry_manager,
+        storage_manager=storage_manager,
+        verification_manager=verification_manager,
     )
     ui_access = UiAccess()
     return ServiceContainer(
@@ -61,4 +85,8 @@ def build_container(
         shutdown=shutdown,
         ui_access=ui_access,
         uptime_origin=time.monotonic(),
+        bandwidth_manager=bandwidth_manager,
+        retry_manager=retry_manager,
+        storage_manager=storage_manager,
+        verification_manager=verification_manager,
     )

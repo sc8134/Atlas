@@ -87,7 +87,7 @@ def test_settings_reject_out_of_range_concurrency(
     response = client.put(
         "/api/v1/settings",
         headers=authorized_headers,
-        json={"max_concurrent_downloads": 9},
+        json={"max_concurrent_downloads": 17},
     )
 
     assert response.status_code == 422
@@ -103,6 +103,8 @@ def test_engine_availability_listing(
     engines = {entry["name"]: entry["available"] for entry in response.json()}
     assert engines["http"] is True
     assert engines["my-dl"] is False
+    assert "yt-dlp" in engines
+    assert "aria2" in engines
 
 
 def test_download_completes_and_writes_the_file(
@@ -115,7 +117,7 @@ def test_download_completes_and_writes_the_file(
     applied = client.put(
         "/api/v1/settings",
         headers=authorized_headers,
-        json={"download_directory": str(target)},
+        json={"download_directory": str(target), "organize_by_category": False},
     )
     assert applied.status_code == 200
 
@@ -146,7 +148,7 @@ def test_download_pause_resume_and_terminal_state_guards(
     client.put(
         "/api/v1/settings",
         headers=authorized_headers,
-        json={"download_directory": str(target)},
+        json={"download_directory": str(target), "organize_by_category": False},
     )
     created = client.post(
         "/api/v1/downloads",

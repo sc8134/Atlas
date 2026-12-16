@@ -1,6 +1,6 @@
 [project]
 name = "atlas-ai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Atlas AI, an AI powered universal download platform."
 requires-python = ">=3.12"
 dependencies = [
@@ -14,6 +14,7 @@ dependencies = [
     "pywebview>=5.1",
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
+    "yt-dlp>=2024.1.1",
 ]
 
 [project.optional-dependencies]
@@ -52,5 +53,5 @@ no_implicit_optional = true
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["pystray.*", "PIL.*", "webview.*"]
+module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*"]
 ignore_missing_imports = true

@@ -1,0 +1,184 @@
+"""yt-dlp engine: downloads video and audio from media sites.
+
+Uses yt-dlp as a Python library when available. Falls back gracefully with
+available=False when the package is not installed. Format selection is driven
+by the format_option field on the request (best, audio-only, or a resolution
+string such as 720p).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from my_engine.engine import (
+    EngineRequest,
+    EngineResult,
+    ProgressReport,
+    TransferStatus,
+)
+
+try:
+    import yt_dlp
+
+    YTDLP_AVAILABLE = True
+except ImportError:
+    YTDLP_AVAILABLE = False
+
+MEDIA_HOSTNAMES: frozenset[str] = frozenset(
+    {
+        "youtube.com",
+        "www.youtube.com",
+        "youtu.be",
+        "m.youtube.com",
+        "vimeo.com",
+        "www.vimeo.com",
+        "dailymotion.com",
+        "www.dailymotion.com",
+        "twitch.tv",
+        "www.twitch.tv",
+        "soundcloud.com",
+        "www.soundcloud.com",
+        "bandcamp.com",
+        "twitter.com",
+        "www.twitter.com",
+        "x.com",
+        "www.x.com",
+        "instagram.com",
+        "www.instagram.com",
+        "tiktok.com",
+        "www.tiktok.com",
+        "reddit.com",
+        "www.reddit.com",
+        "facebook.com",
+        "www.facebook.com",
+        "bilibili.com",
+        "www.bilibili.com",
+    }
+)
+
+
+def _format_opts(format_option: str | None) -> dict[str, Any]:
+    """Translate a format option string into yt-dlp format specifiers."""
+    if format_option is None or format_option == "best":
+        return {"format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"}
+    if format_option == "audio-only":
+        return {
+            "format": "bestaudio/best",
+            "postprocessors": [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": "192",
+                }
+            ],
+        }
+    match = re.match(r"(\d+)p?$", format_option)
+    if match:
+        height = match.group(1)
+        return {
+            "format": (
+                f"bestvideo[height<={height}][ext=mp4]+bestaudio[ext=m4a]"
+                f"/best[height<={height}][ext=mp4]/best[height<={height}]/best"
+            )
+        }
+    return {"format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"}
+
+
+class YtDlpEngine:
+    """Download engine backed by yt-dlp for media sites."""
+
+    @property
+    def name(self) -> str:
+        return "yt-dlp"
+
+    @property
+    def available(self) -> bool:
+        return YTDLP_AVAILABLE
+
+    async def download(
+        self,
+        request: EngineRequest,
+        on_progress: Callable[[ProgressReport], None] | None = None,
+    ) -> EngineResult:
+        if not YTDLP_AVAILABLE:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=None,
+                error="yt-dlp is not installed; run: pip install yt-dlp",
+            )
+
+        destination = request.destination
+        destination.parent.mkdir(parents=True, exist_ok=True)
+
+        format_option: str | None = getattr(request, "format_option", None)
+        opts = _format_opts(format_option)
+
+        outtmpl = str(destination.with_suffix("")) + ".%(ext)s"
+        opts["outtmpl"] = outtmpl
+        opts["quiet"] = True
+        opts["no_warnings"] = True
+        opts.setdefault("merge_output_format", "mp4")
+
+        received_ref: list[int] = [0]
+        total_ref: list[int | None] = [None]
+
+        def _hook(data: dict[str, Any]) -> None:
+            if data.get("status") == "downloading":
+                downloaded = data.get("downloaded_bytes") or 0
+                total = data.get("total_bytes") or data.get("total_bytes_estimate")
+                received_ref[0] = int(downloaded)
+                total_ref[0] = int(total) if total is not None else None
+                if on_progress is not None:
+                    on_progress(ProgressReport(received_ref[0], total_ref[0]))
+
+        opts["progress_hooks"] = [_hook]
+
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.download([request.url])
+        except Exception as exc:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=received_ref[0],
+                total_bytes=total_ref[0],
+                error=str(exc),
+            )
+
+        actual_file = _find_output(destination)
+        if actual_file is None:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=received_ref[0],
+                total_bytes=total_ref[0],
+                error="yt-dlp completed but output file was not found",
+            )
+
+        if actual_file != destination:
+            actual_file.replace(destination)
+
+        final_size = destination.stat().st_size if destination.exists() else received_ref[0]
+        return EngineResult(
+            status=TransferStatus.COMPLETED,
+            received_bytes=final_size,
+            total_bytes=total_ref[0] or final_size,
+        )
+
+
+def _find_output(destination: Path) -> Path | None:
+    """Find the actual file yt-dlp wrote, which may have a different extension."""
+    if destination.exists():
+        return destination
+    stem = destination.stem
+    parent = destination.parent
+    for candidate in parent.glob(f"{glob_escape(stem)}.*"):
+        return candidate
+    return None
+
+
+def glob_escape(name: str) -> str:
+    """Escape glob special characters in a filename stem."""
+    return re.sub(r"([\[\]*?])", r"[\1]", name)

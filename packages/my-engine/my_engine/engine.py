@@ -9,7 +9,7 @@ arrow always points from implementation to contract.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Protocol, runtime_checkable
@@ -29,6 +29,7 @@ class EngineRequest:
     download_id: str
     url: str
     destination: Path
+    format_option: str | None = field(default=None)
 
 
 @dataclass(frozen=True, slots=True)

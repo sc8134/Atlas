@@ -9,13 +9,16 @@ from pydantic import AnyHttpUrl, BaseModel, Field
 from atlas_service.domain.downloads import Download
 from atlas_service.domain.settings import AppSettings, EnginePreference, SettingsUpdate
 
-EngineName = Literal["auto", "http", "my-dl"]
+EngineName = Literal["auto", "http", "my-dl", "yt-dlp", "aria2"]
+PriorityName = Literal["low", "normal", "high", "critical"]
 
 
 class CreateDownloadRequest(BaseModel):
     """Body accepted when enqueueing a new download."""
 
     url: AnyHttpUrl
+    priority: PriorityName = "normal"
+    format_option: str | None = None
 
 
 class DownloadResponse(BaseModel):
@@ -32,6 +35,20 @@ class DownloadResponse(BaseModel):
     error: str | None
     created_at: str
     updated_at: str
+    speed_bytes_per_second: float
+    eta_seconds: float | None
+    format_option: str | None
+
+
+class ProgressResponse(BaseModel):
+    """Live progress snapshot for a download."""
+
+    download_id: str
+    status: str
+    received_bytes: int
+    total_bytes: int | None
+    speed_bytes_per_second: float
+    eta_seconds: float | None
 
 
 class SettingsResponse(BaseModel):
@@ -42,15 +59,27 @@ class SettingsResponse(BaseModel):
     preferred_engine: EngineName
     my_dl_executable: str | None
     engine_choices: list[str]
+    global_speed_limit_bytes: int
+    per_download_speed_limit_bytes: int
+    max_retries: int
+    chunk_count: int
+    organize_by_category: bool
+    verify_checksums: bool
 
 
 class SettingsUpdateRequest(BaseModel):
     """Partial settings update accepted from local API clients."""
 
     download_directory: str | None = None
-    max_concurrent_downloads: int | None = Field(default=None, ge=1, le=8)
+    max_concurrent_downloads: int | None = Field(default=None, ge=1, le=16)
     preferred_engine: EngineName | None = None
     my_dl_executable: str | None = None
+    global_speed_limit_bytes: int | None = Field(default=None, ge=0)
+    per_download_speed_limit_bytes: int | None = Field(default=None, ge=0)
+    max_retries: int | None = Field(default=None, ge=0, le=10)
+    chunk_count: int | None = Field(default=None, ge=1, le=16)
+    organize_by_category: bool | None = None
+    verify_checksums: bool | None = None
 
 
 class EngineStatusResponse(BaseModel):
@@ -111,6 +140,9 @@ def download_response(download: Download) -> DownloadResponse:
         error=download.error,
         created_at=download.created_at.isoformat(),
         updated_at=download.updated_at.isoformat(),
+        speed_bytes_per_second=download.speed_bytes_per_second,
+        eta_seconds=download.eta_seconds,
+        format_option=download.format_option,
     )
 
 
@@ -124,6 +156,12 @@ def settings_response(
         preferred_engine=settings.preferred_engine.value,  # type: ignore[arg-type]
         my_dl_executable=settings.my_dl_executable,
         engine_choices=engine_choices,
+        global_speed_limit_bytes=settings.global_speed_limit_bytes,
+        per_download_speed_limit_bytes=settings.per_download_speed_limit_bytes,
+        max_retries=settings.max_retries,
+        chunk_count=settings.chunk_count,
+        organize_by_category=settings.organize_by_category,
+        verify_checksums=settings.verify_checksums,
     )
 
 
@@ -137,4 +175,16 @@ def settings_update_from_request(payload: SettingsUpdateRequest) -> SettingsUpda
         changes["preferred_engine"] = EnginePreference(payload.preferred_engine)
     if payload.my_dl_executable is not None:
         changes["my_dl_executable"] = payload.my_dl_executable or None
+    if payload.global_speed_limit_bytes is not None:
+        changes["global_speed_limit_bytes"] = payload.global_speed_limit_bytes
+    if payload.per_download_speed_limit_bytes is not None:
+        changes["per_download_speed_limit_bytes"] = payload.per_download_speed_limit_bytes
+    if payload.max_retries is not None:
+        changes["max_retries"] = payload.max_retries
+    if payload.chunk_count is not None:
+        changes["chunk_count"] = payload.chunk_count
+    if payload.organize_by_category is not None:
+        changes["organize_by_category"] = payload.organize_by_category
+    if payload.verify_checksums is not None:
+        changes["verify_checksums"] = payload.verify_checksums
     return SettingsUpdate.model_validate(changes)

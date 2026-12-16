@@ -8,6 +8,7 @@ vi.mock('../api/client', () => ({
   createDownload: vi.fn(),
   pauseDownload: vi.fn(),
   resumeDownload: vi.fn(),
+  cancelDownload: vi.fn(),
   retryDownload: vi.fn(),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
@@ -36,6 +37,9 @@ const baseItem: client.DownloadItem = {
   error: null,
   created_at: '2025-01-01T00:00:00Z',
   updated_at: '2025-01-01T00:00:00Z',
+  speed_bytes_per_second: 0,
+  eta_seconds: null,
+  format_option: null,
 }
 
 describe('DownloadsPage', () => {
@@ -51,7 +55,7 @@ describe('DownloadsPage', () => {
     mockList.mockResolvedValue([])
     render(<DownloadsPage />)
     await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
-    expect(screen.getByText('No downloads yet.')).toBeInTheDocument()
+    expect(screen.getByText(/No downloads/)).toBeInTheDocument()
   })
 
   it('renders a download item', async () => {
@@ -59,6 +63,13 @@ describe('DownloadsPage', () => {
     render(<DownloadsPage />)
     await waitFor(() => expect(screen.getByText('file.zip')).toBeInTheDocument())
     expect(screen.getByText('pending')).toBeInTheDocument()
+  })
+
+  it('shows priority badge for each item', async () => {
+    mockList.mockResolvedValue([{ ...baseItem, priority: 'high' }])
+    render(<DownloadsPage />)
+    await waitFor(() => screen.getByText('high'))
+    expect(screen.getByText('high')).toBeInTheDocument()
   })
 
   it('shows pause button for downloading items', async () => {
@@ -77,14 +88,48 @@ describe('DownloadsPage', () => {
     await waitFor(() => expect(mockPause).toHaveBeenCalledWith('d1'))
   })
 
+  it('shows progress bar when downloading with known total', async () => {
+    mockList.mockResolvedValue([
+      { ...baseItem, status: 'downloading', received_bytes: 500, total_bytes: 1000 },
+    ])
+    render(<DownloadsPage />)
+    await waitFor(() => screen.getByText('downloading'))
+    const bar = document.querySelector('.bg-sky-500')
+    expect(bar).toBeInTheDocument()
+  })
+
+  it('shows speed and ETA when available', async () => {
+    mockList.mockResolvedValue([
+      {
+        ...baseItem,
+        status: 'downloading',
+        speed_bytes_per_second: 1_000_000,
+        eta_seconds: 30,
+        received_bytes: 0,
+        total_bytes: 30_000_000,
+      },
+    ])
+    render(<DownloadsPage />)
+    await waitFor(() => screen.getByText(/1\.0 MB\/s/))
+    expect(screen.getByText(/ETA/)).toBeInTheDocument()
+  })
+
   it('adds a download when the form is submitted', async () => {
     mockList.mockResolvedValue([])
-    mockCreate.mockResolvedValue({ ...baseItem, url: 'http://example.com/new.zip', filename: 'new.zip' })
+    mockCreate.mockResolvedValue({
+      ...baseItem,
+      url: 'http://example.com/new.zip',
+      filename: 'new.zip',
+    })
     render(<DownloadsPage />)
     await waitFor(() => screen.getByPlaceholderText(/https:\/\/example/))
     const input = screen.getByPlaceholderText(/https:\/\/example/)
     fireEvent.change(input, { target: { value: 'http://example.com/new.zip' } })
     fireEvent.submit(input.closest('form')!)
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('http://example.com/new.zip'))
+    await waitFor(() =>
+      expect(mockCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ url: 'http://example.com/new.zip' }),
+      ),
+    )
   })
 })
