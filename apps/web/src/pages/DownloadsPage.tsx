@@ -6,6 +6,7 @@ import {
   resumeDownload,
   cancelDownload,
   retryDownload,
+  fetchHealth,
   DownloadItem,
   DownloadPriority,
   AtlasApiError,
@@ -51,6 +52,7 @@ export default function DownloadsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [sseConnected, setSseConnected] = useState(false)
+  const [serviceVersion, setServiceVersion] = useState('...')
 
   // Legacy form state kept for test compatibility
   const [addUrl, setAddUrl] = useState('')
@@ -72,6 +74,13 @@ export default function DownloadsPage() {
         setLoading(false)
       })
   }, [statusFilter])
+
+  // Fetch service version once on mount
+  useEffect(() => {
+    fetchHealth()
+      .then((h) => setServiceVersion(h.version))
+      .catch(() => setServiceVersion('?'))
+  }, [])
 
   // Initial load and reload on filter change
   useEffect(() => {
@@ -251,7 +260,7 @@ export default function DownloadsPage() {
         })}
       </main>
 
-      <StatusBar downloads={downloads} version="0.1.0" />
+      <StatusBar downloads={downloads} version={serviceVersion} />
 
       {showModal && (
         <NewDownloadModal

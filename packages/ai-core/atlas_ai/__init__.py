@@ -5,4 +5,4 @@ and routing capabilities for the Atlas platform. No external LLM
 dependencies; all processing is local and offline capable.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.5.0"
