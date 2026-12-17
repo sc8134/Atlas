@@ -206,10 +206,10 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
                   <p className="text-[10px] mt-0.5" style={{ color: '#334155' }}>
                     {item.eta_seconds !== null && item.eta_seconds > 0
                       ? `ETA ${formatEta(item.eta_seconds)}`
-                      : 'calculating'}
+                      : (pct !== null && pct >= 99) ? 'merging...' : 'calculating'}
                   </p>
                 </>
-              ) : active && item.status === 'downloading' && pct === 100 ? (
+              ) : active && item.status === 'downloading' && (pct !== null && pct >= 99) ? (
                 <p
                   className="text-sm font-bold leading-none"
                   style={{ color: '#f59e0b', fontFamily: '"JetBrains Mono", monospace' }}
