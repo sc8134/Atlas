@@ -89,6 +89,7 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
                         "speed_bps": dl.speed_bytes_per_second,
                         "eta_seconds": dl.eta_seconds,
                         "status": dl.status.value,
+                        "filename": dl.filename,
                     }
                     yield f"data: {json.dumps(payload)}\n\n"
                 yield ": keep-alive\n\n"

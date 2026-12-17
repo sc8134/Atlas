@@ -29,6 +29,7 @@ interface SseProgress {
   speed_bps: number
   eta_seconds: number | null
   status: string
+  filename?: string
 }
 
 function isActiveStatus(status: string): boolean {
@@ -115,6 +116,7 @@ export default function DownloadsPage() {
                 received_bytes: received,
                 speed_bytes_per_second: progress.speed_bps,
                 eta_seconds: progress.eta_seconds,
+                ...(progress.filename && progress.filename !== d.filename ? { filename: progress.filename } : {}),
               }
             }),
           )

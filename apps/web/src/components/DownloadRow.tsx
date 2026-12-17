@@ -209,6 +209,13 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
                       : 'calculating'}
                   </p>
                 </>
+              ) : active && item.status === 'downloading' && pct === 100 ? (
+                <p
+                  className="text-sm font-bold leading-none"
+                  style={{ color: '#f59e0b', fontFamily: '"JetBrains Mono", monospace' }}
+                >
+                  Processing...
+                </p>
               ) : (
                 <span
                   className="text-xs font-semibold"

@@ -150,7 +150,16 @@ class YtDlpEngine:
                     report = ProgressReport(received_ref[0], total_ref[0])
                     loop.call_soon_threadsafe(on_progress, report)
 
+        def _pp_hook(data: dict[str, Any]) -> None:
+            if data.get("status") in ("started", "processing") and on_progress is not None:
+                # FFmpeg post-processing: bytes have stopped incrementing.
+                # Re-emit the last known byte counts so the UI stays at 100%
+                # instead of freezing on 'calculating'.
+                report = ProgressReport(received_ref[0], total_ref[0])
+                loop.call_soon_threadsafe(on_progress, report)
+
         opts["progress_hooks"] = [_hook]
+        opts["postprocessor_hooks"] = [_pp_hook]
 
         try:
             def _run_ydl() -> None:
