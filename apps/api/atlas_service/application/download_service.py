@@ -349,18 +349,21 @@ class DownloadService:
             format_option=download.format_option,
         )
         last_write = time.monotonic()
+        loop = asyncio.get_event_loop()
 
         def report(progress: ProgressReport) -> None:
             nonlocal last_write
             speed = 0.0
             if self._bandwidth is not None:
-                self._bandwidth.record_sample(download_id, len(b""))
+                self._bandwidth.record_sample(download_id, progress.received_bytes)
                 speed = self._bandwidth.current_speed(download_id)
             download.apply_progress(progress.received_bytes, progress.total_bytes, speed)
             now = time.monotonic()
             if now - last_write >= PROGRESS_WRITE_INTERVAL_SECONDS:
                 last_write = now
-                self._repository.save(download)
+                # schedule the DB write back on the event loop so it runs on
+                # the correct thread and does not race with the SQLAlchemy session
+                loop.call_soon_threadsafe(self._repository.save, download)
 
         try:
             result = await engine.download(request, report)

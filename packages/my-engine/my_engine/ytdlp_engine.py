@@ -118,7 +118,15 @@ class YtDlpEngine:
         format_option: str | None = getattr(request, "format_option", None)
         opts = _format_opts(format_option)
 
-        outtmpl = str(destination.with_suffix("")) + ".%(ext)s"
+        # Extract real video title before downloading so the filename is human readable.
+        real_title = await asyncio.to_thread(_extract_title, request.url)
+        if real_title:
+            safe_title = re.sub(r'[\\/*?:"<>|]', "_", real_title)[:180]
+            destination = destination.parent / safe_title
+        else:
+            destination = destination.with_suffix("")
+
+        outtmpl = str(destination) + ".%(ext)s"
         opts["outtmpl"] = outtmpl
         opts["quiet"] = True
         opts["no_warnings"] = True
@@ -127,6 +135,11 @@ class YtDlpEngine:
         received_ref: list[int] = [0]
         total_ref: list[int | None] = [None]
 
+        # Capture the event loop so the progress callback (which runs on a
+        # worker thread inside asyncio.to_thread) can safely schedule work
+        # back onto the async loop.
+        loop = asyncio.get_event_loop()
+
         def _hook(data: dict[str, Any]) -> None:
             if data.get("status") == "downloading":
                 downloaded = data.get("downloaded_bytes") or 0
@@ -134,7 +147,8 @@ class YtDlpEngine:
                 received_ref[0] = int(downloaded)
                 total_ref[0] = int(total) if total is not None else None
                 if on_progress is not None:
-                    on_progress(ProgressReport(received_ref[0], total_ref[0]))
+                    report = ProgressReport(received_ref[0], total_ref[0])
+                    loop.call_soon_threadsafe(on_progress, report)
 
         opts["progress_hooks"] = [_hook]
 
@@ -179,6 +193,20 @@ class YtDlpEngine:
             total_bytes=total_ref[0] or final_size,
             destination=destination,
         )
+
+
+def _extract_title(url: str) -> str | None:
+    """Fetch the video title from a URL using yt-dlp without downloading."""
+    if not YTDLP_AVAILABLE:
+        return None
+    try:
+        with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True}) as ydl:
+            info = ydl.extract_info(url, download=False)
+            if isinstance(info, dict):
+                return info.get("title") or info.get("fulltitle") or None
+    except Exception:
+        pass
+    return None
 
 
 def _find_output(destination: Path) -> Path | None:
