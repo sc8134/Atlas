@@ -192,7 +192,10 @@ export default function DownloadsPage() {
       else updated = await retryDownload(id)
       setDownloads((prev) => prev.map((d) => (d.download_id === id ? updated : d)))
     } catch (err) {
-      setError(err instanceof AtlasApiError ? err.message : 'Action failed')
+      const msg = err instanceof AtlasApiError ? err.message : 'Action failed'
+      setError(msg)
+      // auto-clear after 5 seconds
+      setTimeout(() => setError((prev) => (prev === msg ? null : prev)), 5000)
     }
   }
 
@@ -224,10 +227,18 @@ export default function DownloadsPage() {
 
         {error && (
           <div
-            className="rounded-lg border p-3 text-sm mb-4"
+            className="rounded-lg border p-3 text-sm mb-4 flex items-center justify-between gap-3"
             style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: '#ef4444', color: '#ef4444' }}
           >
-            {error}
+            <span>{error}</span>
+            <button
+              onClick={() => setError(null)}
+              style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', lineHeight: 1, padding: '0 4px', flexShrink: 0 }}
+              aria-label="Dismiss"
+              title="Dismiss"
+            >
+              &times;
+            </button>
           </div>
         )}
 
