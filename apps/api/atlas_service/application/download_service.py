@@ -342,6 +342,22 @@ class DownloadService:
         self._repository.save(download)
         logger.info("started %s with engine %s", download_id, engine.name)
 
+        # For media URLs resolve the real title now so the filename shown in
+        # the UI is human readable before the download completes.
+        if engine.name == "yt-dlp":
+            try:
+                from my_engine.ytdlp_engine import _extract_title
+                import re as _re
+                real_title = await asyncio.to_thread(_extract_title, download.url)
+                if real_title:
+                    safe = _re.sub(r'[\\/*?:"<>|]', "_", real_title)[:180]
+                    new_dest = download.destination.parent / safe
+                    download.destination = new_dest
+                    self._repository.save(download)
+                    logger.info("resolved title for %s: %s", download_id, real_title)
+            except Exception:
+                logger.debug("title extraction failed for %s, using URL name", download_id)
+
         request = EngineRequest(
             download_id=download.download_id,
             url=download.url,
