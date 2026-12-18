@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI
 
 import atlas_service
 from atlas_service.api.error_handlers import install_error_handlers
+from atlas_service.api.routes.agents import agents_router
 from atlas_service.api.routes.ai import ai_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
@@ -36,7 +37,12 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await container.downloads.restore_pending()
-        yield
+        await container.agent_registry.start_all()
+        try:
+            yield
+        finally:
+            await container.agent_registry.stop_all()
+            await container.bus.drain(timeout=10.0)
 
     app = FastAPI(
         title="Atlas Service",
@@ -56,7 +62,8 @@ def create_app(
     api.include_router(downloads_router(container.downloads))
     api.include_router(queue_router(container.downloads))
     api.include_router(service_router(container.shutdown))
-    api.include_router(ai_router(container.ai_pipeline, container.downloads))
+    api.include_router(ai_router(container.ai_pipeline, container.downloads, container.bus))
+    api.include_router(agents_router(container.agent_registry, container.bus))
     app.include_router(api)
     install_web_app(app, web_root)
     return app

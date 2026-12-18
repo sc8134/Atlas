@@ -11,6 +11,7 @@ dependencies = [
     "pillow>=10.4",
     "pydantic>=2.8",
     "pydantic-settings>=2.5",
+    "psutil>=5.9",
     "pystray>=0.19",
     "pywebview>=5.1",
     "requests>=2.32",
@@ -35,6 +36,7 @@ where = [
     "packages/ai-core",
     "packages/my-engine",
     "packages/my-dl",
+    "packages/agents",
 ]
 
 [tool.pytest.ini_options]
@@ -57,5 +59,5 @@ no_implicit_optional = true
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*", "sklearn.*", "joblib.*", "scipy.*"]
+module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*", "sklearn.*", "joblib.*", "scipy.*", "psutil.*"]
 ignore_missing_imports = true

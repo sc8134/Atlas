@@ -5,13 +5,16 @@ GET  /api/v1/ai/sessions/{session_id}  -- return session history and slots
 DELETE /api/v1/ai/sessions/{session_id} -- clear the session
 POST /api/v1/ai/knowledge/reload  -- reload knowledge files from disk
 
-The route handler is the only place that imports both atlas_service and
-atlas_ai. All atlas_ai types are free of FastAPI imports.
+StartDownload and SearchContent actions are routed through the message bus
+rather than calling DownloadService directly. The endpoint waits up to 10 s
+for a reply keyed by correlation_id.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import uuid
 from typing import TYPE_CHECKING, Any
 
 from atlas_ai.pipeline import AIPipeline
@@ -22,16 +25,18 @@ from atlas_ai.routing.actions import (
     QueueControlAction,
     ResumeDownloadAction,
     RetryDownloadAction,
+    SearchContentAction,
     StartDownloadAction,
 )
 from fastapi import APIRouter, status
 from pydantic import BaseModel, Field
 
-from atlas_service.api.schemas import download_response
 from atlas_service.domain.downloads import DownloadPriority
 from atlas_service.domain.errors import DownloadNotFoundError, DownloadStateError
 
 if TYPE_CHECKING:
+    from atlas_agents.bus.message_bus import MessageBus
+
     from atlas_service.application.download_service import DownloadService
 
 logger = logging.getLogger(__name__)
@@ -108,7 +113,7 @@ class KnowledgeReloadResponse(BaseModel):
     message: str
 
 
-def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
+def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus) -> APIRouter:
     """Build the AI router around a fully initialized AIPipeline."""
 
     router = APIRouter(prefix="/ai", tags=["ai"])
@@ -163,33 +168,51 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
                     priority = DownloadPriority(action.priority)
                 except ValueError:
                     priority = DownloadPriority.NORMAL
+
+                correlation_id = uuid.uuid4().hex
+
+                # Publish to the bus; DownloadAgent handles it from here
+                await bus.publish(
+                    "command.download.start",
+                    {
+                        "url": action.url,
+                        "priority": priority.value,
+                        "format_option": action.format,
+                        "engine_hint": action.engine_hint,
+                    },
+                    source_agent="ai.chat",
+                    correlation_id=correlation_id,
+                    idempotency_key=f"dl:{action.url}:{correlation_id}",
+                )
+
+                # Wait up to 10 s for event.download.started from the agent
+                started_payload: dict[str, Any] = {}
+                reply_event = asyncio.Event()
+
+                async def _capture(env: Any) -> None:
+                    if env.correlation_id == correlation_id:
+                        started_payload.update(env.payload)
+                        reply_event.set()
+
+                bus.subscribe("event.download.started", _capture)
                 try:
-                    download = downloads.enqueue(action.url, priority, action.format)
-                    dr = download_response(download)
-                    download_card = DownloadCardData(
-                        download_id=dr.download_id,
-                        filename=dr.filename,
-                        engine=action.engine_hint,
-                        priority=dr.priority,
-                    )
+                    await asyncio.wait_for(reply_event.wait(), timeout=10.0)
+                    download_id = started_payload.get("download_id", "")
                     reply = (
                         f"Download queued successfully. "
-                        f"ID: {dr.download_id}, file: {dr.filename}."
+                        f"ID: {download_id}, URL: {action.url}."
                     )
-                    # Record successful enqueue as a learned preference
                     if action.engine_hint:
                         pipeline._memory.record_successful_download(
-                            action.url,
-                            action.engine_hint,
-                            action.quality,
+                            action.url, action.engine_hint, action.quality
                         )
-                except Exception as exc:
-                    logger.warning(
-                        "auto-enqueue failed for session %s: %s",
-                        payload.session_id,
-                        exc,
+                except TimeoutError:
+                    reply = (
+                        f"Download queued for {action.url} but could not confirm start "
+                        "within 10 seconds. It may still be processing."
                     )
-                    reply = f"I tried to queue the download but hit an error: {exc}"
+                finally:
+                    bus.unsubscribe("event.download.started", _capture)
 
         elif action.action_type == ActionType.PAUSE_DOWNLOAD:
             assert isinstance(action, PauseDownloadAction)
@@ -259,7 +282,40 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService) -> APIRouter:
                 reply = action.reply
 
         elif action.action_type in (ActionType.MEDIA_CONVERT, ActionType.SEARCH_CONTENT):
-            reply = COMING_SOON_REPLY
+            if action.action_type == ActionType.SEARCH_CONTENT:
+                assert isinstance(action, SearchContentAction)
+                correlation_id = uuid.uuid4().hex
+                await bus.publish(
+                    "command.search.query",
+                    {"query": action.query},
+                    source_agent="ai.chat",
+                    correlation_id=correlation_id,
+                )
+                search_reply: dict[str, Any] = {}
+                reply_event2 = asyncio.Event()
+
+                async def _capture_search(env: Any) -> None:
+                    if env.correlation_id == correlation_id:
+                        search_reply.update(env.payload)
+                        reply_event2.set()
+
+                bus.subscribe("event.search.completed", _capture_search)
+                try:
+                    await asyncio.wait_for(reply_event2.wait(), timeout=10.0)
+                    results = search_reply.get("results", [])
+                    if results:
+                        lines = [f"Found {len(results)} result(s):"]
+                        for r in results[:5]:
+                            lines.append(f"  - {r.get('title', 'Result')}: {r.get('url', '')}")
+                        reply = "\n".join(lines)
+                    else:
+                        reply = "No search results found."
+                except TimeoutError:
+                    reply = "Search timed out. Try again in a moment."
+                finally:
+                    bus.unsubscribe("event.search.completed", _capture_search)
+            else:
+                reply = COMING_SOON_REPLY
 
         elif action.action_type == ActionType.UNKNOWN:
             reply = UNKNOWN_REPLY

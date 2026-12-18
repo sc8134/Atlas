@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
-from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-
-from my_dl.cli_engine import MyDlCliEngine, _parse_progress_line, _extract_error, locate_my_dl
+from my_dl.cli_engine import MyDlCliEngine, _extract_error, _parse_progress_line, locate_my_dl
 from my_engine.engine import EngineRequest, EngineResult, ProgressReport, TransferStatus
-
 
 # ---------------------------------------------------------------------------
 # P0-1: MY-DL CLI engine
@@ -162,7 +158,10 @@ async def test_queue_metrics_initial(migrated_database_url: str, tmp_path: Path)
     from atlas_service.application.download_service import DownloadService
     from atlas_service.application.settings_service import SettingsService
     from atlas_service.infrastructure.database import create_session_factory
-    from atlas_service.infrastructure.repositories import SqlDownloadRepository, SqlSettingsRepository
+    from atlas_service.infrastructure.repositories import (
+        SqlDownloadRepository,
+        SqlSettingsRepository,
+    )
     from sqlalchemy.orm import Session, sessionmaker
 
     sf: sessionmaker[Session] = create_session_factory(migrated_database_url)
@@ -191,7 +190,10 @@ async def test_queue_metrics_after_enqueue(migrated_database_url: str, tmp_path:
     from atlas_service.domain.downloads import DownloadPriority
     from atlas_service.domain.settings import SettingsUpdate
     from atlas_service.infrastructure.database import create_session_factory
-    from atlas_service.infrastructure.repositories import SqlDownloadRepository, SqlSettingsRepository
+    from atlas_service.infrastructure.repositories import (
+        SqlDownloadRepository,
+        SqlSettingsRepository,
+    )
     from sqlalchemy.orm import Session, sessionmaker
 
     sf: sessionmaker[Session] = create_session_factory(migrated_database_url)
@@ -205,7 +207,7 @@ async def test_queue_metrics_after_enqueue(migrated_database_url: str, tmp_path:
         available = True
         async def download(self, req, on_progress=None):
             await block.wait()
-            from my_engine.engine import EngineResult, TransferStatus
+            from my_engine.engine import TransferStatus
             return EngineResult(status=TransferStatus.COMPLETED, received_bytes=0, total_bytes=None)
 
     class MockGateway:

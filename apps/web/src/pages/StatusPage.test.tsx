@@ -5,6 +5,16 @@ import * as client from '../api/client'
 
 vi.mock('../api/client', () => ({
   fetchHealth: vi.fn(),
+  listEngines: vi.fn().mockResolvedValue([]),
+  listAgents: vi.fn().mockResolvedValue([]),
+  getBusStats: vi.fn().mockResolvedValue({
+    total_published: 0,
+    total_delivered: 0,
+    total_dead_letters: 0,
+    active_topics: [],
+    topic_counts: {},
+  }),
+  restartAgent: vi.fn(),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
     code: string

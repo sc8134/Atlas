@@ -225,3 +225,40 @@ export function updateSettings(patch: SettingsUpdate): Promise<Settings> {
     body: JSON.stringify(patch),
   })
 }
+
+// --- Agents ---------------------------------------------------------------
+
+export interface AgentHealthInfo {
+  name: string
+  description: string
+  version: string
+  status: 'healthy' | 'degraded' | 'failed'
+  last_check: string
+  metrics: Record<string, unknown>
+}
+
+export interface BusStats {
+  total_published: number
+  total_delivered: number
+  total_dead_letters: number
+  active_topics: string[]
+  topic_counts: Record<string, number>
+}
+
+export function listAgents(): Promise<AgentHealthInfo[]> {
+  return request<AgentHealthInfo[]>('/api/v1/agents')
+}
+
+export function getAgentHealth(name: string): Promise<AgentHealthInfo> {
+  return request<AgentHealthInfo>(`/api/v1/agents/${name}/health`)
+}
+
+export function restartAgent(name: string): Promise<{ status: string; agent: string }> {
+  return request<{ status: string; agent: string }>(`/api/v1/agents/${name}/restart`, {
+    method: 'POST',
+  })
+}
+
+export function getBusStats(): Promise<BusStats> {
+  return request<BusStats>('/api/v1/agents/bus/stats')
+}

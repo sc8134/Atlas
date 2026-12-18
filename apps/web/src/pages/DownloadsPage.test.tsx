@@ -10,6 +10,7 @@ vi.mock('../api/client', () => ({
   resumeDownload: vi.fn(),
   cancelDownload: vi.fn(),
   retryDownload: vi.fn(),
+  fetchHealth: vi.fn().mockResolvedValue({ status: 'ok', service: 'atlas-service', version: '0.5.0', uptime_seconds: 0 }),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
     code: string

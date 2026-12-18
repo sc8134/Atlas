@@ -83,3 +83,20 @@ class ChunkStateRow(Base):
     temp_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class VerificationResultRow(Base):
+    """Stored result of a file integrity verification run."""
+
+    __tablename__ = "verification_results"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    download_id: Mapped[str] = mapped_column(String(36), index=True)
+    file_path: Mapped[str] = mapped_column(Text)
+    passed: Mapped[bool] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    md5: Mapped[str] = mapped_column(String(32))
+    file_size: Mapped[int] = mapped_column(Integer, default=0)
+    format_detected: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

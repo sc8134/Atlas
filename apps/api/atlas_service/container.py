@@ -8,6 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from atlas_agents.base import AgentRegistry
+from atlas_agents.browser_agent import BrowserAgent
+from atlas_agents.bus.message_bus import MessageBus
+from atlas_agents.download_agent import DownloadAgent
+from atlas_agents.media_agent import MediaAgent
+from atlas_agents.search_agent import SearchAgent
+from atlas_agents.system_agent import SystemAgent
+from atlas_agents.verification_agent import VerificationAgent
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 from atlas_ai.pipeline import AIPipeline
 
@@ -57,6 +65,8 @@ class ServiceContainer:
     storage_manager: StorageManager
     verification_manager: VerificationManager
     ai_pipeline: AIPipeline
+    bus: MessageBus
+    agent_registry: AgentRegistry
 
 
 def build_container(
@@ -98,6 +108,35 @@ def build_container(
         memory_db_path=memory_db_path,
     )
 
+    # --- Agent framework ---
+    dlq_db_path = settings.data_directory / "dlq.db"
+    bus = MessageBus(dlq_db_path=dlq_db_path)
+
+    registry = AgentRegistry()
+    download_dir = str(app_settings.download_directory)
+
+    download_agent = DownloadAgent(bus=bus, download_service=downloads)
+    search_agent = SearchAgent(bus=bus, download_service=downloads)
+    media_agent = MediaAgent(bus=bus)
+    browser_agent = BrowserAgent(bus=bus)
+    system_agent = SystemAgent(
+        bus=bus,
+        registry=registry,
+        download_service=downloads,
+        download_directory=download_dir,
+    )
+    verification_agent = VerificationAgent(bus=bus, session_factory=session_factory)
+
+    for agent in (
+        download_agent,
+        search_agent,
+        media_agent,
+        browser_agent,
+        system_agent,
+        verification_agent,
+    ):
+        registry.register(agent)
+
     return ServiceContainer(
         settings=settings,
         settings_service=settings_service,
@@ -112,4 +151,6 @@ def build_container(
         storage_manager=storage_manager,
         verification_manager=verification_manager,
         ai_pipeline=ai_pipeline,
+        bus=bus,
+        agent_registry=registry,
     )

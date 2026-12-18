@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
-import time
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # P1-1: SSE endpoint
@@ -104,10 +100,7 @@ def test_long_term_memory_inject_context_filters_known_keys(tmp_path: Path) -> N
 def test_long_term_memory_preference_injection_in_pipeline(tmp_path: Path) -> None:
     """Stored engine preference is injected into session slots during a run."""
     from atlas_ai.memory.long_term import LongTermMemory
-    from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH, IntentClassifier
-    from atlas_ai.pipeline import AIPipeline
-    from atlas_ai.conversation.store import SessionStore
-    from atlas_ai.knowledge.store import KnowledgeStore
+    from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 
     if not DEFAULT_MODEL_PATH.exists():
         pytest.skip("model not trained yet")
@@ -163,6 +156,7 @@ def test_rapid_handoff_reuse_rejected() -> None:
 
 def test_expired_handoff_token_rejected() -> None:
     from datetime import timedelta
+
     from atlas_service.application.ui_access import UiAccess
     access = UiAccess(handoff_ttl=timedelta(seconds=0))
     handoff = access.issue_handoff()
@@ -193,9 +187,9 @@ def test_chunk_manager_clears_state_after_success(
     migrated_database_url: str, tmp_path: Path
 ) -> None:
     """After a successful merge, no orphan chunk state rows remain."""
-    from sqlalchemy import create_engine, text
     from atlas_service.infrastructure.chunk_manager import ChunkManager
     from atlas_service.infrastructure.database import create_session_factory
+    from sqlalchemy import create_engine, text
 
     sf = create_session_factory(migrated_database_url)
     manager = ChunkManager(session_factory=sf)
@@ -226,11 +220,11 @@ def test_chunk_temp_files_cleaned_on_cancel(tmp_path: Path) -> None:
 
 def test_multi_turn_same_link_resolved(tmp_path: Path) -> None:
     """'do the same for this link' reuses the URL from session context."""
+    from atlas_ai.conversation.store import SessionStore
+    from atlas_ai.knowledge.store import KnowledgeStore
     from atlas_ai.memory.long_term import LongTermMemory
     from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH, IntentClassifier
     from atlas_ai.pipeline import AIPipeline
-    from atlas_ai.conversation.store import SessionStore
-    from atlas_ai.knowledge.store import KnowledgeStore
 
     if not DEFAULT_MODEL_PATH.exists():
         pytest.skip("model not trained yet")

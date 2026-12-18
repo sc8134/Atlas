@@ -37,6 +37,7 @@ pathex = [
     str(repository_root / "packages" / "ai-core"),
     str(repository_root / "packages" / "my-engine"),
     str(repository_root / "packages" / "my-dl"),
+    str(repository_root / "packages" / "agents"),
 ]
 datas = [
     (
@@ -88,6 +89,19 @@ hiddenimports = [
     "atlas_ai.routing.actions",
     "atlas_ai.routing.router",
     "atlas_ai.pipeline",
+    "atlas_agents",
+    "atlas_agents.base",
+    "atlas_agents.bus",
+    "atlas_agents.bus.envelope",
+    "atlas_agents.bus.message_bus",
+    "atlas_agents.bus.topics",
+    "atlas_agents.bus.dlq_store",
+    "atlas_agents.download_agent",
+    "atlas_agents.search_agent",
+    "atlas_agents.media_agent",
+    "atlas_agents.browser_agent",
+    "atlas_agents.system_agent",
+    "atlas_agents.verification_agent",
     "sklearn",
     "sklearn.svm",
     "sklearn.calibration",

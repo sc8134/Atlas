@@ -1,5 +1,18 @@
-import { useEffect, useState } from 'react'
-import { fetchHealth, listEngines, ServiceHealth, EngineStatus, AtlasApiError } from '../api/client'
+import { useEffect, useState, useCallback } from 'react'
+import {
+  fetchHealth,
+  listEngines,
+  listAgents,
+  getBusStats,
+  restartAgent,
+  ServiceHealth,
+  EngineStatus,
+  AgentHealthInfo,
+  BusStats,
+  AtlasApiError,
+} from '../api/client'
+
+const REFRESH_INTERVAL_MS = 10_000
 
 function formatUptime(seconds: number): string {
   const h = Math.floor(seconds / 3600)
@@ -21,40 +34,55 @@ async function refreshEngines(): Promise<EngineStatus[]> {
 export default function StatusPage() {
   const [health, setHealth] = useState<ServiceHealth | null>(null)
   const [engines, setEngines] = useState<EngineStatus[]>([])
+  const [agents, setAgents] = useState<AgentHealthInfo[]>([])
+  const [busStats, setBusStats] = useState<BusStats | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null)
+  const [restartingAgent, setRestartingAgent] = useState<string | null>(null)
+
+  const loadAll = useCallback(async () => {
+    try {
+      const h = await fetchHealth()
+      setHealth(h)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof AtlasApiError ? err.message : 'Failed to load status')
+    } finally {
+      setLoading(false)
+    }
+    try {
+      const engs = await listEngines()
+      setEngines(engs)
+    } catch {
+      // non-fatal
+    }
+    try {
+      const ags = await listAgents()
+      setAgents(ags)
+    } catch {
+      // non-fatal
+    }
+    try {
+      const stats = await getBusStats()
+      setBusStats(stats)
+    } catch {
+      // non-fatal
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
-
-    fetchHealth()
-      .then((h) => {
-        if (!cancelled) {
-          setHealth(h)
-          setLoading(false)
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof AtlasApiError ? err.message : 'Failed to load status')
-          setLoading(false)
-        }
-      })
-
-    try {
-      listEngines()
-        .then((engs) => {
-          if (!cancelled) setEngines(engs)
-        })
-        .catch(() => {})
-    } catch {
-      // Not available in all environments
+    loadAll().catch(() => {})
+    const timer = setInterval(() => {
+      if (!cancelled) loadAll().catch(() => {})
+    }, REFRESH_INTERVAL_MS)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
     }
-
-    return () => { cancelled = true }
-  }, [])
+  }, [loadAll])
 
   async function handleRefreshEngines() {
     setRefreshing(true)
@@ -71,6 +99,18 @@ export default function StatusPage() {
     }
   }
 
+  async function handleRestartAgent(name: string) {
+    setRestartingAgent(name)
+    try {
+      await restartAgent(name)
+      await loadAll()
+    } catch {
+      // ignore
+    } finally {
+      setRestartingAgent(null)
+    }
+  }
+
   if (loading) {
     return (
       <div className="pt-20 pb-20 px-6 page-fade">
@@ -79,7 +119,7 @@ export default function StatusPage() {
     )
   }
 
-  if (error) {
+  if (error && !health) {
     return (
       <div className="pt-20 pb-20 px-6 page-fade">
         <div
@@ -126,6 +166,59 @@ export default function StatusPage() {
           <InfoCell label="Uptime" value={formatUptime(health.uptime_seconds)} />
         </div>
       </div>
+
+      {/* Agents section */}
+      {agents.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#475569' }}>
+            AGENTS
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {agents.map((agent) => (
+              <AgentCard
+                key={agent.name}
+                agent={agent}
+                restarting={restartingAgent === agent.name}
+                onRestart={() => handleRestartAgent(agent.name)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Bus stats card */}
+      {busStats && (
+        <div className="mb-6">
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#475569' }}>
+            MESSAGE BUS
+          </h2>
+          <div className="rounded-xl border p-5" style={{ background: 'linear-gradient(135deg, #141e33 0%, #0f172a 100%)', borderColor: '#1e3a5f' }}>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-4">
+              <InfoCell label="Published" value={String(busStats.total_published)} />
+              <InfoCell label="Delivered" value={String(busStats.total_delivered)} />
+              <InfoCell
+                label="Dead Letters"
+                value={String(busStats.total_dead_letters)}
+                accent={busStats.total_dead_letters > 0 ? 'red' : undefined}
+              />
+              <InfoCell label="Active Topics" value={String(busStats.active_topics.length)} />
+            </div>
+            {busStats.active_topics.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-2">
+                {busStats.active_topics.map((t) => (
+                  <span
+                    key={t}
+                    className="text-[9px] px-1.5 py-0.5 rounded"
+                    style={{ backgroundColor: '#0d1f3c', color: '#475569' }}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Engine cards */}
       {engines.length > 0 && (
@@ -197,6 +290,67 @@ function InfoCell({ label, value, accent }: InfoCellProps) {
   )
 }
 
+interface AgentCardProps {
+  agent: AgentHealthInfo
+  restarting: boolean
+  onRestart: () => void
+}
+
+function AgentCard({ agent, restarting, onRestart }: AgentCardProps) {
+  const dotColor =
+    agent.status === 'healthy' ? '#10b981' : agent.status === 'degraded' ? '#f59e0b' : '#ef4444'
+  const badgeColor =
+    agent.status === 'healthy'
+      ? { bg: 'rgba(16,185,129,0.15)', text: '#10b981' }
+      : agent.status === 'degraded'
+      ? { bg: 'rgba(245,158,11,0.15)', text: '#f59e0b' }
+      : { bg: 'rgba(239,68,68,0.15)', text: '#ef4444' }
+
+  const processed = typeof agent.metrics.messages_processed === 'number'
+    ? agent.metrics.messages_processed
+    : 0
+  const lastCheck = agent.last_check
+    ? new Date(agent.last_check).toLocaleTimeString()
+    : 'never'
+
+  return (
+    <div
+      className="rounded-xl border p-4"
+      style={{ background: 'linear-gradient(135deg, #111827 0%, #0f1829 100%)', borderColor: '#1e3a5f' }}
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
+        <span className="text-sm font-semibold flex-1" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
+          {agent.name}
+        </span>
+        <span
+          className="text-[10px] font-medium px-1.5 py-0.5 rounded"
+          style={{ backgroundColor: badgeColor.bg, color: badgeColor.text }}
+        >
+          {agent.status}
+        </span>
+      </div>
+      <p className="text-xs mb-2 truncate" style={{ color: '#475569' }}>{agent.description}</p>
+      <div className="flex items-center justify-between text-[10px]" style={{ color: '#334155' }}>
+        <span>msgs: <span style={{ color: '#94a3b8' }}>{processed}</span></span>
+        <span>checked: <span style={{ color: '#94a3b8' }}>{lastCheck}</span></span>
+      </div>
+      <button
+        onClick={onRestart}
+        disabled={restarting}
+        className="mt-2 w-full text-[10px] px-2 py-1 rounded border transition-colors"
+        style={{
+          borderColor: '#1e3a5f',
+          color: restarting ? '#334155' : '#94a3b8',
+          backgroundColor: 'transparent',
+        }}
+      >
+        {restarting ? 'Restarting...' : 'Restart'}
+      </button>
+    </div>
+  )
+}
+
 interface EngineCardExtended extends EngineStatus {
   install_tip?: string | null
 }
@@ -210,7 +364,6 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
       style={{ background: 'linear-gradient(135deg, #111827 0%, #0f1829 100%)', borderColor: '#1e3a5f' }}
     >
       <div className="flex items-center gap-2 mb-2">
-        {/* Green dot for available, amber warning dot for unavailable */}
         <span
           className="w-2 h-2 rounded-full shrink-0"
           style={{ backgroundColor: engine.available ? '#10b981' : '#f59e0b' }}
@@ -227,21 +380,17 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
         >
           {engine.available ? 'Online' : 'Offline'}
         </span>
-        {/* Info button when engine is offline and has install tip */}
         {!engine.available && engine.install_tip && (
           <button
             className="ml-1 w-4 h-4 rounded-full text-[9px] flex items-center justify-center shrink-0"
             style={{ backgroundColor: '#1e3a5f', color: '#94a3b8', fontWeight: 700 }}
             onClick={() => setShowTip((v) => !v)}
             aria-label={`Install tip for ${engine.name}`}
-            title={engine.install_tip}
           >
             ?
           </button>
         )}
       </div>
-
-      {/* Install tip tooltip */}
       {!engine.available && engine.install_tip && showTip && (
         <div
           className="text-xs mt-1 px-2 py-1.5 rounded border"
@@ -250,15 +399,10 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
           {engine.install_tip}
         </div>
       )}
-
       {engine.capabilities.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {engine.capabilities.map((cap) => (
-            <span
-              key={cap}
-              className="text-[9px] px-1.5 py-0.5 rounded"
-              style={{ backgroundColor: '#0d1f3c', color: '#475569' }}
-            >
+            <span key={cap} className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: '#0d1f3c', color: '#475569' }}>
               {cap}
             </span>
           ))}
