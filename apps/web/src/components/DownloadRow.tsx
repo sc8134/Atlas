@@ -192,6 +192,7 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
         border: `1px solid ${theme.rowBorder}`,
         borderRadius: 8,
         minHeight: 70,
+        boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
       }}
     >
       {/* Left status strip */}

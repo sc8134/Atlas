@@ -25,7 +25,7 @@ export default function Layout() {
   return (
     <div
       className="min-h-screen"
-      style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fdfaf4 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #f0f2f5 0%, #ebe8e1 100%)' }}
     >
       <Sidebar
         engines={engines}
