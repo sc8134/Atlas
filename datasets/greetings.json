@@ -1,131 +1,2318 @@
 [
-  {"input": "hello", "intent": "greet"},
-  {"input": "hi there", "intent": "greet"},
-  {"input": "hey atlas", "intent": "greet"},
-  {"input": "good morning", "intent": "greet"},
-  {"input": "good afternoon", "intent": "greet"},
-  {"input": "good evening", "intent": "greet"},
-  {"input": "howdy", "intent": "greet"},
-  {"input": "what's up", "intent": "greet"},
-  {"input": "yo atlas", "intent": "greet"},
-  {"input": "greetings", "intent": "greet"},
-  {"input": "hiya", "intent": "greet"},
-  {"input": "hey there", "intent": "greet"},
-  {"input": "hi atlas", "intent": "greet"},
-  {"input": "hello atlas", "intent": "greet"},
-  {"input": "sup", "intent": "greet"},
-  {"input": "heya", "intent": "greet"},
-  {"input": "morning", "intent": "greet"},
-  {"input": "evening", "intent": "greet"},
-  {"input": "afternoon", "intent": "greet"},
-  {"input": "hello there", "intent": "greet"},
-  {"input": "hi!", "intent": "greet"},
-  {"input": "hello!", "intent": "greet"},
-  {"input": "hey!", "intent": "greet"},
-  {"input": "good day", "intent": "greet"},
-  {"input": "how are you", "intent": "greet"},
-  {"input": "how are you doing", "intent": "greet"},
-  {"input": "how's it going", "intent": "greet"},
-  {"input": "what's going on", "intent": "greet"},
-  {"input": "are you there", "intent": "greet"},
-  {"input": "is anyone there", "intent": "greet"},
-  {"input": "wake up atlas", "intent": "greet"},
-  {"input": "hello are you ready", "intent": "greet"},
-  {"input": "hey can you help me", "intent": "greet"},
-  {"input": "hi can you hear me", "intent": "greet"},
-  {"input": "good to see you", "intent": "greet"},
-  {"input": "nice to meet you atlas", "intent": "greet"},
-  {"input": "helo", "intent": "greet"},
-  {"input": "heloo", "intent": "greet"},
-  {"input": "helloo", "intent": "greet"},
-  {"input": "hii", "intent": "greet"},
-  {"input": "heyy", "intent": "greet"},
-  {"input": "mornin", "intent": "greet"},
-  {"input": "morniing", "intent": "greet"},
-  {"input": "gm", "intent": "greet"},
-  {"input": "gd morning", "intent": "greet"},
-  {"input": "good mornin", "intent": "greet"},
-  {"input": "yo", "intent": "greet"},
-  {"input": "hey atlas how are you", "intent": "greet"},
-  {"input": "hi there atlas", "intent": "greet"},
-  {"input": "hello good morning atlas", "intent": "greet"},
-  {"input": "hey what can you do", "intent": "greet"},
-  {"input": "hello i need help", "intent": "greet"},
-  {"input": "hi i'm back", "intent": "greet"},
-  {"input": "hey i need you", "intent": "greet"},
-  {"input": "hello anyone", "intent": "greet"},
-  {"input": "good evening atlas", "intent": "greet"},
-  {"input": "good afternoon atlas", "intent": "greet"},
-  {"input": "good morning how are things", "intent": "greet"},
-  {"input": "hello how's everything", "intent": "greet"},
-  {"input": "hi how are things going", "intent": "greet"},
-  {"input": "hello atlas are you ready to help", "intent": "greet"},
-  {"input": "hey atlas ready", "intent": "greet"},
-  {"input": "howdy partner", "intent": "greet"},
-  {"input": "salutations", "intent": "greet"},
-  {"input": "what's happening", "intent": "greet"},
-  {"input": "hi buddy", "intent": "greet"},
-  {"input": "hey friend", "intent": "greet"},
-  {"input": "hi assistant", "intent": "greet"},
-  {"input": "hello assistant", "intent": "greet"},
-  {"input": "good to have you back", "intent": "greet"},
-  {"input": "hey welcome back", "intent": "greet"},
-  {"input": "hi there how do you do", "intent": "greet"},
-  {"input": "good day atlas", "intent": "greet"},
-  {"input": "hello i'm new here", "intent": "greet"},
-  {"input": "hi first time using this", "intent": "greet"},
-  {"input": "heya atlas what's new", "intent": "greet"},
-  {"input": "yooo", "intent": "greet"},
-  {"input": "ohh hi", "intent": "greet"},
-  {"input": "oh hello", "intent": "greet"},
-  {"input": "oh hey", "intent": "greet"},
-  {"input": "atlas hello", "intent": "greet"},
-  {"input": "atlas hi", "intent": "greet"},
-  {"input": "atlas hey", "intent": "greet"},
-  {"input": "atlas good morning", "intent": "greet"},
-  {"input": "atlas are you awake", "intent": "greet"},
-  {"input": "atlas are you online", "intent": "greet"},
-  {"input": "atlas are you running", "intent": "greet"},
-  {"input": "is atlas ready", "intent": "greet"},
-  {"input": "are you up", "intent": "greet"},
-  {"input": "atlas i'm here", "intent": "greet"},
-  {"input": "hello i'm home", "intent": "greet"},
-  {"input": "hi just checking in", "intent": "greet"},
-  {"input": "hey just saying hi", "intent": "greet"},
-  {"input": "hi atlas how are you today", "intent": "greet"},
-  {"input": "hello are you working", "intent": "greet"},
-  {"input": "atlas hello how are things", "intent": "greet"},
-  {"input": "atlas good to see you", "intent": "greet"},
-  {"input": "good morning atlas how's it going", "intent": "greet"},
-  {"input": "good evening atlas whats up", "intent": "greet"},
-  {"input": "atlas sup", "intent": "greet"},
-  {"input": "atlas yo", "intent": "greet"},
-  {"input": "atlas hey how are you", "intent": "greet"},
-  {"input": "atlas hiya", "intent": "greet"},
-  {"input": "atlas howdy", "intent": "greet"},
-  {"input": "atlas greetings", "intent": "greet"},
-  {"input": "atlas salutations", "intent": "greet"},
-  {"input": "atlas what's happening", "intent": "greet"},
-  {"input": "atlas i just started", "intent": "greet"},
-  {"input": "atlas just opened the app", "intent": "greet"},
-  {"input": "atlas hey ready to work", "intent": "greet"},
-  {"input": "hello im ready", "intent": "greet"},
-  {"input": "hi im ready", "intent": "greet"},
-  {"input": "hey im ready", "intent": "greet"},
-  {"input": "good morning hope you slept well", "intent": "greet"},
-  {"input": "atlas how have you been", "intent": "greet"},
-  {"input": "hi atlas whats new with you", "intent": "greet"},
-  {"input": "atlas ready to download", "intent": "greet"},
-  {"input": "atlas let's go", "intent": "greet"},
-  {"input": "atlas time to work", "intent": "greet"},
-  {"input": "atlas hello there", "intent": "greet"},
-  {"input": "heya buddy", "intent": "greet"},
-  {"input": "heyyy atlas", "intent": "greet"},
-  {"input": "hi there im new", "intent": "greet"},
-  {"input": "atlas i'm back again", "intent": "greet"},
-  {"input": "atlas good morning ready to help", "intent": "greet"},
-  {"input": "good night atlas", "intent": "greet"},
-  {"input": "atlas good night", "intent": "greet"},
-  {"input": "atlas just checking you work", "intent": "greet"},
-  {"input": "testing atlas hello", "intent": "greet"}
+  {
+    "input": "atlas hola amigo how are you :)",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas you rock",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas namaste long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "gm",
+    "intent": "greet"
+  },
+  {
+    "input": "hey y'all",
+    "intent": "greet"
+  },
+  {
+    "input": "hey just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "yo",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening hope ur doing good!",
+    "intent": "greet"
+  },
+  {
+    "input": "hello",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas sup ready when you are",
+    "intent": "greet"
+  },
+  {
+    "input": "hello there, frieendly download buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "gm just testing",
+    "intent": "greet"
+  },
+  {
+    "input": "whssup are you awake?...",
+    "intent": "greet"
+  },
+  {
+    "input": "hello how's everything",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "hola how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas oi hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas first time here, hello!",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning hope you slept well",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas morning i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hey, didnt' see you there",
+    "intent": "greet"
+  },
+  {
+    "input": "sup need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "evening are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there",
+    "intent": "greet"
+  },
+  {
+    "input": "tell me about yourself atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas oi!!",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude hope youe not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "helo got a minute?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey i just installed you, hi",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey atlas, just woke up, what's good?",
+    "intent": "greet"
+  },
+  {
+    "input": "salut how's your day!",
+    "intent": "greet"
+  },
+  {
+    "input": "oi i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "hola it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo how r u",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon you there? :)",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss did u miss me...",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "helol i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas good night it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "ello how are you?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ how r u?",
+    "intent": "greet"
+  },
+  {
+    "input": "good nighht atlas, see you tomorrow",
+    "intent": "greet"
+  },
+  {
+    "input": "are you a bot?",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi long time no see...",
+    "intent": "greet"
+  },
+  {
+    "input": "first time here, hello!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hey",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hello? is this thing on?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "ey need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "ey you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "hey y'all ready for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "good night how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "heya atlas what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hey how's your day!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "yo just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "hii",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas are you ready to help",
+    "intent": "greet"
+  },
+  {
+    "input": "salut long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas gm",
+    "intent": "greet"
+  },
+  {
+    "input": "cool thanks!",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "hola amigo i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "what are you!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hello there, friiendly download buddy!!",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hey, didn't see you thee",
+    "intent": "greet"
+  },
+  {
+    "input": "gn hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "see ya atlas 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "first time hore, hello!",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "thansk for being here atlas, hi",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hey budy i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey hey",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "morning need a hand with something :)",
+    "intent": "greet"
+  },
+  {
+    "input": "salut atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo",
+    "intent": "greet"
+  },
+  {
+    "input": "see ya atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hello!",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas gm hope ur doing good",
+    "intent": "greet"
+  },
+  {
+    "input": "hey i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "sup long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "testing atlas hello",
+    "intent": "greet"
+  },
+  {
+    "input": "good to see you",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "good mornin",
+    "intent": "greet"
+  },
+  {
+    "input": "altas gm can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening ready for work?...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, i'm bored, say something!",
+    "intent": "greet"
+  },
+  {
+    "input": "are you there",
+    "intent": "greet"
+  },
+  {
+    "input": "gm i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas what can you help me with :)",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas oh hey, didn't see you there",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey ready to work",
+    "intent": "greet"
+  },
+  {
+    "input": "anyone here?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hi hi",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon how r u",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas how are you today",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i need help",
+    "intent": "greet"
+  },
+  {
+    "input": "salutations",
+    "intent": "greet"
+  },
+  {
+    "input": "bye atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "ey",
+    "intent": "greet"
+  },
+  {
+    "input": "cool thanks",
+    "intent": "greet"
+  },
+  {
+    "input": "hi, is the assistant availablee?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas tell me about yourself atals",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "hi did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "good night how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "alas wake up we have work to do",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "thannk you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi i have some stuff to download tooday...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas morning i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas ping",
+    "intent": "greet"
+  },
+  {
+    "input": "talk to you laer atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy, you ready to do some downloads?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas heya can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "helo",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey bro need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hello atlas, how do i get started...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas are you a bot?",
+    "intent": "greet"
+  },
+  {
+    "input": "morning atlas! coffee's ready, are you?!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi theer what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "how are you doing",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey atlas, i'm bored, say something",
+    "intent": "greet"
+  },
+  {
+    "input": "heya how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "hola amigo ready when you are",
+    "intent": "greet"
+  },
+  {
+    "input": "what's up",
+    "intent": "greet"
+  },
+  {
+    "input": "hey did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good to see you",
+    "intent": "greet"
+  },
+  {
+    "input": "namaste it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "hiya",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hi, is the assistant available?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey what can you do",
+    "intent": "greet"
+  },
+  {
+    "input": "ayy atlas!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey buddy hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey man you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "namaste hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "hello are you ready",
+    "intent": "greet"
+  },
+  {
+    "input": "thank you atlas!!",
+    "intent": "greet"
+  },
+  {
+    "input": "thanks atlls, that's all for today",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "what's cocking atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "wasspu long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "hey!",
+    "intent": "greet"
+  },
+  {
+    "input": "yo hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "yo lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas yo yo anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon",
+    "intent": "greet"
+  },
+  {
+    "input": "hello are you working",
+    "intent": "greet"
+  },
+  {
+    "input": "ello can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo hows it gooing",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "morning did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas what's happening",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas ello long time no see...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hii just testing :)",
+    "intent": "greet"
+  },
+  {
+    "input": "evening lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up reeady for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "hii just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "thanks! :)",
+    "intent": "greet"
+  },
+  {
+    "input": "is atlas ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "what's happening",
+    "intent": "greet"
+  },
+  {
+    "input": "yo how was your nihgt :)",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas ello hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "hola amigo how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning atlas how's it going",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas wake up we have work to do",
+    "intent": "greet"
+  },
+  {
+    "input": "hi ready for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey buddy it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "heyy",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there ready for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey friend",
+    "intent": "greet"
+  },
+  {
+    "input": "nice work atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas ping atlas :)",
+    "intent": "greet"
+  },
+  {
+    "input": "hey y'all just testing",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i'm new here",
+    "intent": "greet"
+  },
+  {
+    "input": "heya hope yorue not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas morning atlas! coffee's ready, are you?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas oh hey, didn't see you there...",
+    "intent": "greet"
+  },
+  {
+    "input": "gd morning",
+    "intent": "greet"
+  },
+  {
+    "input": "hello there, friendly download buddy 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hi",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "nice work atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you running",
+    "intent": "greet"
+  },
+  {
+    "input": "hey buddy hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "ping atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas gm lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning ready for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "good day atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hello how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "altas what do you do atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "hey, quick hello before i get started",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo you up?!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ how was your night :)",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas tell me about yourself atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "what's going on",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas yo i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "good night what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "evening long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "hey just saying hi",
+    "intent": "greet"
+  },
+  {
+    "input": "yo you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hello? atlos?",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hey",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "what's your name!",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas buddy, you good? :)",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas yo",
+    "intent": "greet"
+  },
+  {
+    "input": "mornin",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro ready when you are",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning what can u do?",
+    "intent": "greet"
+  },
+  {
+    "input": "gn ready when you are!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas yo how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "thanks atlas, that's all for today",
+    "intent": "greet"
+  },
+  {
+    "input": "hola i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "thank you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas can i ask you something?",
+    "intent": "greet"
+  },
+  {
+    "input": "heya you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "hello are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "hola you theer?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good night what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "afternoon",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas oh hey, didn't see you there",
+    "intent": "greet"
+  },
+  {
+    "input": "good nigght i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "greetings",
+    "intent": "greet"
+  },
+  {
+    "input": "how do i use you",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i have a question for you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "what can you help me with 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "are you up",
+    "intent": "greet"
+  },
+  {
+    "input": "hii are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey",
+    "intent": "greet"
+  },
+  {
+    "input": "hello good morning atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "hey man hope ur doing good",
+    "intent": "greet"
+  },
+  {
+    "input": "alas evening atlas, long day",
+    "intent": "greet"
+  },
+  {
+    "input": "hello? is this thing on??",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas whats up what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "thanks!",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "heya hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon hope youre not busy...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey buddy hows it goqng",
+    "intent": "greet"
+  },
+  {
+    "input": "hi buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hi assistant",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "hola how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good morning ready to help",
+    "intent": "greet"
+  },
+  {
+    "input": "how's it going",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup what's new :)",
+    "intent": "greet"
+  },
+  {
+    "input": "salut you there?!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas whats new with you",
+    "intent": "greet"
+  },
+  {
+    "input": "morning i have some stuff to downvoad today :)",
+    "intent": "greet"
+  },
+  {
+    "input": "heya hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "hi im ready",
+    "intent": "greet"
+  },
+  {
+    "input": "good mornig hope ur doing good",
+    "intent": "greet"
+  },
+  {
+    "input": "hey how was your night...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas introduce yourself",
+    "intent": "greet"
+  },
+  {
+    "input": "salut i just booted up the app?",
+    "intent": "greet"
+  },
+  {
+    "input": "i have a question for you atlsa",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "heya what can u do?!!",
+    "intent": "greet"
+  },
+  {
+    "input": "nice to meet you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "wassp",
+    "intent": "greet"
+  },
+  {
+    "input": "atas wake up we have work to do",
+    "intent": "greet"
+  },
+  {
+    "input": "what do you do alas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey welcome back",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hey what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello there",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, i'm borfd, say something",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i'm here",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas howdy",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hello",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey, quick hello before i get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey boss can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas what do you do atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hey, did't see you there",
+    "intent": "greet"
+  },
+  {
+    "input": "how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning",
+    "intent": "greet"
+  },
+  {
+    "input": "hii lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup you up? 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "hey i need you",
+    "intent": "greet"
+  },
+  {
+    "input": "sup anyone home?!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey chief got a minute? 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "hello hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas how have you been",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas gm anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you online",
+    "intent": "greet"
+  },
+  {
+    "input": "hi!",
+    "intent": "greet"
+  },
+  {
+    "input": "salut are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "yo got a minute?",
+    "intent": "greet"
+  },
+  {
+    "input": "sup what can u do?",
+    "intent": "greet"
+  },
+  {
+    "input": "evening it's me again",
+    "intent": "greet"
+  },
+  {
+    "input": "wake up atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "ping atas",
+    "intent": "greet"
+  },
+  {
+    "input": "hello there",
+    "intent": "greet"
+  },
+  {
+    "input": "yo atlas what's the vibe today",
+    "intent": "greet"
+  },
+  {
+    "input": "oh hey, didn't see you there",
+    "intent": "greet"
+  },
+  {
+    "input": "you're the best atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas ayy atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hii you there?!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey y'all atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "is anyone there",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas yo yo how was your night!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "sup just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas helloo you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas salut you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey man what can u do?",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning got a minute? :)",
+    "intent": "greet"
+  },
+  {
+    "input": "heloo",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy partner",
+    "intent": "greet"
+  },
+  {
+    "input": "gn i'm back!",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, miss me?!!",
+    "intent": "greet"
+  },
+  {
+    "input": "heya how are things!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas salut it's me again!",
+    "intent": "greet"
+  },
+  {
+    "input": "thank you atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "hi you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "ey ready for work??",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning hope ur doing good 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good afternoon how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "evening hope ur doing good",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up long time no see",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "ey atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "yo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up",
+    "intent": "greet"
+  },
+  {
+    "input": "are you a bot? 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas sup",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas let's go",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas salutations",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "cya later",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey there lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chife you up?!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi, are you online right now?!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey ready for wokr?",
+    "intent": "greet"
+  },
+  {
+    "input": "namaste you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "whats up how r u",
+    "intent": "greet"
+  },
+  {
+    "input": "morniing",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas nice work atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hiya",
+    "intent": "greet"
+  },
+  {
+    "input": "sup i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "i have a question for you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi can you hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "heya i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "morning",
+    "intent": "greet"
+  },
+  {
+    "input": "hullo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you awake",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro need a hand with smoething",
+    "intent": "greet"
+  },
+  {
+    "input": "gn how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas howdy atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "ok thanks bye...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good morning",
+    "intent": "greet"
+  },
+  {
+    "input": "evening atlas, long day",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello there, friendly download buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss got a minute?",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon?",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening atlas whats up",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good night",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey i just installed you, hi",
+    "intent": "greet"
+  },
+  {
+    "input": "hello assistant",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there how do you do",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i'm home",
+    "intent": "greet"
+  },
+  {
+    "input": "heya buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning sunshine",
+    "intent": "greet"
+  },
+  {
+    "input": "ello i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "ello what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "heya got a minute?",
+    "intent": "greet"
+  },
+  {
+    "input": "gm are you awake? 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "hi theke i'm back :)",
+    "intent": "greet"
+  },
+  {
+    "input": "first time here, hello!...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude how's your day",
+    "intent": "greet"
+  },
+  {
+    "input": "hi! i'm new, what do you do?",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning sunshine...",
+    "intent": "greet"
+  },
+  {
+    "input": "evening",
+    "intent": "greet"
+  },
+  {
+    "input": "ey lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "what's your name",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good night ready when you are",
+    "intent": "greet"
+  },
+  {
+    "input": "ello how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas thank you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "good night atlas, see you tomorrow...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas see ya atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "what's cooking atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, it's me, your favorite human!!",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hey can you help me",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hello need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good morning how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hey how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo did u miss me",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello? is this thing on?",
+    "intent": "greet"
+  },
+  {
+    "input": "yooo",
+    "intent": "greet"
+  },
+  {
+    "input": "sup ready when you are",
+    "intent": "greet"
+  },
+  {
+    "input": "hey champ i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning just chpcking in",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey chief ready for work?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hey hope yuore not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i just started",
+    "intent": "greet"
+  },
+  {
+    "input": "evening just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "hello? atlas?",
+    "intent": "greet"
+  },
+  {
+    "input": "you're the best atlaas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi first time using this",
+    "intent": "greet"
+  },
+  {
+    "input": "hola amigo",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas you alive?",
+    "intent": "greet"
+  },
+  {
+    "input": "good night atlas, see you tomorrow",
+    "intent": "greet"
+  },
+  {
+    "input": "hii how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening are you awake?...",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas good morning you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "what are you!",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there im new",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, just woke up, what's good?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas you're the best atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hi i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas just opened the app",
+    "intent": "greet"
+  },
+  {
+    "input": "great job",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "hey bro hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "hlloo",
+    "intent": "greet"
+  },
+  {
+    "input": "hi what can u do?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey man just testing",
+    "intent": "greet"
+  },
+  {
+    "input": "hi hi",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas can you help me with something",
+    "intent": "greet"
+  },
+  {
+    "input": "hey it's me aagin",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "gn what can u do?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, miss me? 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "good day",
+    "intent": "greet"
+  },
+  {
+    "input": "good night atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude",
+    "intent": "greet"
+  },
+  {
+    "input": "who are you",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas salut lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "hey buddy i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas ready to download",
+    "intent": "greet"
+  },
+  {
+    "input": "ey how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "good mrning are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "hola need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "hi how are things going",
+    "intent": "greet"
+  },
+  {
+    "input": "heya you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "heya how are you :)",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup atals",
+    "intent": "greet"
+  },
+  {
+    "input": "oi can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "hi need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "evening what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "hey boss how are things",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey boss are you awake?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey chief i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning just testing",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening anoyne home?",
+    "intent": "greet"
+  },
+  {
+    "input": "what's up my guy",
+    "intent": "greet"
+  },
+  {
+    "input": "grewt job",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas anyone here?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey i just installed you, hi :)",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hullo you up?...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas evening hows it going",
+    "intent": "greet"
+  },
+  {
+    "input": "ping atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "heya",
+    "intent": "greet"
+  },
+  {
+    "input": "morning long time no see!!",
+    "intent": "greet"
+  },
+  {
+    "input": "salut i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas just checking you work",
+    "intent": "greet"
+  },
+  {
+    "input": "hello anyone",
+    "intent": "greet"
+  },
+  {
+    "input": "hey y'all you up?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey im ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hey man i have some stuff to download today",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "good night",
+    "intent": "greet"
+  },
+  {
+    "input": "hello? is this thing on?",
+    "intent": "greet"
+  },
+  {
+    "input": "hello im ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hi, is the assisstant available?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "heya how r u",
+    "intent": "greet"
+  },
+  {
+    "input": "hi lets get started",
+    "intent": "greet"
+  },
+  {
+    "input": "salut how r u...",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i'm back again",
+    "intent": "greet"
+  },
+  {
+    "input": "hii how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup got a minute?",
+    "intent": "greet"
+  },
+  {
+    "input": "hi, is the assistant available?",
+    "intent": "greet"
+  },
+  {
+    "input": "yo yo just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "hello there, friendly download buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "ello hope youre not busy",
+    "intent": "greet"
+  },
+  {
+    "input": "good to have you back",
+    "intent": "greet"
+  },
+  {
+    "input": "ayy atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "salut need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey there atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "i have a question for you atls",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, it's me, your favorite human 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "hi just checking in",
+    "intent": "greet"
+  },
+  {
+    "input": "wassup anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "hey can u hear me :)",
+    "intent": "greet"
+  },
+  {
+    "input": "atlaas you're the best atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "ey atlas...",
+    "intent": "greet"
+  },
+  {
+    "input": "heya need a hand with something",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey atlas, miss me??",
+    "intent": "greet"
+  },
+  {
+    "input": "oi how are you",
+    "intent": "greet"
+  },
+  {
+    "input": "gm atlas :)",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas can i ask you sommething",
+    "intent": "greet"
+  },
+  {
+    "input": "helloo how was your night",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning attlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas hey dude you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "hello can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "hey dude long time no see 😊",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hey i just booted up the app",
+    "intent": "greet"
+  },
+  {
+    "input": "sup",
+    "intent": "greet"
+  },
+  {
+    "input": "hola i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "hey cheif i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "hola anyone home?!",
+    "intent": "greet"
+  },
+  {
+    "input": "howdy can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "who are you!!",
+    "intent": "greet"
+  },
+  {
+    "input": "gn i'm back",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas greetings",
+    "intent": "greet"
+  },
+  {
+    "input": "oi what's new",
+    "intent": "greet"
+  },
+  {
+    "input": "can you help me with something",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there",
+    "intent": "greet"
+  },
+  {
+    "input": "attlas ping",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas time to work",
+    "intent": "greet"
+  },
+  {
+    "input": "ohh hi",
+    "intent": "greet"
+  },
+  {
+    "input": "ello hope ur doing good!!",
+    "intent": "greet"
+  },
+  {
+    "input": "gm anyone home?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello",
+    "intent": "greet"
+  },
+  {
+    "input": "hey buddy",
+    "intent": "greet"
+  },
+  {
+    "input": "yo can u hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas helloo what can u do?",
+    "intent": "greet"
+  }
 ]

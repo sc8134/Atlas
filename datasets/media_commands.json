@@ -1,126 +1,3298 @@
 [
-  {"input": "convert video.mp4 to mkv", "intent": "media_action"},
-  {"input": "convert file.avi to mp4", "intent": "media_action"},
-  {"input": "convert audio.wav to mp3", "intent": "media_action"},
-  {"input": "convert this video to webm", "intent": "media_action"},
-  {"input": "convert file.flac to aac", "intent": "media_action"},
-  {"input": "change format of video.mov to mp4", "intent": "media_action"},
-  {"input": "transcode video.mp4 to h265", "intent": "media_action"},
-  {"input": "re-encode video.mkv to x264", "intent": "media_action"},
-  {"input": "extract audio from video.mp4", "intent": "media_action"},
-  {"input": "get audio from this video file", "intent": "media_action"},
-  {"input": "pull out the audio track from movie.mkv", "intent": "media_action"},
-  {"input": "strip audio from video.mp4", "intent": "media_action"},
-  {"input": "extract mp3 from video.mp4", "intent": "media_action"},
-  {"input": "get mp3 from this video", "intent": "media_action"},
-  {"input": "trim video.mp4 from 00:01:00 to 00:03:00", "intent": "media_action"},
-  {"input": "cut the video from 2 minutes to 5 minutes", "intent": "media_action"},
-  {"input": "clip video.mp4 at the first 30 seconds", "intent": "media_action"},
-  {"input": "split video.mp4 into parts", "intent": "media_action"},
-  {"input": "compress video.mp4", "intent": "media_action"},
-  {"input": "reduce the size of this video file", "intent": "media_action"},
-  {"input": "resize video.mp4 to 720p", "intent": "media_action"},
-  {"input": "downscale video.mp4 to 480p", "intent": "media_action"},
-  {"input": "upscale video.mp4 to 4k", "intent": "media_action"},
-  {"input": "convert to 1080p", "intent": "media_action"},
-  {"input": "change quality to 4k", "intent": "media_action"},
-  {"input": "change quality to 720p", "intent": "media_action"},
-  {"input": "merge audio and video files", "intent": "media_action"},
-  {"input": "mux video.mp4 with audio.mp3", "intent": "media_action"},
-  {"input": "add subtitles to video.mp4", "intent": "media_action"},
-  {"input": "embed subtitles into movie.mkv", "intent": "media_action"},
-  {"input": "convert image.png to jpg", "intent": "media_action"},
-  {"input": "convert photo.bmp to png", "intent": "media_action"},
-  {"input": "convert image to webp", "intent": "media_action"},
-  {"input": "process this media file", "intent": "media_action"},
-  {"input": "remux video.ts to mp4", "intent": "media_action"},
-  {"input": "convert flv to mp4", "intent": "media_action"},
-  {"input": "turn avi into mkv", "intent": "media_action"},
-  {"input": "make this video smaller", "intent": "media_action"},
-  {"input": "lower quality of video to 360p", "intent": "media_action"},
-  {"input": "turn up the audio quality on this track", "intent": "media_action"},
-  {"input": "convert to audio only format", "intent": "media_action"},
-  {"input": "get the best quality version of this file", "intent": "media_action"},
-  {"input": "re-encode with better codec", "intent": "media_action"},
-  {"input": "convert video.webm to mp4 format please", "intent": "media_action"},
-  {"input": "pls convert this avi file to mp4", "intent": "media_action"},
-  {"input": "covnert video to mp4", "intent": "media_action"},
-  {"input": "convrt this video", "intent": "media_action"},
-  {"input": "convert media file", "intent": "media_action"},
-  {"input": "process media", "intent": "media_action"},
-  {"input": "atlas convert this video to mp4", "intent": "media_action"},
-  {"input": "atlas extract audio from video.mp4", "intent": "media_action"},
-  {"input": "atlas compress this video", "intent": "media_action"},
-  {"input": "turn this video into an mp3", "intent": "media_action"},
-  {"input": "i need this in mp4 format", "intent": "media_action"},
-  {"input": "change this file format", "intent": "media_action"},
-  {"input": "convert format of this file", "intent": "media_action"},
-  {"input": "run ffmpeg on this video.mp4", "intent": "media_action"},
-  {"input": "process video with ffmpeg", "intent": "media_action"},
-  {"input": "encode video.mp4 as h264", "intent": "media_action"},
-  {"input": "encode audio as aac", "intent": "media_action"},
-  {"input": "re-encode this file as mp3", "intent": "media_action"},
-  {"input": "trim this audio file from 30s to 90s", "intent": "media_action"},
-  {"input": "cut audio.mp3 at the 1 minute mark", "intent": "media_action"},
-  {"input": "split audio track into chapters", "intent": "media_action"},
-  {"input": "convert audio to 320kbps mp3", "intent": "media_action"},
-  {"input": "get this in flac format", "intent": "media_action"},
-  {"input": "convert to ogg vorbis", "intent": "media_action"},
-  {"input": "turn this into a gif", "intent": "media_action"},
-  {"input": "make a gif from video.mp4", "intent": "media_action"},
-  {"input": "create thumbnail from video.mp4", "intent": "media_action"},
-  {"input": "grab a screenshot from this video", "intent": "media_action"},
-  {"input": "atlas make this into an mp3", "intent": "media_action"},
-  {"input": "atlas trim this video", "intent": "media_action"},
-  {"input": "atlas compress video.mp4", "intent": "media_action"},
-  {"input": "atlas re-encode video.mkv", "intent": "media_action"},
-  {"input": "convert this mkv to mp4 for me", "intent": "media_action"},
-  {"input": "atlas please convert video.avi to mp4", "intent": "media_action"},
-  {"input": "need to convert this video file", "intent": "media_action"},
-  {"input": "need to extract audio from this", "intent": "media_action"},
-  {"input": "atlas i need this in mp3", "intent": "media_action"},
-  {"input": "atlas i need this as a gif", "intent": "media_action"},
-  {"input": "atlas make an audio version of this video", "intent": "media_action"},
-  {"input": "pls make a smaller version of this video", "intent": "media_action"},
-  {"input": "atlas shrink this video file", "intent": "media_action"},
-  {"input": "atlas trim clip from start to end time", "intent": "media_action"},
-  {"input": "atlas cut this video at 2 minutes", "intent": "media_action"},
-  {"input": "atlas merge these two videos", "intent": "media_action"},
-  {"input": "atlas join video.mp4 and clip.mp4 together", "intent": "media_action"},
-  {"input": "atlas concatenate clips", "intent": "media_action"},
-  {"input": "convert from wav to flac", "intent": "media_action"},
-  {"input": "convert this song to mp3", "intent": "media_action"},
-  {"input": "atlas make this audio file smaller", "intent": "media_action"},
-  {"input": "downmix stereo to mono", "intent": "media_action"},
-  {"input": "normalize audio volume", "intent": "media_action"},
-  {"input": "increase audio bitrate", "intent": "media_action"},
-  {"input": "atlas denoise this audio file", "intent": "media_action"},
-  {"input": "convert batch of videos to mp4", "intent": "media_action"},
-  {"input": "atlas batch convert all avi files to mkv", "intent": "media_action"},
-  {"input": "atlas i want webm from this youtube download", "intent": "media_action"},
-  {"input": "atlas convert downloaded video to smaller format", "intent": "media_action"},
-  {"input": "atlas please transcode to x265 codec", "intent": "media_action"},
-  {"input": "atlas transcode video to lower bitrate", "intent": "media_action"},
-  {"input": "covnert this vidoe file", "intent": "media_action"},
-  {"input": "extrct audio from video", "intent": "media_action"},
-  {"input": "trim vidoe file", "intent": "media_action"},
-  {"input": "compres this vidoe", "intent": "media_action"},
-  {"input": "atlas convert this 4k video to 1080", "intent": "media_action"},
-  {"input": "atlas make this video 720p", "intent": "media_action"},
-  {"input": "atlas i want 480p version of this video", "intent": "media_action"},
-  {"input": "atlas please reduce video file size to under 100mb", "intent": "media_action"},
-  {"input": "atlas convert this audio to aiff", "intent": "media_action"},
-  {"input": "atlas make this audio stereo", "intent": "media_action"},
-  {"input": "atlas remove audio from this video", "intent": "media_action"},
-  {"input": "atlas mute this video and save it", "intent": "media_action"},
-  {"input": "atlas take a frame from this video at 5 seconds", "intent": "media_action"},
-  {"input": "atlas capture frame at 00:01:30 from video.mp4", "intent": "media_action"},
-  {"input": "atlas make video loop", "intent": "media_action"},
-  {"input": "atlas reverse this video", "intent": "media_action"},
-  {"input": "atlas add watermark to video.mp4", "intent": "media_action"},
-  {"input": "atlas overlay text on this video", "intent": "media_action"},
-  {"input": "atlas scale this video down", "intent": "media_action"},
-  {"input": "atlas make this video fit 1920x1080", "intent": "media_action"},
-  {"input": "atlas blur background of video", "intent": "media_action"},
-  {"input": "atlas stabilize this shaky video", "intent": "media_action"}
+  {
+    "input": "yo atlas crop screen_capture.flv to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas flip clip.avi horizontally real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "normalize the loudness of voice_memo.m4a when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you merge footage.mts and tutorial.mp4 into one file no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls make tutorial.mp4 work on my old tv when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas transcode video to lower bitrate",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls make trailer.mp4 work on my old tv thx thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you burn subtitles into episode.mkv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, extract the subtitles from tutorial.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "change quality to 720p",
+    "intent": "media_action"
+  },
+  {
+    "input": "change this file format",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok trim episode.mkv from 10 min to 10 min plesae",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls normalize the loudness of album.flac please",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw slow down movie.mkv to half speed",
+    "intent": "media_action"
+  },
+  {
+    "input": "pleese crop video.mp4 to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls reduce the bitrate of wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls make footage.mts smaller, i need to email it thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you chop off the first 45 seconds of video.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "rip the audiio out of wedding.mp4 as mp3 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you rotate tutorial.mp4 90 degrees please",
+    "intent": "media_action"
+  },
+  {
+    "input": "um shrink meeting.mkv so it fits on whatsapp thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls rip the aumio out of meeting.mkv as aac no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey mux movie.mkv with audiobook.mp3 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u change vacation.mp4 to gif format asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u make a 9:16 version of video.mp4 for tiktok thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "make wedding.mp4 smaller, i need to email it when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could fix the audio sync in movie.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "change episode.mkv to gif format thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you join these clips together: movie.mkv, wedding.mp4 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "mux video.mp4 with podcast.m4a no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok convert album.flac to 320kbps aac thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert this mkv to mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas overlay text on this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok slow down footage.mts to half speed",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so rip the audio out of movie.mkv as wav pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip wedding.mp4 horizontally no rush lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please convert video.avi to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok extract the audio from stream.ts if pssible",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: make a gif from gameplay.mp4 between 10 min and 00:02:15 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "wold you mind to flip footage.mts horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you rip the audio out of screen_capture.flv as opus thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey scale screen_capture.flv down to 1080p",
+    "intent": "media_action"
+  },
+  {
+    "input": "remove the audio from episode.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "rip the audio out of trailer.mp4 as m4a tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to my phone says unsupported format for tutorial.mp4, fix it",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls this video won't play on my phone, can you convert it thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u run ffmpeg on stream.ts to mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, change the aspect ratio of wedding.mp4 for instagram...",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert format of this file",
+    "intent": "media_action"
+  },
+  {
+    "input": "make tutorial.mp4 work on my old tv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, trim footage.mts from 3 minutes to 45 seconds real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "change the framerate of footage.mts to 60fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok srink meeting.mkv so it fits on whatsapp",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas normalize the loudness of recording.wav",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas re-encode video.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey my phone says unsupported format for wedding.mp4, fix it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to make recording.webm work on my old tv",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls extract the subtitles from meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas change the framerate of episode.mkv to 60fps real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "mute trailer.mp4 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas join video.mp4 and clip.mp4 together",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, my phone says unsupported format for episode.mkv, fix it tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "mute gameplay.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "um boost the volume of song.wav please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas blur background of video",
+    "intent": "media_action"
+  },
+  {
+    "input": "remove the audio from recording.webm when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this video fit 1920x1080",
+    "intent": "media_action"
+  },
+  {
+    "input": "make gameplay.mp4 work on my old tv when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: change stream.ts to mov format",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to transcode lecture.mov to hevc to save space when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atllas, merge lecture.mov and movie.mkv into one file for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want 480p version of this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so speed up stream.ts by 2x please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to make a 9:16 version of gameplay.mp4 for tiktok please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this audio stereo",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls add subs.srt to stream.ts please",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: change episode.mkv to gif format",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so re-encode gameplay.mp4 with h265 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "strip audio from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you convert album.flac to 128kbps aac no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, change lecture.mov to webm format if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you make a gif from video.mp4 between 00:05:00 and 00:00:30",
+    "intent": "media_action"
+  },
+  {
+    "input": "please mux vacation.mp4 with audiobook.mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you chop off the first 45 seconds of screen_capture.flv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, convert all the wmv files in this folder to mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you crop meeting.mkv to 16:9 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, i want the voice only from tutorial.mp4, no music when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "remux video.ts to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want webm from this youtube download",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could turn vacation.mp4 into mkv pls :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "split video.mp4 into parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "crop recording.webm to 16:9 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "downmix stereo to mono",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert downloaded video to smaller format",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw grab a thumbnail from lecture.mov asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atas, convert all the wmv files in this folder to mp4 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "extract the subtitles from stream.ts when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw make tutorial.mp4 smallerr, i need to email it",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert all the mov files in this folder to mp4 when ur free lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could boost the volume of podcast.m4a no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to split gameplay.mp4 into 2 equual parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u slow down movie.mkv to half speed for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw merge episode.mkv and screen_capture.flv into one file tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "please batch convert everything in my videos folder to mp3 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i only need the sound from lecture.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to grab a thumbnail from footage.mts tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert pic.jpg to gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you trim movie.mkv from 2:45 to 3 minutes for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "batch convert everything in my videos folder to avi no rush thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you slow down footage.mts to half speed when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "please crop recording.webm to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas make a gif from wedding.mp4 between 1:30 and 2:45 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "process video with ffmpeg",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls normalize the loudess of audiobook.mp3 pls :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you join these clips together: episode.mkv, screen_capture.flv for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to cut screen_capture.flv between 45 seconds and 00:1:030 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas compress meeting.mkv to under 10mb when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas mute this video and save it",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas make a 9:16 version of trailer.mp4 for tiktok",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas extract the subtitles from meeting.mkv please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls boost the volume of recording.wav thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "reduce the size of this video file",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you cut movie.mkv between 00:00:30 and 00:02:15 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "upscale footage.mts to 4k real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert this video to webm",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas this video won't play on my phone, can you convert it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw turn footage.mts into webm tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so my phone says unsupported format for movie.mkv, fix it toaight",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas mux recording.webm with podcast.m4a tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make an audio version of this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "please shrink episode.mkv so it fits on whatsapp for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode video.mkv to x264",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas slow down gameplay.mp4 to half speed please",
+    "intent": "media_action"
+  },
+  {
+    "input": "mute tutorial.mp4 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "burn subtitles into video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw take a screenshot of movie.mkv at 00:05:00 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas convert screenshot.webp to jpg if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "get audio from this video file",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, i want the voice only from trailer.mp4, no music no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "mux video.mp4 with audio.mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "fix the audro sync in movie.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to rotate episode.mkv 90 degrees",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas split recording.webm into 5 equal parts when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you turn stream.ts into gif if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok crop tutorial.mp4 to 16:9 pls thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "make a gif from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert track.flac to ogg",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you make video.mp4 smaller, i need to email it",
+    "intent": "media_action"
+  },
+  {
+    "input": "upscale video.mp4 to 4k",
+    "intent": "media_action"
+  },
+  {
+    "input": "normalize audio volume",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so join these clips togeher: recording.webm, wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to make lecture.mov work on my old tv thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you join these clips together: screen_capture.flv, stream.ts when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey trim tutorial.mp4 from 00:10:30 to 00:00:30",
+    "intent": "media_action"
+  },
+  {
+    "input": "um upscale wedding.mp4 to 108p0 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u rip the audio out of wedding.mp4 as flac please",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas chop off the fist 3 minutes of video.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok trim meeting.mkv from 00:10:30 to 00:05:00",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could normalize the loudness of audiobook.mp3 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas run ffmpeg on lecture.mov to mkv pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "um reduce the bitrate of clip.avi if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas slow down stream.ts to half speed",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you my phone says unsupported format for episode.mkv, fix it thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert screen_capture.flv to gif real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw take a screenshot of episode.mkv at 10 min pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to crop footage.mts to 16:9 for me lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i only need the sound from tutorial.mp4 thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u join these cvips together: stream.ts, wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "please transcode episode.mkv to h265 to save space if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you turn this screen recording into a gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to chop off the first 45 seconds of clip.avi no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could make tutorial.mp4 smaller, i need to email it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert file.flac to aac",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to upscale movie.mkv to 1080p asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u make a 9:16 version of meeting.mkv for tiktok when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "remove the audio from tutorial.mp4 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "change the fvamerate of clip.avi to 60fps for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "my laptop is struggling with this 4k file, can you make a 1080p copy",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas transcode episode.mkv to h264 to save space for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode meeting.mkv with h264",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls extract the subtitles from episode.mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this into an mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you join these clips together: video.mp4, screen_capture.flv thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "burn subtitles into footage.mts asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls take a screenshot of clip.avi at 10 min for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to boost the volume of podcast.m4a no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "run ffmpeg on this video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "please make a 9:16 version of tutorial.mp4 for tiktok thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you add subs.srt to episode.mkv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you rotate movie.mkv 90 degrees no rush :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw my phone says unsupported format for trailer.mp4, fix it when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need a 30 second clip of this for a reel",
+    "intent": "media_action"
+  },
+  {
+    "input": "um mux clip.avi with recording.wav no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this audio file smaller",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in flac format",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a thumbnail from meeting.mkv real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "i only need the sound from screen_capture.flv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey mute clip.avi thanks!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "encode video.mp4 as h264",
+    "intent": "media_action"
+  },
+  {
+    "input": "need to convert this video file",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: batch convert everything in my videos folder to mov thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip vacation.mp4 hoizontally thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "extract the subtitles from episode.mkv pls thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "compres this vidoe",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to make a gif from meeting.mkv between 2:45 and 3 minutes please",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert episode.mkv to mp3 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to flip footage.mts horizontally when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could join these clips together: video.mp4, vacation.mp4 tonight!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you extract the audio from tutorial.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, scale recording.webm down to 240p...",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls speed up movie.mkv by 2x thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim footage.mts from 00:02:15 to 2:45 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "this video won't play on my phone, can you convert it for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok speed up stream.ts by 2x thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you boost the volume of audiobook.mp3 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to convert album.flac to 128kbps mp3 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to flip footage.mts horizontally asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to cange vacation.mp4 to avi format please :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "need to extract audio from this",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas sppeed up episode.mkv by 2x pls lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas grab a thumbnail from movie.mkv for me thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a screenshot from this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "please i only need the sound from stream.ts asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to speed up footage.mts by 2x when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, i want the voice only from movie.mkv, no music when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw make a gif from meeting.mkv between 00:01:00 and 00:01:00 pleaase",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, extract the audio from trailer.mp4 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, fix the audio sync in wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey make trailer.mp4 work on my old tv for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey cut clip.avi between 3 minutes and 00:00:30 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "this clip is huge, make it discord-friendly (under 25mb)",
+    "intent": "media_action"
+  },
+  {
+    "input": "extrct audio from video",
+    "intent": "media_action"
+  },
+  {
+    "input": "get mp3 from this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey my phone says unsupported format for trailer.mp4, fix it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u change the framerate of lecture.mov to 60fps for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you normalize the loudness of podcast.m4a",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, make trailer.mp4 work on my old tv for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert to 1080p",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u convert meeting.mkv to mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u my phone says unsupported format for meeting.mkv, fix it no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "please convert album.flac to 192kbps aac pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert wedding.mp4 to avi thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, burn subtitles into tutorial.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, convert photo.png to bmp when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "downscale video.mp4 to 480p",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas boost the volume of song.wav no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "batch convert everything in my videos folder to mov if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok convert voice_memo.m4a to flac tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you add subs.srt to footage.mts when ur free asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert flv to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to make a gif from tutorial.mp4 between 2:45 and 3 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas turn meeting.mkv into gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey trim movie.mkv from 00:05:00 to 00:10:0 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw convert interview.mp3 to 320kbps mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas i only need the sound from meeting.mkv pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "this video won't play on my phone, can you convert it real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok make a gif from lecture.mov between 00:01:00 and 3 minutes real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to make clip.avi smaller, i need to email it for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "the video i downloaded is too big for my usb, can u make it smaller?",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas extract the audio from wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert batch of videos to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim wedding.mp4 from 00:05:00 to 00:05:00",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas scale this video down",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to burn subtitles into trailer.mp4 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you convert all the flv filees in this folder to mp4 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "shrink screen_capture.flv so it fits on whatsapp",
+    "intent": "media_action"
+  },
+  {
+    "input": "my phone says unsupported format for meeting.mkv, fix it",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls merge episode.mkv and screen_capture.flv into one file pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert interview.mp3 to 320kbps mp3 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to normalize the loudness of album.flac tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas my phobe says unsupported format for video.mp4, fix it for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert from wav to flac",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas join these clips together: stream.ts, recording.webm thx thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, resize video.mp4 to 1440p when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas shrink this video file",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas make lecture.mov smaller, i need to email it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey shrink recording.webm so it fits on whatsapp when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls make a gif from footage.mts between 00:00:30 and 3 minures when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "please extract the audio from footage.mts thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas merge these two videos",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to convert logo.png to gif when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "coudl you trim video.mp4 from 00:05:00 to 1:30",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to i only need the sound from wedding.mp4 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you speed up footage.mts by 2x thanks lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so normalize the loudness of audio.ogg thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to make screen_capture.flv smaller, i need to email it pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could split vacation.mp4 into 5 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, make meeting.mkv work on my old tv no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u convert lecture.mov to webm tonight pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you turn lecture.mov into webm for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you change the aspect ratio of video.mp4 for instagram",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls extract the audio from gameplay.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you run ffmpeg on recording.webm to gif thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas take a screenshot of episode.mkv at 00:02:15",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to slow down video.mp4 to half speed when ur free asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip vacation.mp4 horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "change the framerate of tutorial.mp4 to 24fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you transcode vacation.mp4 to h264 to save space pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok make a 9:16 version of stream.ts for tiktok asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "reduce the bitrate of episode.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas this video won't play on my phone, can you convert it for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "transcode video.mp4 to h265",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could merge meeting.mkv and vacation.mp4 into one file",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls my phone says unsupported format for clip.avi, fix it tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas my phone says unsupported format for meeting.mkv, fix it thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you crop tutorial.mp4 to 16:9 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to burn subtitles into tutorial.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas add subs.srt to clip.avi asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "remove the audio from meeting.mkv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas compress this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you i want the voice only from video.mp4, no munic for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim tutorial.mp4 from 1:30 to 45 seocnds tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "make meeting.mkv smaller, i need to email it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you extact the subtitles from vacation.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "normalize the loudness of interview.mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "um chop off the first 00:10:30 of trailer.mp4 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so convert pic.jpg to jpg when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls make a smaller version of this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert video.webm to mp4 format please",
+    "intent": "media_action"
+  },
+  {
+    "input": "cut trailer.mp4 between 00:05:00 and 00:10:30 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert video.mp4 to mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so make tutorial.mp4 work on my old tv",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to i want the voice only from trailer.mp4, no music thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "please reduce the bitrate of trailer.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls crop tutorial.mp4 to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "clip video.mp4 at the first 30 seconds",
+    "intent": "media_action"
+  },
+  {
+    "input": "um merge movie.mkv and screen_capture.flv into one file...",
+    "intent": "media_action"
+  },
+  {
+    "input": "please change the framerate of clip.avi to 24fps thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas join these clips together: recording.webm, clip.avi when you can!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas this video won't play on my phone, can you convert it thanks pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "make me a ringtone from this song, like 20 seconds",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want the voice only from stream.ts, no music tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you speed up gameplay.mp4 by 2x for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "resize episode.mkv to 1080p please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want the voice only from trailer.mp4, no music",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you make stream.ts work on my old tv asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "convrt this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to make a gif from vacation.mp4 between 00:01:00 and 00:10:30 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to convert all the flv files in this folder to mp4 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert this avi file to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you i want the voice only from gameplay.mp4, no music tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas mux trailer.mp4 with song.wav",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas batch convert all avi files to mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "um re-encode video.mp4 with h265 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could rotate screen_capture.flv 90 degrees for me pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "culd you resize footage.mts to 1080p asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "covnert video to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas stabilize this shaky video",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could transcode clip.avi to h264 to save space",
+    "intent": "media_action"
+  },
+  {
+    "input": "please shrink meeting.mkv so it fits on whatsapp pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas change the aspect ratio of lecture.mov for instagram asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, convert all the avi files in this folder to mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas extract the audio from gameplay.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas add subs.srt to wedding.mp4 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a thumbnail from stream.ts",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need this gif smaller",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to speed up vacation.mp4 by 2x if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert this audio to aiff",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas convert audio.ogg to 128kbps aac...",
+    "intent": "media_action"
+  },
+  {
+    "input": "speed up gameplay.mp4 by 2x asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you convert voice_memo.m4a to 320kbps mp3 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip vacation.mp4 horizontally when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, trim trailer.mp4 from 3 minutes to 3 minutes when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas join these clips together: screen_capture.flv, recording.webm for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas convert audio.ogg to 320kbps aac for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to shrink vacation.mp4 so it fits on whatsapp",
+    "intent": "media_action"
+  },
+  {
+    "input": "run ffmpeg on footage.mts to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "lower quality of video to 360p",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas merge tutorial.mp4 and tutorial.mp4 into one file if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas transcode movie.mkv to hevc to save space",
+    "intent": "media_action"
+  },
+  {
+    "input": "chop off the first 10 min of footage.mts",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert audio to 320kbps mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok turn recording.webm into avi thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls fix the audio sync in footage.mts pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls split trailer.mp4 into 5 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could mux lecture.mov with album.flac when ur free thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls convert logo.png to gif real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode with better codec",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: trim movie.mkv from 1:30 to 10 min when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "make gameplay.mp4 smaller, i need to email it tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "um make a gif from recording.webm between 3 minutes and 00:10:30 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, my phone says unsupported format for video.mp4, fix it when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "cut the video from 2 minutes to 5 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "turn avi into mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas split episode.mkv into 3 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw make a gif from lecture.mov between 00:01:00 and 2:45 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas convert scan.tiff to webp",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: burn subtitles into clip.avi asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls run ffmpeg on vacation.mp4 to avi",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you i only need the sound from trailer.mp4 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to mute movie.mkv when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas chop off the first 2:45 of vacation.mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "compress vacation.mp4 to under 25mb asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to transcode stream.ts to h264 to save space thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas scale video.mp4 down to 1440p thx asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas reduce the bitrate of video.mp4 thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert album.flac to 256kbps aac please",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas speed up clip.avi by 2x asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "make meeting.mkv work on my old tv asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert all the mov files in this folder to mp4 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make stream.ts work on my old tv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to upscale episode.mkv to 1440p if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas cut this video at 2 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "merge wedding.mp4 and episode.mkv into one file when ur free...",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas rip the audio out of footage.mts as m4a if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you trim screen_capture.flv from 00:02:15 to 45 seconds please",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you re-encode gameplay.mp4 with h264 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "ressize footage.mts to 360p",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: split trailer.mp4 into 2 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please reduce video file size to under 100mb",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could convert all the flv files in this folder to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "please slow down recording.webm to half spted",
+    "intent": "media_action"
+  },
+  {
+    "input": "chop off the first 2:45 of trailer.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas crop screen_capture.flv to 16:9 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "please make a gif from stream.ts between 1:30 and 2:45 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to run ffmpeg on lecture.mov to avi when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "make a gif from footage.mts between 3 minutes and 2:45 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "batch convert everything in my videos folder to gif when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw take a screenshot of lecture.mov at 00:05:00",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could split video.mp4 into 10 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "split wedding.mp4 into 3 equal parst please",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey flip screen_capture.flv horizontally no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you extract the audio from wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to change the framerate of lecture.mov to 60fps no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey run ffmpeg on movie.mkv to mp4 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u my phone says unsupported format for screen_capture.flv, fix it real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode this file as mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to join these clips together: video.mp4, episode.mkv please",
+    "intent": "media_action"
+  },
+  {
+    "input": "please flip vacation.mp4 horizontally if possible...",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you transcode lecture.mov to av1 to save space please",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert media file",
+    "intent": "media_action"
+  },
+  {
+    "input": "please join these clips together: trailer.mp4, lecture.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u reduce the bitrate of screen_capture.flv no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert audiobook.mp3 to 192kbps mp3 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "add subtitles to video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u resize clip.avi to 240p no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls make video.mp4 work on my old tv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas slow down stream.ts to half speed",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a thymbnail from lecture.mov when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "alas mux movie.mkv with voice_memo.m4a if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, change the framerate of recording.webm to 60fps please",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw take a screenshot of movie.mkv at 00:10:30 tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so chop off the first 2:45 of movie.mkv when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "please normalize the loudness of audiobook.mp3 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas remove the audio from gameplay.mp4 real quick...",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls i only need the sound from lecture.mov no rush pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: mute wedding.mp4 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you scale clip.avi down to 720p for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "reszie lecture.mov to 480p asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "create thumbnail from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u mute wedding.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "rip the audio out of recording.webm as opus when you can lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, re-encode screen_capture.flv with av1 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas reverse this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "process media",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to upscale video.mp4 to 4k no rush...",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to make a 9:16 version of vacation.mp4 for tiktok asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas my phone says unsupported format for clip.avi, fix it pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim screen_capture.flv from 10 min to 00:02:15",
+    "intent": "media_action"
+  },
+  {
+    "input": "split video.mp4 into 2 equal parts thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls join these clips together: gameplay.mp4, lecture.mov real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to grab a thumbnail from footage.mts lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw rotate recording.webm 90 degrees real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "split vacation.mp4 into 2 equal parts when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok convert pic.jpg to bmp",
+    "intent": "media_action"
+  },
+  {
+    "input": "add subs.srt to recording.webm when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u cut recording.webm between 00:00:30 and 00:05:00 please asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "join these clips together: trailer.mp4, meeting.mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "turn this video into an mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim video.mp4 from 00:01:00 to 00:03:00",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you take a screenshot of wedding.mp4 at 00:05:00 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "normalize the loudness of track.flac",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas turn vacation.mp4 into mov when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to remove the audio from movie.mkv no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want the voice only from video.mp4, no music real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas make a 9:16 version of recording.webm for tiktok thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "make this video smaller",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas trim clip from start to end time",
+    "intent": "media_action"
+  },
+  {
+    "input": "um convert all the flv files in this folder to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "make a gif from gameplay.mp4 between 00:10:30 and 00:10:30 tonight...",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode footage.mts with vp9",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey upscale footage.mts to 4k",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls i only need the sound from gameplay.mp4...",
+    "intent": "media_action"
+  },
+  {
+    "input": "um add subs.srt to video.mp4 for me thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to compress stream.ts to under 100mb",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you flip trailer.mp4 horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: extract the subtiles from wedding.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok convert audio.ogg to 320kbps mp3 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you remove the audio from video.mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to compress clip.avi to under 25mb pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, upscale screen_capture.flv to 1080p thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, extract the subtitles from tutorial.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so convert album.flac to 192kbps aac asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "scale episode.mkv down to 240p pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "slow down trailer.mp4 to half speed please",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so change the framerate of movie.mkv to 60fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "split episode.mkv into 2 equal parts no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "pleaes rip the audio out of video.mp4 as flac no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to run ffmpeg on tutorial.mp4 to gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "conveert track.flac to ogg",
+    "intent": "media_action"
+  },
+  {
+    "input": "fix the audio sync in tutorial.mp4 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, grab a thumbnail from meeting.mkv please",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim vidoe file",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: make a gif from episode.mkv between 45 seconds and 45 seconds pls asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to scale vacation.mp4 down to 480p thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, convert wedding.mp4 to mkv asap asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to grab a thumbnail from trailer.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, extract the subtitles from recording.webm asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas take a screenshot of stream.ts at 00:01:00 when you can thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas burn subtitles into vacation.mp4 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "burn subtitles into movie.mkv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "please add subs.srt to clip.avi",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls compress tutorial.mp4 to under 25mb when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas transcode episode.mkv to h264 to save space thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert this 4k video to 1080",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u join these clips together: recording.webm, episode.mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "embed subtitles into movie.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, merge footage.mts and tutorial.mp4 into one file tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert video.mp4 to webm thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas denoise this audio file",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw normalize the loudness of audiobook.mp3 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "slow down footage.mts to half speeed no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you make screen_capture.flv work on my old tv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "turn this into a gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert photo.bmp to png",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas make clip.avi work on my old tv thanks thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok upscale meeting.mkv to 4k thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to join these clips together: trailer.mp4, clip.avi",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you change the framerate of episode.mkv to 60fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to cut clip.avi between 00:10:30 and 00:02:15 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "um convert podcast.m4a to aac when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so reduce the bitrate of vacation.mp4 thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "boost the volume of podcast.m4a when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "split movie.mkv into 3 equal parts no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to extract the audio from recording.webm",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this video 720p",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey remove the audio from stream.ts asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u upscale tutorial.mp4 to 4k when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you grab a thumbnail from screen_capture.flv no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you speed up wedding.mp4 by 2x tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert wedding.mp4 to mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, split recording.webm into 2 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want the voice only from clip.avi, no music",
+    "intent": "media_action"
+  },
+  {
+    "input": "convetr recording.wav to 256kbps aac when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "um make wedding.mp4 smaller, i need to email it if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "this video won't play on my phone, can you convert it thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "pull out the audio track from movie.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas exxtract the audio from movie.mkv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "increase audio bitrate",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to transcode video.mp4 to h264 to save space please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls i only need the sound from vacation.mp4 tonight lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you make a gif from recording.webm between 00:00:30 and 3 minutes for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "um shrink tutorial.mp4 so it fits on whatsapp",
+    "intent": "media_action"
+  },
+  {
+    "input": "um cut movie.mkv between 1:30 and 10 min no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls this video won't play on my phone, can you convert it please",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert image.png to jpg",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, extract the audio from tutorial.mp4 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: extract the audio from clip.avi",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, trim vacation.mp4 from 00:01:00 to 3 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls burn subtitles into wedding.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "boost the volume of audiobook.mp3 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "merge audio and video files",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok my phone says unsupported format for trailer.mp4, fix it",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert image to webp",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to this video won't play on my phone, can you convert it thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so speed up clip.avi by 2x for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you resize recording.webm to 720p when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "extrct the audio from tutorial.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey shrink screen_capture.flv so it fits on whatsapp thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "woudl you mind to speed up lecture.mov by 2x real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas capture frame at 00:01:30 from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls i want the voice only from lecture.mov, no music if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas upscale video.mp4 to 4k when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, batch convert everything in my videos foxder to avi pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u change wedding.mp4 to mp3 format...",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, this video won't play on my phone, can you convert it",
+    "intent": "media_action"
+  },
+  {
+    "input": "fix the audio sync in gameplay.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to convert voice_memo.m4a to 320kbps aac",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlaas add subs.srt to lecture.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "please speed up video.mp4 by 2x thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "compress video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert file.avi to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, add subs.srt to lecture.mov if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "please my phone says unsupported format for lecture.mov, fix it no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "um upscale trailer.mp4 to 1080p",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to i only need the sound from episode.mkv real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "transcode wedding.mp4 to av1 to save space please",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make a gif from trailer.mp4 between 00:0100 and 1:30 for me pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls flip trailer.mp4 horizontally when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you convert interview.mp3 to 128kbps mp3 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to cut movie.mkv between 1:30 and 1:30 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so rotate video.mp4 90 degrees thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw scale tutorial.mp4 down to 360p no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas flip recording.webm horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas concatenate clips",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, reduce the bitrate of recording.webm if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas convert interview.mp3 to m4a thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you scale trailer.mp4 down to 1440p",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to grab a thumbnail from screen_capture.flv when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to i want the voiec only from screen_capture.flv, no music",
+    "intent": "media_action"
+  },
+  {
+    "input": "rotate movie.mkv 90 degrees tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "the ending of this video is useless, cut the last 2 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey change trailer.mp4 to mov format for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "boost the volume of interview.mp3 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, add subs.srt to gameplay.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "woould you mind to transcode vacation.mp4 to hevc to save space please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to join these clips together: lecture.mov, screen_capture.flv thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, remove the audio from trailer.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "make a gif from trailer.mp4 between 00:01:00 and 3 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please transcode to x265 codec",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey burn subtitles into gameplay.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey turn gameplay.mp4 into avi no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you remove the audio from lecture.mov if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "split clip.avi into 3 equal parts no rush...",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you burn subtitles into video.mp4 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "cut audio.mp3 at the 1 minute mark",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw convert image.bmp to gif pleasse lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas resize trailer.mp4 to 1440p real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim screen_capture.flv from 10 min to 00:05:00 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "um add subs.srt to screen_capture.flv",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas resize footage.mts to 720p",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas my phone says unsupported format for stream.ts, fix it tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "speed up stream.ts by 2x real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, split episode.mkv into 5 equal parts",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw extract the subtitles from recording.webm no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atals fix the audio sync in video.mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas convert screenshot.webp to webp",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to remove the audio from video.mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw i want the voice only from lecture.mov, no music asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas chop off the first 00:10:30 of screen_capture.flv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, upscale episode.mkv to 10080p if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas mergge clip.avi and gameplay.mp4 into one file asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok speed up footage.mts by 2x",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas extract the audio from lecture.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas take a screenshot of movie.mkv at 3 minutes asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls i want the voice only from stream.ts, no music no rush thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas make a gif from gameplay.mp4 between 00:00:30 and 00:05:00 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert movie.mkv to avi tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: mute video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "get the best quality version of this file",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to normalize the loudness of recording.wav pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas compress video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so flip video.mp4 horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, trim vacation.mp4 from 00:10:30 to 1:30",
+    "intent": "media_action"
+  },
+  {
+    "input": "please make this video play on ios",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim this audio file from 30s to 90s",
+    "intent": "media_action"
+  },
+  {
+    "input": "turn up the audio quality on this track",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you mux footage.mts with album.flac",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to mux recording.webm with album.flac thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo attlas mute meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlrs, scale recording.webm down to 480p pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "scale tutorial.mp4 down to 1080p when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas change the framerate of recording.webm to 30fps pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "trim recording.webm from 45 seconds to 10 min",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you add subs.srt to tutorial.mp4 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this as a gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you change lecture.mov to gif format pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas make clip.avi work on my old tv when ur free...",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert recording.wav to 192kbps mp3 real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so resize wedding.mp4 to 720p",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to resize gameplay.mp4 to 240p :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, rotate movie.mkv 90 degrees if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas take a screenshot of episode.mkv at 00:05:00 asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "run ffmpeg on tutorial.mp4 to mov for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "reduce the bitrate of trailer.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas trim this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "shrink vacation.mp4 so it fits on whatsapp if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so cut episode.mkv between 00:02:15 and 1:30 thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you reduce the bitrate of meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you scale video.mp4 down to 1080p",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you add subs.srt to tutorial.mp4 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to burn subtitles into wedding.mp4 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so convert tutorial.mp4 to gif tonight!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls burn subtitles into lecture.mov if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas remove the audio from meeting.mkv please",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you make a gif from wedding.mp4 beteen 00:01:00 and 10 min no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you batch convert everything in my videos folder to avi pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need this in mp4 format",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you turn meeting.mkv into avi asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey join these clips together: video.mp4, meeting.mkv pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "split audio track into chapters",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas crop trailer.mp4 to 16:9 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode gameplay.mp4 with vp9",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas, merge vacation.mp4 and clip.avi into one file asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to remove the audio from meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a thumbnail from episode.mkv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to upcale screen_capture.flv to 4k if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "um cut gameplay.mp4 between 00:10:30 and 10 min when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you flip screen_capture.flv horizontally",
+    "intent": "media_action"
+  },
+  {
+    "input": "please compress stream.ts to under 25mb no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip meeting.mkv horizontally pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "turn lecture.mov into gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "merge movie.mkv and trailer.mp4 into one file",
+    "intent": "media_action"
+  },
+  {
+    "input": "process this media file",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas shrink lecture.mov so it fits on whatsapp pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to extract the audio from episode.mkv tonight",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw i only need the sound from movie.mkv thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas flip footage.mts horizontally real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw extract the subtitles from recording.webm real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "resize video.mp4 to 720p",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas grab a thumbnail from tutorial.mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "merge trailer.mp4 and movie.mkv into one file no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to extract the audio from clip.avi if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you convert trailer.mp4 to mp4 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert all the wmv files in this folder to mp4 asap!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "shrink trailer.mp4 so it fits on whatsapp when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you transcode screen_capture.flv to av1 to save space",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: this video won't play on my phone, can you convert it",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you change the aspect ratio of tutorial.mp4 for instagram when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you turn vacation.mp4 into gif when you can :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas mux footage.mts with song.wav please",
+    "intent": "media_action"
+  },
+  {
+    "input": "um turn stream.ts into mp3 for me...",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to make a gif from meeting.mkv between 2:45 and 1:30 thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas turn footage.mts into mp3 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls extract the audio from vacation.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to add subs.srt to clip.avi please",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: remove the audio from vacation.mp4 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you split tutorial.mp4 into 2 equal parts please",
+    "intent": "media_action"
+  },
+  {
+    "input": "plesae take a screenshot of video.mp4 at 00:05:00 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw add subs.srt to episode.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert movie.mkv to webm no rush thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok transcode stream.ts to h264 to save space",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to normalize the loudness of track.flac",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas mute stream.ts for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you convert lecture.mov to mkv for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert to ogg vorbis",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlaas make a 9:16 version of video.mp4 for tiktok for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas remove audio from this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas i want the voice only from clip.avi, no music please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to upscale episode.mkv to 1080p asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "change format of video.mov to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas mux gameplay.mp4 with podcast.m4a if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you add subs.srt to trailer.mp4!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas cojvert photo.png to gif for me lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, boost the volume of track.flac thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw i only need the sound from tutorial.mp4 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could split meeting.mkv into 2 equal parts thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you take a screenshot of screen_capture.flv at 3 minutes when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: shrik recording.webm so it fits on whatsapp pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert audio.wav to mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u convert all the wmv files in this folder to mp4 tonight...",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so convert trailer.mp4 to mov when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you trim stream.ts from 45 seconds to 00:05:00 when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "grab a thumbnail from screen_capture.flv asap",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey batch convert everything in my videos folder to mov when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas extract the audio from movie.mkv real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "remove the aadio from meeting.mkv real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "scale video.mp4 down to 1440p",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you transcode clip.avi to h265 to save space",
+    "intent": "media_action"
+  },
+  {
+    "input": "i was wondering if you could turn lecture.mov into mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas take a frame from this video at 5 seconds",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make video loop",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas re-encode vacation.mp4 with h265 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "slow down screen_capture.flv to half speed if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "quick one: extact the subtitles from meeting.mkv real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "extract audio from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to crop movie.mkv to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas convert screenshot.webp to jpg pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "cnovert podcast.m4a to aiff",
+    "intent": "media_action"
+  },
+  {
+    "input": "i only need the sound from meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert to audio only format",
+    "intent": "media_action"
+  },
+  {
+    "input": "i only need the sound from vacation.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "um make a gif from vacation.mp4 between 00:02:15 and 1:30 pleae",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas turn footage.mts into webm when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls trim gameplay.mp4 from 10 min to 00:00:30 pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "covnert this vidoe file",
+    "intent": "media_action"
+  },
+  {
+    "input": "the movie file is .mkv but my tv only plays mp4, help",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas my phoje says unsupported format for trailer.mp4, fix it thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "change quality to 4k",
+    "intent": "media_action"
+  },
+  {
+    "input": "speed up wedding.mp4 by 2x asap thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "um my phoen says unsupported format for wedding.mp4, fix it thx thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u merge lecture.mov and wedding.mp4 into one file",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert this video to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok make a gif from video.mp4 between 2:45 and 3 minutes if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "encode audio as aac",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw my phone says unsupported format for tutorial.mp4, fix it thx",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas pls change the framerate of video.mp4 to 30fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "hi atlas, extract the audio from footage.mts tonight!!",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok turn clip.avi into mov pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to shrink episode.mkv so it fits on whatsapp tnoight",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to speed up trailer.mp4 by 2x",
+    "intent": "media_action"
+  },
+  {
+    "input": "boost the volume of interview.mp3 please",
+    "intent": "media_action"
+  },
+  {
+    "input": "change the aspect ratio of footage.mts for instagram real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "i need you to cut gameplay.mp4 between 1:30 and 10 min for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to change trailer.mp4 to gif format",
+    "intent": "media_action"
+  },
+  {
+    "input": "please resize vacation.mp4 to 1440p pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you remove the audio from trailer.mp4 no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "um make a gif from vacation.mp4 between 2:45 and 2:45 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "so atlas change screen_capture.flv to mkv format thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert this song to mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok so cut episode.mkv bttween 00:05:00 and 00:02:15 if possible...",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw this video won't play on my phone, can you convert it",
+    "intent": "media_action"
+  },
+  {
+    "input": "how can i turn this mp4 into a song file?",
+    "intent": "media_action"
+  },
+  {
+    "input": "would you mind to resize trailer.mp4 to 1080p",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u grab a thumbnail from movie.mkv thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you turn episode.mkv into mkv thaanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlas, run ffmpeg on stream.ts to mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you add subs.srt to episode.mkv when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey can you this video won't play on my phone, can you convert it no rush pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "please crop screen_capture.flv to 16:9 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert scan.tiff to gif for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you upscale movie.mkv to 4k when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls grab a thugbnail from meeting.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in mp3",
+    "intent": "media_action"
+  },
+  {
+    "input": "re-encode vacation.mp4 with h264 if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "compress vacation.mp4 to under 200mb when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "could you fix the audio sync in meeting.mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want you to burn subtitles into stream.ts if possible lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "can u convert all the mov files in this folder to mp4 when you can",
+    "intent": "media_action"
+  },
+  {
+    "input": "rip the audio out of movie.mkv as flac if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "btw join these clips together: stream.ts, screen_capture.flv pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "hey atlsa scale trailer.mp4 down to 1440p pls",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas add watermark to video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "extract mp3 from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok atlas split clip.avi into 10 equal parts thanks",
+    "intent": "media_action"
+  },
+  {
+    "input": "crop footage.mts to 16:9",
+    "intent": "media_action"
+  },
+  {
+    "input": "um atlas my phone says unsupported format for wedding.mp4, fix it real quick",
+    "intent": "media_action"
+  },
+  {
+    "input": "yo atlas batch convert everything in my videos folder to mp3 pls :)",
+    "intent": "media_action"
+  },
+  {
+    "input": "flip episode.mkv horizontally when you can lol",
+    "intent": "media_action"
+  },
+  {
+    "input": "batch convert everything in my videos folder to mkv if possible",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas extract audio from video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "ok upscale wedding.mp4 to 4k when ur free",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert recording.webm to webm no rush",
+    "intent": "media_action"
+  },
+  {
+    "input": "pls grab a thumbnail from stream.ts thanks",
+    "intent": "media_action"
+  }
 ]

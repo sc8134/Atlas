@@ -1,127 +1,3286 @@
 [
-  {"input": "my download failed", "intent": "troubleshoot"},
-  {"input": "download is not working", "intent": "troubleshoot"},
-  {"input": "download keeps failing", "intent": "troubleshoot"},
-  {"input": "download stuck at 0%", "intent": "troubleshoot"},
-  {"input": "download stuck at 99%", "intent": "troubleshoot"},
-  {"input": "download is frozen", "intent": "troubleshoot"},
-  {"input": "download is not starting", "intent": "troubleshoot"},
-  {"input": "download won't start", "intent": "troubleshoot"},
-  {"input": "atlas is not downloading anything", "intent": "troubleshoot"},
-  {"input": "my downloads are all failing", "intent": "troubleshoot"},
-  {"input": "why did my download fail", "intent": "troubleshoot"},
-  {"input": "what went wrong with my download", "intent": "troubleshoot"},
-  {"input": "download error", "intent": "troubleshoot"},
-  {"input": "i got an error while downloading", "intent": "troubleshoot"},
-  {"input": "atlas shows an error", "intent": "troubleshoot"},
-  {"input": "getting 403 error", "intent": "troubleshoot"},
-  {"input": "getting 404 not found", "intent": "troubleshoot"},
-  {"input": "403 forbidden error on download", "intent": "troubleshoot"},
-  {"input": "ssl error on download", "intent": "troubleshoot"},
-  {"input": "connection refused error", "intent": "troubleshoot"},
-  {"input": "timeout error", "intent": "troubleshoot"},
-  {"input": "network error on download", "intent": "troubleshoot"},
-  {"input": "slow download speed", "intent": "troubleshoot"},
-  {"input": "my download speed is very slow", "intent": "troubleshoot"},
-  {"input": "speed dropped to zero", "intent": "troubleshoot"},
-  {"input": "download is running at 0 bytes per second", "intent": "troubleshoot"},
-  {"input": "atlas is using the wrong engine", "intent": "troubleshoot"},
-  {"input": "yt-dlp not working", "intent": "troubleshoot"},
-  {"input": "aria2 is not installed", "intent": "troubleshoot"},
-  {"input": "my-dl executable not found", "intent": "troubleshoot"},
-  {"input": "engine not available", "intent": "troubleshoot"},
-  {"input": "atlas cannot find the file", "intent": "troubleshoot"},
-  {"input": "file not saved after download", "intent": "troubleshoot"},
-  {"input": "downloaded file is corrupted", "intent": "troubleshoot"},
-  {"input": "checksum failed", "intent": "troubleshoot"},
-  {"input": "hash mismatch on downloaded file", "intent": "troubleshoot"},
-  {"input": "disk space full", "intent": "troubleshoot"},
-  {"input": "not enough storage for download", "intent": "troubleshoot"},
-  {"input": "out of disk space", "intent": "troubleshoot"},
-  {"input": "queue is not processing", "intent": "troubleshoot"},
-  {"input": "queue is stuck", "intent": "troubleshoot"},
-  {"input": "downloads are queued but nothing happens", "intent": "troubleshoot"},
-  {"input": "atlas is not responding", "intent": "troubleshoot"},
-  {"input": "atlas service is down", "intent": "troubleshoot"},
-  {"input": "atlas keeps crashing", "intent": "troubleshoot"},
-  {"input": "atlas ui is blank", "intent": "troubleshoot"},
-  {"input": "atlas window won't open", "intent": "troubleshoot"},
-  {"input": "atlas tray icon is missing", "intent": "troubleshoot"},
-  {"input": "help my download broke", "intent": "troubleshoot"},
-  {"input": "help something went wrong", "intent": "troubleshoot"},
-  {"input": "fix my download please", "intent": "troubleshoot"},
-  {"input": "retryy my download it failed", "intent": "troubleshoot"},
-  {"input": "my downlod is brokennn", "intent": "troubleshoot"},
-  {"input": "downlaod errro", "intent": "troubleshoot"},
-  {"input": "atlas cant downlaod anything", "intent": "troubleshoot"},
-  {"input": "atlas plz fix my download", "intent": "troubleshoot"},
-  {"input": "why isnt atlas working", "intent": "troubleshoot"},
-  {"input": "atlas stopped working", "intent": "troubleshoot"},
-  {"input": "atlas not responding", "intent": "troubleshoot"},
-  {"input": "atlas crashed", "intent": "troubleshoot"},
-  {"input": "atlas keeps restarting", "intent": "troubleshoot"},
-  {"input": "atlas shows no downloads even though i added them", "intent": "troubleshoot"},
-  {"input": "my downloads disappeared", "intent": "troubleshoot"},
-  {"input": "queue was cleared but i didn't do it", "intent": "troubleshoot"},
-  {"input": "atlas does not show progress", "intent": "troubleshoot"},
-  {"input": "progress bar is not moving", "intent": "troubleshoot"},
-  {"input": "atlas no progress update", "intent": "troubleshoot"},
-  {"input": "authentication error on download", "intent": "troubleshoot"},
-  {"input": "need login to download", "intent": "troubleshoot"},
-  {"input": "site requires login to download", "intent": "troubleshoot"},
-  {"input": "atlas cannot handle this file type", "intent": "troubleshoot"},
-  {"input": "unsupported url", "intent": "troubleshoot"},
-  {"input": "atlas doesn't recognize this url", "intent": "troubleshoot"},
-  {"input": "atlas gives an invalid url error", "intent": "troubleshoot"},
-  {"input": "atlas shows file not found", "intent": "troubleshoot"},
-  {"input": "help atlas is running very slow", "intent": "troubleshoot"},
-  {"input": "atlas high cpu usage", "intent": "troubleshoot"},
-  {"input": "atlas using too much memory", "intent": "troubleshoot"},
-  {"input": "atlas high memory usage", "intent": "troubleshoot"},
-  {"input": "my download is paused but i can't resume it", "intent": "troubleshoot"},
-  {"input": "resume button is not working", "intent": "troubleshoot"},
-  {"input": "getting 429 too many requests", "intent": "troubleshoot"},
-  {"input": "rate limited by the server", "intent": "troubleshoot"},
-  {"input": "server is throttling my download", "intent": "troubleshoot"},
-  {"input": "content is geo-blocked", "intent": "troubleshoot"},
-  {"input": "content not available in my region", "intent": "troubleshoot"},
-  {"input": "this video is not available in your country", "intent": "troubleshoot"},
-  {"input": "age gate error on youtube", "intent": "troubleshoot"},
-  {"input": "age restricted content cannot be downloaded", "intent": "troubleshoot"},
-  {"input": "missing codec error", "intent": "troubleshoot"},
-  {"input": "codec not supported", "intent": "troubleshoot"},
-  {"input": "atlas cannot find codec for this file", "intent": "troubleshoot"},
-  {"input": "disk full error when downloading", "intent": "troubleshoot"},
-  {"input": "ssl certificate error", "intent": "troubleshoot"},
-  {"input": "ssl handshake failed", "intent": "troubleshoot"},
-  {"input": "certificate expired error", "intent": "troubleshoot"},
-  {"input": "request timed out", "intent": "troubleshoot"},
-  {"input": "connection timed out", "intent": "troubleshoot"},
-  {"input": "read timeout error", "intent": "troubleshoot"},
-  {"input": "dns resolution failed", "intent": "troubleshoot"},
-  {"input": "could not resolve host", "intent": "troubleshoot"},
-  {"input": "dns lookup failed", "intent": "troubleshoot"},
-  {"input": "partial file is corrupted", "intent": "troubleshoot"},
-  {"input": "corrupted partial download", "intent": "troubleshoot"},
-  {"input": "partial file cannot be resumed", "intent": "troubleshoot"},
-  {"input": "atlas keeps downloading the same thing twice", "intent": "troubleshoot"},
-  {"input": "atlas downloaded a duplicate file", "intent": "troubleshoot"},
-  {"input": "my download completed but file is empty", "intent": "troubleshoot"},
-  {"input": "downloaded file has zero bytes", "intent": "troubleshoot"},
-  {"input": "atlas download shows 100% but file missing", "intent": "troubleshoot"},
-  {"input": "atlas cannot write to download folder", "intent": "troubleshoot"},
-  {"input": "permission denied writing to disk", "intent": "troubleshoot"},
-  {"input": "atlas cannot create file", "intent": "troubleshoot"},
-  {"input": "atlas shows bandwidth as zero", "intent": "troubleshoot"},
-  {"input": "bandwidth meter stuck at zero", "intent": "troubleshoot"},
-  {"input": "atlas saying engine unavailable", "intent": "troubleshoot"},
-  {"input": "all engines show offline", "intent": "troubleshoot"},
-  {"input": "atlas cannot detect yt-dlp", "intent": "troubleshoot"},
-  {"input": "atlas cannot detect aria2", "intent": "troubleshoot"},
-  {"input": "atlas shows my-dl as unavailable", "intent": "troubleshoot"},
-  {"input": "atlas shows all engines as offline", "intent": "troubleshoot"},
-  {"input": "atlas where are the error logs", "intent": "troubleshoot"},
-  {"input": "how do i see atlas log files", "intent": "troubleshoot"},
-  {"input": "atlas how do i report a bug", "intent": "troubleshoot"},
-  {"input": "atlas i need debug information", "intent": "troubleshoot"}
+  {
+    "input": "the window won't open lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download is stuck and i don't know what to do...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas file is corrupted and won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas getting a 403 forbidden",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads fail only on my mobile hotspot thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls only getting audio no video",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help! my download has been stuck for an hour asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting a 403 forbidden help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "partial file cannot be resumed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas can't start atlas after updating...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, help, nothing works asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my queue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas only getting audio no video",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "did the update break something?? thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "checksum doesn't match again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my history is gone again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas i think my queue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas speed is crazy slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlsa so the download started then died, any idea why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas my download is stuck and i don't know what to do lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo altas tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what's the reason it failed, i see a red icon asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas mytdl won't run",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeout error again lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp says it's out of date",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas how do i report a bug :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas uses way too much cpu",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows an error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, all my engines show offline :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, bro why is it so slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas network unreachable help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls ugh this keeps failing, can you tell me why? lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns error, cofld not resolve host :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls why is it using aria2 for youtube",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas the file is empty after download :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, filename has strange characters",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas keeps downloading the same file twice asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas it's been 10 minutes and the progress bar hasn't moved again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download restarts from 0 every time",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlsa, the download is stuck at 45% ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download stuck at 0%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help! my download has been stuck for an hour what do i do? pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas how do i report a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas files are going to the wrong folder asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 20 minutes and the progress bar hasn't moved again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, how do i report a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas the thing you downloaded earlier is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "something's off, atlas keeps freezing pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downlooaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what's the reason it failed, i see a red icon pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas geo blocked, any way around it wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls i've tried 3 times and it fails every time, what am i doing wrong wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "disk full error when downloading",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 99%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "progress shwos 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 10 minutes and the progress bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas crashed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could you check why my last download failed? thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "100% but the file isn't in my folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas my history is gone lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't detect aria2",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot handle this file type",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas where are the logs again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stugk at 45%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "catgeory folders are not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas doownload restarts from 0 every time",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i report a bug :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "certificate expired error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, says engine unavailable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas gave me a weird error wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "out of disk space",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why is it using aria2 for youtube??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas uses way too much cpu asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, the app opens then closes rigwt away",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "site needs a login asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "bro why is it so slow help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, aria2 not found??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas i think my queue is broken??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps restarting",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hash mismatch, what do i do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas the app opens then closes right away what do i do?...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download is not starting",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls the file is empty after download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, network unreachable what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls the zip says it's invalid",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "server says too many requests again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns error, could not resolve host wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas invalid url error but the url is fine",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas age restricted video won't download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what went wrong with my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas this video is private it says pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas says unsupported url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, progress shows 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download stuck at 99%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "nothing is happening",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the video won't download, says unavailable ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas uses the wrong engine for this link pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "filename has strange characters pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "thumbnail missing again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, how do i rgport a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas dns error, could not resolve host again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas can't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas my laptop fans are going crazy since i started atlas :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "permission denied when saving",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, 100% but the file isn't in my folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, won't update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, tray icon disappeared...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, i can't find the file after it finished",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas i've tried 3 times and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, speed is crazy slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't write to the folder thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "quality is lowre than i asked for",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls got a 429 too many requests",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, so the download started then died, any idea why???",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas 100% but the file isn't in my folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my browser is faster than atlas somehow wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download failed thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas hash mismatch, what do i do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas ok something is definitely wrong, my downloads were fine yesterday",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help something went wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "invalid url error but the url is fine wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 0%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "invalid url error but the url is fine",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas can you look at the error and tell me what it means? any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 45 minutes and the progress bar hasn't moved what do i do? thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, says engine unavailable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, keeps crashiing when i add a link lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas got a 429 too many requests!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "resume doesn't do anything pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "server says too many requests lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "wtf it says error again any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps crashing when i add a link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeout error again any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't start atlas after updating any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ffmpeg error while megging",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i've tried 3 times and it fails every tiem, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "something broke and idk what",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "files are going to the wrong folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas all my engines show offline",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas gave me a weird error...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas it was working fine until the update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "checksum doesn't match",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "wtf it says error again what do i do? thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "got a 429 too many requsets",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas concurrent limit isn't working, it runs more than i set thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas dns error, could not resolve host asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloaded file has zero bytes",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "disk is full asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls sped limit isn't being applied",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads fail only on my mobile hotsopt",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting 403 error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't create the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does error code ECONNRESET mean :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i can't find the file after it fiinshed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my qucue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "only getting audio no video",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "conniction timed out",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps downloading the same file twice",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas the download is stuck at 1%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas ssl error when i try to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, resume doesn't do anything lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "server says too many requests!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, atsas can't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls speed is crazy slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas speed is crazy slow today wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "only getting audio no videeo wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i've tried 3 tmies and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas doesn't recognize this url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not sure what happpened but the file is missing pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i've tried 3 times and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "got a 429 too many requests",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i pasued a download and can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas not enough disk space",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my-dl executable not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "eta says infinity",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas keeps crashing when i add a link :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "100% but the file isn't in my folder help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i see atlas log files",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok something is definitely wrong, my downloads were fine yesterday asap...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows all engines as offline",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas progress shows 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um avlas i asked for 1080p but got 360p thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, all my engines show offline",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 12% :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my history is gone",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why is it using aria2 for youtube",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the downlod is stuck at 99%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot create file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at random help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads fail only on my mobile hotspot",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls hash mismatch, what do i do thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the window won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at ranodm",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could you ceck why my last download failed?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't write to the folder wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot detect aria2",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my history is gone help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas won''t update lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed limit isn't being applied",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas the download is slower than my browser again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas file name is weird/garbled",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "permission denied when saving asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is slower than my browser again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas so the download started then died, any idea why? asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas could you ceck why my last download failed? ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "cocnurrent limit isn't working, it runs more than i set :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "aria2 not found...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls not sure what happened but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas can't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the file is empty after download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent limit isn't woorking, it runs more than i set",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent limit isn't working, it runs more than i set",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "content is geo-blocked",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "queue is not processing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cant downlaod anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "all my engines show offline help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting 404 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "resume doesn't do anything??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i aked for 1080p but got 360p",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, i think my queue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, the thing you downloaded earlier is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i paused a download and can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "size shows unknown",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas kees downloading the same file twice",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hash mismatch, what do i do :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atljs atlas says unsupported url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "checksum doesn't match help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, progress shows 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas froze",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can you look at the error and tell me what it means? wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent limit isn't working, it runs more than i set!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file not saved after download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "something's off, atlas keeps freezing ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls atlas uses way too much cpu",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could you check why my last download failed? wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, dns error, could not resolve host",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "thumgnail missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 5 minutes and the progress bar hasn't moved asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas why won't this link work",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i need debug information",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it says completed but there's nothing there...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas how do i see error logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls can u fix this? it keeps saying failed??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, the download is stuck at 1%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my browser is faster than atlas somehow help asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, i got duplicates",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 67%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, speed limit isn't being applied",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas doesn't recognize this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't start atlas after updating",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, memory usage is huge",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "rate limited by the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "this video is private it says",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my downloads are all failing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file is corrupted and wxn't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas getting a 403 forbidden",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, only getting audio no video",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas server says too many requests ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas it's been 20 minutes and the progress bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help atlas is running very slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "aria2 is not installed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, site needs a login",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "fails on wifi but works on ethernet",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can't create the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, connection reset by peer",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "wtf it says error again...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "certificate errr on this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downlaod errro",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas disk is full",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "disk space full",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atls froze",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the app opens then closes right away",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "only getting audio no video wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas download restarts from 0 every time",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas pls help my downloads just stop at random",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls i think my queue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 20 minutes and the progress bar hasn't moved :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas i paused a download and can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "connection refused error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is slower than my browser ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help, nothing woorks",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it worked yesterday but not tdoay :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls atlas can't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas help! my download has been stuck for an hour",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my laptop fans are going crazy since i starced atlas",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas i got duplicates",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file name is weird/garbled again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas download keeps failing at the same spot",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, ssl error when i try to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas not sure what happened but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas is not responding",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas isn't downloading anything what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "age restricted content cannot be downloaded",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 10 minutse and the progress bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas says this video isn't available in my country",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so the download started then died, any idea why? any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not enough disk space",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas no progress update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls pls help my downloads just stop at random pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas progress shows 100% forever :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download speed is 0 kb/s thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas did the update break something",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, can't detect aria2 any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas won't update again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "server says too many requests??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my history is gone??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "everything disappeared from my qweue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the zip says it's invallid...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas my history is gone pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas wtf it says error again",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does error code errno 28 mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas i've tried 3 times and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "certificate erroor on this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas the download is stuck at 12%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ffmpeg not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what's the reason it failed, i see a red icon",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls everything disappeared from my queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "subtitles didn't donwload",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas my browser is faster than atlas somehow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is slower than my browser",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why won't this link work :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it says completed but there's nothing tuere",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could not resolve host",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas connection timed out",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas getting a 403 forbidden",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed is crazy slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas timeout error again pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 5 minutes and the progoess bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas keeps downloading the same file twice wtf!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, doesn't recognize this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas filename has strange characters",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i've tried 3 times and it fails every time, what am i doing wrong :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ssl handshake failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not sure what happeend but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 45%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i see eror logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does error code ETIMEDOUT mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas size shows unknown",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp says it's out of date wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my histtory is gone!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas downloads fail only on my mobile hotspot",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it says i need to sign in to confirm my age :( pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i got duplicates",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, the thing you downloaded earlier is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "invalid url errr but the url is fine",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas it picked http instead of yt-dlp",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas file name is weird/garbled...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "permission denied when saving...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "connection reset by peer",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, everything disappeared from my queue pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas not sure what happened but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeout error again thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads fail only on my mobile hotspot pls help pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at random :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "progress bar is not moving",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas doesn't recornize this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "nothing is hapening",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could you check why my last download failed?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, says engine unaavilable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "network error on download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i've tried 3 times and it fails every time, what am i doing wrong again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas what's the reason it failed, i see a red icon pls help!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas the window won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help my download broke",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, category folders are not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "this video is private it says wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ui is blank??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed dropped to zero",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas it says completed but there's nothing there",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeotu error again help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "geo blocked, any way around it :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas this video is private it says",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download speed is very slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my queue is broken :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas high cpu usage",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ugh this keeps faiping, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help, nothing wors",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, bro why is it so slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at random lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas i paused a download and can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas postprocessing failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas high memory usage",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, subtitles didn't download any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file name is weird/garbled asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas bro why is it so slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls something's off, atlas keeps freezing what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas server says too many requests",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas the download is stuck at 67%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't write to the folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download won't start",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas it was fast and now it's crawling",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas download restarts from 0 every time asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "progress shws 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting 404 not found but the link works in my browser asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas says engine unavailable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas download keeps failing at the same spot thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not enough disk space any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "unsupported url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas the file is empty after download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas did the update break somethiing wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "retry isn't working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas dns error, could not resolve host",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does errr code 403 mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas what's the reason it failed, i see a red icon",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 0% help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "authentication error on download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can you look at the error and tell me what it means? pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "invalid url error but the url is fine help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas download keeps failing at the same spot",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "subtitles didn't download :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download is not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my laptop fans are going crazy since i started atlas",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas hash mismatch, what do i do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas nothing is happening",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, it just says 'failed' and nothing else",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i got an error while downloading",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, checksum doesn't match :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas resume doesn't do anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "queue was cleared but i didn't do it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why is it using aria2 for youtube help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas video has no sound after download thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, inalid url error but the url is fine :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "age restricted video won't download ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls it just says 'failed' and nothing else",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, can't create the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent limit isn't working, it runs more than i set pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "bro why is it so slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas this video is private it says",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas age restricted video won't download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "got a 429 too many requesws",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the app opens then closes right away",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas not responding",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i repoort a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atles eta says infinity...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download is stuck at 0%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at ranom pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas certificate error on this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it says completed but there's nothing there",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas ok something is definitely wrong, my downloads were fine yesterday!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas everything disappeared from my queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas plz fix my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download is paused but i can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "aria2 not found pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my queue is broken pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas quality is lower than i asked for!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ugh this keeps failing, can you tell me why?...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can you look at the error and tell me what it means? ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atas, queue won't move",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "cattegory folders are not working!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hash mismatch, what do i do pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not enough storage for download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas geo blocked, any way around it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "queue won't move",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, postprocessing failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "100% but the file isn't in my folder lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it was fast and now it's crawling",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey so i added a link and nothing happened, is it broken?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "all my engines show offline pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, not sure what happened but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows no downloads even though i added them",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas subtitles didn't download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "could you check why my last download failed? help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does error code HTTP 503 mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas the download is slower than my browser",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ssl error when i try to download asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas gave me a weird error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas connectifn reset by peer...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help! my download has been stuck for an hour",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, won't update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "geo blocked, any way around it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "403 forbidden error on download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my queue is brokeen",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas won't update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it picked http insttead of yt-dlp again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ffmppeg not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "permission denied when saving lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, it just says 'failed' and nothing else",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my-dl won't run",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas it was working fine until the update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas postprocessing failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download is running at 0 bytes per second",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeout error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, it worked yesterday but not today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "this video is not available in your country",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas where are the error logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, quality is lower than i asked for",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot detect yt-dlp",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent limkt isn't working, it runs more than i set wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "pls help my downloads just stop at random",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls i paused a download and can't resume it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloaded file is corrupted",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ytd-lp says it's out of date what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download completed but file is empty",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "age gate error on youtube",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas all my engines show offline!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas resume doesn't do anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why isnt atlas working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it's been 45 minutes and the progress bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas can't create the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "everything disappeared from my queue again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas please diagnose my download??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas please diagnose my download!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "something's off, atlas keeps frreezing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas froze help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas service is down",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, keeps downloading the same file twice",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the thing you downloaded earlier is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download is frozen",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas it says 'merging' forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "coulld you check why my last download failed?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ssl error on download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas filename has strange characters",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hxlp, nothing works",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i got error EACCSE",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas i've tried 3 times and it fails every time, what am i doing wrong asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas tray icon is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps crashing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i think my queue is broken what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas froze pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, subtitles didn't download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas caan't connect to the server",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "need login to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "progress shows 100% forever what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does error code E1003 mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls timeout error again",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "site needs a login",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas wtf it says error again",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, the thing you downloaded earlier is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "did the update break something",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help! my download has been sxuck for an hour!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is stuck at 1%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls connection reset by peer",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas thumbnail missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas can't start atlas after updating",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas is using the wrong engine",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "says this video isn't available in my country",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "missing codec error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "this site needs cookies pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas something's off, atlas keeps freezing pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "got a 429 too many requssts thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas how do i report a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why wo'nt this link work",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas 100% but the file isn't in my folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting 429 too many requests",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp says it's out of date any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas says this video isn't available in my countqy pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, geo blocked, any way around it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads are queued but nothing happens",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "tray icon disappeared wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i report a bug pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey so i added a link and nothing happenedd, is it broken?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can u fix this? it keeps saing failed ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, so the download started then died, any idea why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, something broke and idk what",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "altas pls download restarts from 0 every time",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not sure what happenod but the file is missing ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "permission denied writing to disk",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas only getting audio no video",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "size shows unenown",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas says unsupoprted url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls it picked http instead of yt-dlp asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my browser is faster than atlas somehow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what's the reason it failed, i see a red icon??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i can't find the file after it finished",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download restarts from 0 every time pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the video won't doinload, says unavailable thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas where are the logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it worked yesetrday but not today ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i think my queue is broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "concurrent lidit isn't working, it runs more than i set",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the window won't open wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls invalid url erorr but the url is fine asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "engine not available",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "site requires login to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas why won't this link work",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it just says 'failed' and nothnig else",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "queue is stuck",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i can't find the file after it finished??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas checksum doesn't match",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlaas it says i need to sign in to confirm my age",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, queue is stuck what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the window won't open ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas won't update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, isn't downloading anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas eta says infinity...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "partial file is corrupted",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas using too much memory",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlaas froze",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas category folders are not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps crashing when i add a link again!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed is crazy slow todya",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atals, so the download started then died, any idea why? wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my downlod is brokennn",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "something's off, atlas keeps frezing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i can't find the file after it finished :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns resolution failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas saying engine unavailable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed is crazy slow todaay",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas i asked for 108fp but got 360p ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns error, could not resollve host",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlsa it says i need to sign in to confirm my age",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "connection timed out",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "codec not supported",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "certificate error on this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, geo blocked, any way around it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, the window won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas isn't downloading anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls retry isn't working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it was fast and now it's crawling asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "timeout error again",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows file not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls i got error EACCES",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas it's been 5 minutes and the progress bar hasn't moved",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas can't detect aria2 ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot find the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas downloaded file is 0 bytes",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas this site needs cookies",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not sure what happened but the file is missing any ideas?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "not sure what happrned but the file is missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting a 403 forbidden any ideas? :)",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, something's off, atlas keeps freezing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas download speed is 0 kb/s",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls file is corrupted and won't open wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "eta says infinity what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file is corrupted and won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls how do i see error logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas uses the wrong engine for this link help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "fix my download please",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls i've tried 3 times and it fails every time, what am i doing wrong??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas says unsupported url",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas stopped working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "progress shosw 100% forever",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas yt-dlp isn't working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns error, could not resolve host pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey altas help, nothing works",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp isn't working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "evrything disappeared from my queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas invalid url error but the url is fine",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "all engines show offline",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my laptop fans are going crazy since i started ahlas thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, downloaded file is 0 bytes",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, video has no sound after download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "speed is crazy slow today asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas why won't this link work",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download is stuck and i don't know what to do asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ssl error when i try to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atals hash mismatch, what do i do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey so i added a link and nothing happened, is it broken? pls help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "100% but the file isn't in my folder what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it worked yesterday but not today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "help! my downoad has been stuck for an hour",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas my laptop fans are going crazy since i started atlas",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hash mismatch, what do i do??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "did the update break something thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the window won't open asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i asked for 1080p but got 360p",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "subtitles didn't download any ideas? thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "dns lookup failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp isn't working :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the downnload is stuck at 67%",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas download shows 100% but file missing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "read timeout error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas can u fix this? it keeps saying failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so the download started then died, any idea why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas it says completed but there's nothing there",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas gives an invalid url error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can you look at the error and tell me what it means?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas says unsupported url...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it was working fine until the updae",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "request timed out",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "fails on wifi but works on ethernet...",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "alas, did the update break something",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlsa please diagnose my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my download is stuck and i don't know what to do what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "sppeed is crazy slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok something is definitely wrong, my downloads were fine yesterday",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, it was working fine until the update",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas something's off, atlas keeps freezing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas does not show progress",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas downloaded a duplicate file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls not enough disk space",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the download is slower than my browser what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp isn't working??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas my-dl won't run lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls can u fix this? it keeps saying failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas doesn't recognize this link what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas pls help my downloads just stop at random",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas the window won't open asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas can't write to the folder help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download keeps failing",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloads fail only on my mobile hotspot wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it picked http instead of yt-dlp pls",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas yt-dlp says it's out of date",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas won't update!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ui is blank help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas uses the wrong engine for this link help",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas uses way too much cpu",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls category folders are not working ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, all my engines show offline",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas keeps downloading the same thing twice",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows bandwidth as zero",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download speed is 0 kb/s",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, network unreachable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why is it using aria2 for youtuue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "corrupted partial download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok something is definitely wrong, my downloads were fine yesterday wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlaas atlas uses way too much cpu thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "everything disappeared from my queue asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yt-dlp says it's out of date :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "everything disappeared from my queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot write to download folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, what's the reason it failed, i see a red icon",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, age restricted video won't download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i see error logs",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting a 403 forbidden",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas subtitles didn't download what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas network unreachable wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "bandwidth meter stuck at zero",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, could you check why my last download failed?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas connection reset by peer",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, server says too many requests ugh",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ui is blank :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "content not available in my region",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "downloaded file is 0 bytes asap asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "slow download speed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "how do i report a bug :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas can't write to the folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas memory usage is huge",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas what's the reason it failed, i see a red icon",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ui is blank",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas help! my download has been stuck for an hour!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls hash mismatch, what do i do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas server says too many requests",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "filename has strnge characters",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, checksum doesn't match",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas timeout error again",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "can u fix this? it keeps saying failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why did my download fail",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, ugh this keeps failing, can you tell me why?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas files are going to the wrong folder",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls my download is stuck and i don't know what to do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, something broke and idk what??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "queue is stuck :(",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "yo atlas aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas window won't open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "site needs a login what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, uses the wrong engine for this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, download seped is 0 kb/s",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "download speed is 0 kb/s wtf",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what's the reason it failed, i see a red icon thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas tray icon disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas cannot find codec for this file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, i've tried 3 times and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "resume doesn't do anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "my downloads disappeared",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "checksum failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas froze",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "file name is weird/garbled",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hash mismatch on downloaded file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i've tried 3 times and it fails every time, what am i doing wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ok something is definitely wrong, my downloads were fine yesterday",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it says 'merging' foreaer",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas getting a 403 forbidden",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hey atlas, why is it using aria2 for youtube",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "retryy my download it failed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "hi atlas, it worked yesterday but not today asap",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ssl certificate error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas is not downloading anything",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "resume button is not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "what does eror code ERR_CONNECTION_RESET mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas shows my-dl as unavailable",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "i've tried 3 times and it fails every time, what am i doing wrong??",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "memory ussage is huge",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas fails on wifi but works on ethernet",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas i got error errno 28 lol",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "geo blocked, any way around it!!",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "so atlas pls help my downloads just stop at random",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the app opens then closes right away thx",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "ok atlas can u fix this? it keeps saying failled",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas pls aria2 not found",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "um atlas what does error code E1003 mean",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas, the download is slower than my browser",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "server is throttling my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas uses the wrong engine for this link",
+    "intent": "troubleshoot"
+  }
 ]

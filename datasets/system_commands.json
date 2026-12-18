@@ -1,125 +1,3694 @@
 [
-  {"input": "pause all downloads", "intent": "system_control"},
-  {"input": "pause everything", "intent": "system_control"},
-  {"input": "pause the queue", "intent": "system_control"},
-  {"input": "stop all downloads", "intent": "system_control"},
-  {"input": "halt all downloads", "intent": "system_control"},
-  {"input": "resume all downloads", "intent": "system_control"},
-  {"input": "resume everything", "intent": "system_control"},
-  {"input": "resume the queue", "intent": "system_control"},
-  {"input": "start all downloads", "intent": "system_control"},
-  {"input": "cancel all downloads", "intent": "system_control"},
-  {"input": "clear the queue", "intent": "system_control"},
-  {"input": "clear all downloads", "intent": "system_control"},
-  {"input": "delete all downloads", "intent": "system_control"},
-  {"input": "remove all items from queue", "intent": "system_control"},
-  {"input": "what is my download queue status", "intent": "system_control"},
-  {"input": "show me the queue", "intent": "system_control"},
-  {"input": "how many downloads are running", "intent": "system_control"},
-  {"input": "how many items in queue", "intent": "system_control"},
-  {"input": "what is downloading right now", "intent": "system_control"},
-  {"input": "show active downloads", "intent": "system_control"},
-  {"input": "show pending downloads", "intent": "system_control"},
-  {"input": "show completed downloads", "intent": "system_control"},
-  {"input": "show failed downloads", "intent": "system_control"},
-  {"input": "list all downloads", "intent": "system_control"},
-  {"input": "set speed limit to 10mb", "intent": "system_control"},
-  {"input": "set download speed to 5 megabytes per second", "intent": "system_control"},
-  {"input": "limit bandwidth to 1mb", "intent": "system_control"},
-  {"input": "remove speed limit", "intent": "system_control"},
-  {"input": "unlimited speed", "intent": "system_control"},
-  {"input": "set max concurrent downloads to 3", "intent": "system_control"},
-  {"input": "set concurrent downloads to 5", "intent": "system_control"},
-  {"input": "change max downloads to 2", "intent": "system_control"},
-  {"input": "set priority of download to high", "intent": "system_control"},
-  {"input": "change priority to critical", "intent": "system_control"},
-  {"input": "bump this download to the top", "intent": "system_control"},
-  {"input": "move download to front of queue", "intent": "system_control"},
-  {"input": "set download directory to D:/Downloads", "intent": "system_control"},
-  {"input": "change save location to E:/Media", "intent": "system_control"},
-  {"input": "set preferred engine to aria2", "intent": "system_control"},
-  {"input": "change engine to yt-dlp", "intent": "system_control"},
-  {"input": "use http engine by default", "intent": "system_control"},
-  {"input": "enable organize by category", "intent": "system_control"},
-  {"input": "disable organize by category", "intent": "system_control"},
-  {"input": "enable checksum verification", "intent": "system_control"},
-  {"input": "disable checksum verification", "intent": "system_control"},
-  {"input": "set retry limit to 5", "intent": "system_control"},
-  {"input": "turn off all downloads", "intent": "system_control"},
-  {"input": "puse all", "intent": "system_control"},
-  {"input": "rezume all", "intent": "system_control"},
-  {"input": "cancell all downloads", "intent": "system_control"},
-  {"input": "atlas pause all downloads", "intent": "system_control"},
-  {"input": "atlas stop the queue", "intent": "system_control"},
-  {"input": "atlas resume all", "intent": "system_control"},
-  {"input": "atlas clear the queue", "intent": "system_control"},
-  {"input": "atlas set speed limit", "intent": "system_control"},
-  {"input": "atlas set engine to yt-dlp", "intent": "system_control"},
-  {"input": "atlas how many downloads active", "intent": "system_control"},
-  {"input": "atlas show my download queue", "intent": "system_control"},
-  {"input": "atlas set concurrent downloads to 4", "intent": "system_control"},
-  {"input": "atlas bump this to critical priority", "intent": "system_control"},
-  {"input": "atlas set download folder", "intent": "system_control"},
-  {"input": "atlas change save directory", "intent": "system_control"},
-  {"input": "atlas limit my bandwidth", "intent": "system_control"},
-  {"input": "atlas remove all speed limits", "intent": "system_control"},
-  {"input": "atlas enable category folders", "intent": "system_control"},
-  {"input": "atlas disable category folders", "intent": "system_control"},
-  {"input": "atlas set retry count to 3", "intent": "system_control"},
-  {"input": "set chunk count to 8", "intent": "system_control"},
-  {"input": "atlas use 8 chunks for downloads", "intent": "system_control"},
-  {"input": "atlas sort queue by priority", "intent": "system_control"},
-  {"input": "atlas reorder the queue", "intent": "system_control"},
-  {"input": "atlas how full is my queue", "intent": "system_control"},
-  {"input": "atlas are there any downloads running", "intent": "system_control"},
-  {"input": "atlas what engine am i using", "intent": "system_control"},
-  {"input": "atlas what is my current speed limit", "intent": "system_control"},
-  {"input": "atlas show download stats", "intent": "system_control"},
-  {"input": "atlas how much bandwidth am i using", "intent": "system_control"},
-  {"input": "atlas reset all settings to default", "intent": "system_control"},
-  {"input": "set everything back to default", "intent": "system_control"},
-  {"input": "atlas apply default settings", "intent": "system_control"},
-  {"input": "turn atlas service on", "intent": "system_control"},
-  {"input": "shut down atlas service", "intent": "system_control"},
-  {"input": "atlas quit", "intent": "system_control"},
-  {"input": "atlas exit", "intent": "system_control"},
-  {"input": "atlas restart the service", "intent": "system_control"},
-  {"input": "restart download service", "intent": "system_control"},
-  {"input": "atlas pause this download", "intent": "system_control"},
-  {"input": "atlas resume this download", "intent": "system_control"},
-  {"input": "atlas cancel this download", "intent": "system_control"},
-  {"input": "atlas retry this download", "intent": "system_control"},
-  {"input": "atlas pause abc123", "intent": "system_control"},
-  {"input": "atlas resume abc123", "intent": "system_control"},
-  {"input": "atlas cancel abc123", "intent": "system_control"},
-  {"input": "atlas retry abc123", "intent": "system_control"},
-  {"input": "pause the current download", "intent": "system_control"},
-  {"input": "resume the paused download", "intent": "system_control"},
-  {"input": "cancel the failed download", "intent": "system_control"},
-  {"input": "retry the failed download", "intent": "system_control"},
-  {"input": "atlas how many workers are active", "intent": "system_control"},
-  {"input": "atlas show queue metrics", "intent": "system_control"},
-  {"input": "atlas what is the queue length", "intent": "system_control"},
-  {"input": "atlas how many items are waiting", "intent": "system_control"},
-  {"input": "atlas how long have items been waiting", "intent": "system_control"},
-  {"input": "atlas show average wait time", "intent": "system_control"},
-  {"input": "atlas set download to high priority", "intent": "system_control"},
-  {"input": "atlas make this critical", "intent": "system_control"},
-  {"input": "atlas lower the priority of this download", "intent": "system_control"},
-  {"input": "atlas set this download to low priority", "intent": "system_control"},
-  {"input": "atlas reorder queue to process high priority first", "intent": "system_control"},
-  {"input": "atlas how is the service running", "intent": "system_control"},
-  {"input": "atlas service status please", "intent": "system_control"},
-  {"input": "atlas are you healthy", "intent": "system_control"},
-  {"input": "atlas system health check", "intent": "system_control"},
-  {"input": "atlas check if service is up", "intent": "system_control"},
-  {"input": "atlas how long have you been running", "intent": "system_control"},
-  {"input": "atlas what version are you", "intent": "system_control"},
-  {"input": "atlas how much memory are you using", "intent": "system_control"},
-  {"input": "atlas show service uptime", "intent": "system_control"},
-  {"input": "atlas what port are you on", "intent": "system_control"},
-  {"input": "atlas are engines loaded", "intent": "system_control"},
-  {"input": "atlas check all engines available", "intent": "system_control"},
-  {"input": "atlas refresh engine status", "intent": "system_control"},
-  {"input": "atlas detect available engines", "intent": "system_control"}
+  {
+    "input": "atlas how is the service running",
+    "intent": "system_control"
+  },
+  {
+    "input": "disable organize by category",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok switch to aria2 no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to sort the queue by size real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you quit atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas how long have you been up no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas how many are waiting",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, disable checksum verification no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you use my-dl as default engine real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could pause all the downloads for now",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn atlas service on",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas cancel abc123",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are there any downloads running",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas put the small files first if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi altas, let it rip, no limits when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you clear completed downlods when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls how's the queue looking thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you unpause everything!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to set the download folmer to D:/Downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you show me the queue asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you shut atlas down for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to set priority to normal tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "um nuke the queue when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you sort downloads into folders by type please",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u start the queue back up asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "enable checksum verification",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to let it rip, no limits",
+    "intent": "system_control"
+  },
+  {
+    "input": "kill all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas resume all",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to use yt-dlp as default engine",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas how much ram are you using real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "what is my download queue status",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, only download between 1am and 6am no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you run diagnostics when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to how many are waiting",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok turn off notificationns",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to is atlas running please",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas throttle downloads to 2 megabytes",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas cancel dl-0031 thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, set priority to critical thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "enable checksum check real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could pause the one that's running asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls service statsu for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what port are you on",
+    "intent": "system_control"
+  },
+  {
+    "input": "um shut down my pc when downloads finish please",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to how many are waiting real quick lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas change where filse get saved to /home/sagar/files please",
+    "intent": "system_control"
+  },
+  {
+    "input": "pelase refresh engines when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, unlimited speed please asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas which engine are you using if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey show me my settings asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw set retries to 1",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas which engines are installed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas unpause everything for me lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry the last failed download asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so set the download folder to D:/Downloads real quick lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: get the queue moving again please",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas how much ram are you using when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u how fast am i downloading when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas how far along is dl-0031 for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey cancel a1b2c3 when ur free lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, show failed ones please",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause the current download",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you freeze the queue asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas let it rip, no limits",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas disable category folders",
+    "intent": "system_control"
+  },
+  {
+    "input": "please continue all downloads pleease thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas reorder the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "anything running? if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "reorder the queue by priority asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "bump xyz789 to the top tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "what's downlloading right now asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to save everything to ~/Downloads from now on thanks thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could stop launching on startup tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me stats",
+    "intent": "system_control"
+  },
+  {
+    "input": "atls continue all downloads when ur free pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas stop atlas when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "process big files last asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas my wifi is getting killed, limit to 16mb when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls switch to http thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, show config tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "show failed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so enable checksum check",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas what's the status of abc123 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas health check thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas cancel this download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove all speed limits",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you continue all dowwnloads real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to canceel all when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: how far along is abc123 asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw show failed ones please",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could set the download folder to C:/Users/me/Videos for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "um set priority to normal!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls hold all downloads when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "where do my downloads go thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas set q9w8e7 to low priority when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you export my settings for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "cancel everything",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me what's running when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "set download directory to D:/Downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u what's my current speed no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "cancell all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls show faild ones no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause everything real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls bump d4f5a to the top...",
+    "intent": "system_control"
+  },
+  {
+    "input": "increase parallel downloads to 2 thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "use http as default engine thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause all the downloads for now pls lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "please start the queue at tonight when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas run diagnostics if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas sort downloads into folders by type tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "set retries to 8 thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey set the download foldr to C:/Users/me/Videos",
+    "intent": "system_control"
+  },
+  {
+    "input": "put the small files first thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas one download at a time please for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "reset settings if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: retry failed ones 3 times",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas sort queue by priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas ceck if http is installed pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to show config when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how full is my queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls how many are waiting asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas anything running? thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "how fast am i downloading if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so show failed ones when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what version are you",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to restore default settings real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn atlas off when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, factory reset atlas real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls resume a1b2c3 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas quit atlas please",
+    "intent": "system_control"
+  },
+  {
+    "input": "use all my bandwidth real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: turn on notifications",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas show me the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls how's the queue looking asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so resume d4f5a no rush thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "stop all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls schedule downloads for tonighht asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you export my settings when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "allow 10 downloads at once when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: cancel 7f3e9 tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry failed ones 1 times",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok pause downloads until 8pm for me asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas bump job_42 to the top if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, what's my download directory",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you show me what's running thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw where do my downloads go",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atals how many are waiting asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could what's my current speed thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "please move job_42 to the frront",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume the paused download",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, use 4 chunks per download real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to cap bandwidth at 4mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas shut atlas down thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas turn off notifications no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas limit speed to 2 mb/s thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas what version is this asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas reorder queue to process high priority first",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what is the queue length",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: throttle downloads to 1 megabytes pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u how many downloads are active lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw retry xyz789 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to kill all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, how's the queue looking no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: my wifi is getting killed, limit to 1mb thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls retry q9w8e7 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas what are my current settings real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "set priority of download to high",
+    "intent": "system_control"
+  },
+  {
+    "input": "get the queue moving again no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "sort the queue by size thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u stop atlas thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, stop atlas pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas run diagnostics thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn atlas off",
+    "intent": "system_control"
+  },
+  {
+    "input": "please refresh engines when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "restart atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls unpause everything asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas clear the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "please pause all no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pause abc123",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas switch to aria2 no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls turn on notifications tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could restart the sevice tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "please run diagnostics pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to auto-start with windows when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: unlimited speed please pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry failed ones 5 times if posible",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas put the small files first if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "please check if my-dl is installed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas sort downloads into foldeers by type tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you sort the queue by size thankks",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set download folder",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas retry everything that failed",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas what version is this pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "remove everything from my downloads list thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, how fast am i downloading when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume everything",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you what's downloading right now please",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: show config pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas make everything low priority please",
+    "intent": "system_control"
+  },
+  {
+    "input": "switch to yt-dlp if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "delete 7f3e9 when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to retry xyz789 tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls pause downloads until tomorrow morning asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas shut down my pc when downloads finish",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set retry count to 3",
+    "intent": "system_control"
+  },
+  {
+    "input": "how many downloads are running",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to cap bandwidth at 4mb for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, throttle downloads to 5 megabytes",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, which engines are installed when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw what's my download directory if possible asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, what are my current settings no rush pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok anything running? for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas turn on notifications",
+    "intent": "system_control"
+  },
+  {
+    "input": "please what engines do i have for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas sort the queue by size please",
+    "intent": "system_control"
+  },
+  {
+    "input": "canncel the last one...",
+    "intent": "system_control"
+  },
+  {
+    "input": "set everything back to default",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, schedule downloads for 6:30 thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas remove the speed cap pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "please quit atlas if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey put the small files first",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to remove finished items from the list no rush :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry all failed downloads no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "please wipe the queue pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "how much have i downloaded today pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to run diagonstics pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas turn on category folders if possible...",
+    "intent": "system_control"
+  },
+  {
+    "input": "how fast am i downloading thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: deleete d4f5a thx...",
+    "intent": "system_control"
+  },
+  {
+    "input": "please show failed ones please",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could what are my current settings tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "start all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, show config thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "delete all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to which engine are you using thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas only download between 1am and 6am thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u remove 7f3e9 from the queue thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok enable checksum check real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls turn atlas on",
+    "intent": "system_control"
+  },
+  {
+    "input": "my wifi is getting killed, limit to 8mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "cap bandwidth at 16mb if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, turn off auto retry tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas resume this download",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey process big files last thanks asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "shut down atlas service",
+    "intent": "system_control"
+  },
+  {
+    "input": "how many are waiting pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u go full speed",
+    "intent": "system_control"
+  },
+  {
+    "input": "what are my current settings thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many workers are active",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls resume all downloads asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you how many are waiting no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atls pls one download at a time please pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "set retry limit to 5",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to reorder the queue by priority no rush :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas resume the queue thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to what's my download directory for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas system health check",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you how far along is xyz789 no rush!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas re-detect engines pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could clear completed downloads pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "restart download service",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw start the queue at 2am real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas make job_42 high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok switch to http pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atals what version is this for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "um continue all downloads when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw turn off notifications tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me what finished",
+    "intent": "system_control"
+  },
+  {
+    "input": "um which engines are installed for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas make this critical",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to turn on category folders if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas clear completed downloads tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "change max downloads to 2",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas set a1b2c3 to low priority pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you how long have you been up thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas enable checksum check asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, turn off category folders asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, health check",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas start the queue at midnight when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok ataas which engines are installed no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u resume abc123",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much memory are you using",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so unlimited speed please thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set this download to low priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u play a sound when a download finishes if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas is anything downloading? real quick asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey schedule downloads for 8pm pls pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you export my settings",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas check all engines available",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls pause everything",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you start the queue at midnight no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas reset all settings to default",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u move xyz789 to the front pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas which engine are you using asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "what's in the queue when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "refresh engines for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to check if yt-dlp is installed when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, how much ram are you using when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls unlimited speed please pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas resume q9w8e7",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show failed ones",
+    "intent": "system_control"
+  },
+  {
+    "input": "quipk one: play a sound when a download finishes",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u set retries to 2 no rush...",
+    "intent": "system_control"
+  },
+  {
+    "input": "um what's the status of job_42 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok how many are waiting when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, process big files last thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, clear completed downloads if possiible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, refresh engines thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas use 8 chunks for downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to show me what's running real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you remove everything from my downloads list when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "lower concurrency to 10 real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause q9w8e7 thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you remove the speed cap asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to pause downloads until midnight pls asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to pause all the downloads for now no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, service status tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you what engines do i have",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you retry the last failed download tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas how far along is d4fa5 for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "play a sound when a download finishes asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, play a sound when a download finishes asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok turn atlas off thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what engine am i using",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so lower concurrency to 8 thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "play a sound when a download finishes when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: is aria2 available please",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls clear completed downloads for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you turn off notifications thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "um restore default settings asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "set priority to high thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to pause all the donloads for now",
+    "intent": "system_control"
+  },
+  {
+    "input": "schedule downloads for midnight when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to start atlas for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "start the queue back up",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so remove everything from my dowloads list pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you set the download folder to ~/downloads please",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls show me what's running tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "please stop everything now if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could use all my bandwidth for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok what vresion is this for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey increase parallel downloads to 3 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey clear completed downloads asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "let it rip, no liimits",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atls stop atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls retry the last failed download when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "please refresh engines no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, show queue stats thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to what are my current settings when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to what's downloading righht now for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you is anything downloading? when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause all thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, throttle downloads to 16 megabytes for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u what's in the queue pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you start atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "move q9w8e7 to the front pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u remove job_42 from the queue pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you change preferred engine to my-dl thanks asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "limit bandwidth to 1mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "cancel the last one",
+    "intent": "system_control"
+  },
+  {
+    "input": "make dl-031 high priority tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "auto-start with windows tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to pause all the downloads for now pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw sart the queue back up pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas how's the queue looking",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw show me my settings",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you make everything low priority pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey what's downloaing right now when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas make everything high prioity pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok pause the one that's running",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many items are waiting",
+    "intent": "system_control"
+  },
+  {
+    "input": "unlimited speed please pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, make xyz789 high priority no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas delete abc123 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to what's my current speed when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok go full speed real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas resume all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume all for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: bump q9w8e7 to the top pllease",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to turn on category folders no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "um how many are waiting thx :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so show queue stats for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so turn off caategory folders pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you set connections per download to 1 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you freeze the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas retry the last failed download thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you shut down my pc when downloads finish please",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas schedule downloads for 2am please",
+    "intent": "system_control"
+  },
+  {
+    "input": "rezume all",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, sort downloads into folders by type",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas change where files get saved to F:/Backup when you can asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw sort downloads into folders by type thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw show me my settings pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u empty the queue when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw kill all downloats",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry everything that failed no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "please show config",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to start the queue back up real quick asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "what is downloading right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "nuke the queue if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "please make q9w8e7 high priority if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "please is anything downloading?",
+    "intent": "system_control"
+  },
+  {
+    "input": "show pending downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "um show me what's running please thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "continue all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to notify me when everything is done when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn on category folders",
+    "intent": "system_control"
+  },
+  {
+    "input": "unlimited speed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas lower the priority of this download",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you get the queue moving again",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could show me what's running when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to retry failed ones 10 times thx asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok cap bandwidth at 10mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you show queue stats when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "um freeze the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls kill all downloads asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "attlas, pause all the downloads for now thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u set max concurrent downloads to 1 thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to set max concurrent downloads to 3 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "coudl you restart the service pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok reorder the quueue by priority for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show my download queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, cancel the last one",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry failed ones 16 times asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey resume all when you can lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas set reties to 3 for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many downloads active",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw lzmit speed to 5 mb/s",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok slow it down to 5mb/s, i'm on a call asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to show me the qeuue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, reorder the queue by priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you resume everything asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you remove finished items from the list real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "which port are you on when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas cancel dl-0031 real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to is anything downloading?",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, how much ram are you using tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "one download at a time please thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "put the small files first",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, show me staats",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas clear completed downloads asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "please run diagnostics thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are engines loaded",
+    "intent": "system_control"
+  },
+  {
+    "input": "make everything high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you continue all downloads real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, export my settings thx asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: service status no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you which engines are installed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what is my current speed limit",
+    "intent": "system_control"
+  },
+  {
+    "input": "um lower concurrency to 16 thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to continue all downloads thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you is anything downloading? tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas pause the one that's running for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "use http engine by default",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you pause the one that's running when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so process big files last if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what's my download directory if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, health check no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls turn off category folders",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u is anything downlloading? tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "please process big files last real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to turn off auto retry if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "go full speed if possibel",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: which engine are you using tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "um switch to http thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas retry abc123",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey limit speed to 16 mb/s pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "um how far along is dl-0031 totight",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you what's my current speed for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls stop everything now real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "nuke the queue please",
+    "intent": "system_control"
+  },
+  {
+    "input": "make job_42 high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas health check",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas show me my settings when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you limit speed to 16 mb/s",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you play a sound when a download finishes for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "process big files last for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "cancel the failed download",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u retry faileed ones 8 times if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas which port are you on thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "use all my bandwidth thnks",
+    "intent": "system_control"
+  },
+  {
+    "input": "how much have i downloaded today when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to turn atlas off",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls reorder the queue by priority if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas retry all failed downlooads",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, how much have i downloaded today thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "set connections per download to 10 when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "cancel all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show me stats tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you cancel the last one",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: anything running? pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey elpty the queue no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas service status please",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: how fast am i downloading please",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to limit speed to 8 mb/s when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you sort downloads into folders by type tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas enable category folders",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to where do my downloads go when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw pause all the downloads for now for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "puse all",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas is atlas running tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw pause all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey resuem all downloads real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas turn on category folders when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to start atlas when you can lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how long have you been running",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to turn off category folders thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw shut atlas down pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw lower concurrency to 2 if possibble",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, show me what's running tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "start the queue at midnight no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "remove all items from queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas lower concurrency to 3",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, change where files get saved to the desktop real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u how many downloads are active",
+    "intent": "system_control"
+  },
+  {
+    "input": "set chunk count to 8",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls what's my curent speed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas apply default settings",
+    "intent": "system_control"
+  },
+  {
+    "input": "set the download folder to F:/Backup",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, is atlas running",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw play a sound when a download finishes thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok wipe the queue thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show service uptime",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas how fast am i downloading",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey show me stats thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "increase parallel downloads to 5 real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you set the download folder to C:/Users/me/Videos",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so set priority to critical thx...",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls reorder the queue by priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas turn on notifications thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you clear completed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, start the queue back up no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "limit speed to 5 mb/s thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas reset settings please",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas what's in the queue thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas only download between 1am and 6am when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas go full speed",
+    "intent": "system_control"
+  },
+  {
+    "input": "what's my download directory thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you show me what finished if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "qucik one: retry the last failed download please",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw what's in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "please is yt-dlp available if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas process big files last pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to how fast am i downloading asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas what's in the queue please",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: only download between 1am and 6am when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so anything running? real quicck",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, change preferred engine to http thanks :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn on notifications pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas throttle downloads to 16 megabytes thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls check if yt-dlp is installed",
+    "intent": "system_control"
+  },
+  {
+    "input": "how much ram are you using if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to which engine are you using",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so how's the queue looking thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "qucik one: kill all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much bandwidth am i using",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas get the queue moving again pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "only download between 1am and 6am real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atals how's the queue looking when ur free :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, remove everything from my downloads list",
+    "intent": "system_control"
+  },
+  {
+    "input": "set retries to 2 real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you set retries to 4 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, move q9w8e7 to the front for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to slow it down to 2mb/s, i'm on a call asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "please remvoe finished items from the list pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to pause the one that's running for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, reorder the queue by proirity no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas pause everything thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "show failed ones tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok play a sound when a download finishes when ur free :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "set download speed to 5 megabytes per second",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, what's my current speed for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: set retries to 8 no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw cap bandwidhh at 16mb for me asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you quit atlas thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to what are my current settings",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you where do my downloads go asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you put the small files first pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey remove the speed cap pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set speed limit",
+    "intent": "system_control"
+  },
+  {
+    "input": "show active downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw set retries to 1 tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to how much have i downloaded today no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, continue all downloads thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas quit",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas clean up the finished ones no rush lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas which port are you on please",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas use all my bandwidth thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "change engine to yt-dlp",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: switch to aria2 real quick thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could put the small files first thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, unpause everything when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u save everything to /home/sagar/files from now on pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, how much have i downloaded today thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you stop atlas real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "um let it rip, no limits if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you continue all downloads thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas pause downloads until 2am when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "one download at a time please tdanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "enable organize by category",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you save everything to my usb drive from now on for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas restart the service",
+    "intent": "system_control"
+  },
+  {
+    "input": "colud you switch to aria2 lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls turn off auto retry real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls start the queue at midnight asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could move 7f3e9 to the front",
+    "intent": "system_control"
+  },
+  {
+    "input": "um pause downloads until midnight pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause everything",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas remove the speed cap for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas turn on category folders",
+    "intent": "system_control"
+  },
+  {
+    "input": "um what's my current speed pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry the failed download",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas is yt-dlp available asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, clear completed downloads :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, only run 8 at a time pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what's downloading right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so retry the last failed download lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw stop organizing by type no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas set connections per download to 1 tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you go full speed no rush thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas detect available engines",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas turn off category folders real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you show me what's running no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to what's my download directory no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "what are my current settings thx pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "wipe the queue for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "um sort downloads into folders by type pls asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "please turn off notifications please",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry the last failed download if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to enable checksum check",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls pause all the downloads for now",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas nuke the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls set priority to normal pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show queue metrics",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls only run 1 at a time thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls stop organizing by type asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, clean up the finished ones",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u re-detect engines tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "change save location to E:/Media",
+    "intent": "system_control"
+  },
+  {
+    "input": "which port are you on tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey unlimited speed please pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me stats when you can :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas refresh engine status",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas delete job_42...",
+    "intent": "system_control"
+  },
+  {
+    "input": "reseet settings thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u retry failed ones 1 times",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to delete 7f3e9 tonight...",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u anytthing running?",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause the one that's running please",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas one download at a time please asap thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "which engines are installed tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "please turn on notifications when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "remove speed limit",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas stop the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey show me the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to cancel job_42",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to cancel all when you can pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "change where files get saved to the desktop no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you put the small files first thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u wipe the qeuue no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you make everything high priority thx asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "please kill all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw set max concurrent downloads to 16 if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok clear completed downloads for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to sort downloads into folders by type thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "disable checksum verification",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls play a sound when a download finishes if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls export my settings asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "set max concurrent downloads to 3",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to retry the last failed download when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u quit atlas tonight :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show download stats",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you let it rip, no limits",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey shut atlas down",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw play a sound when a download finishes for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok hold all downloads thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok cancel all when you can thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "set connections per download to 8 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas limit my bandwidth",
+    "intent": "system_control"
+  },
+  {
+    "input": "please unlimited speed please real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls pause all the downloads for now thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me what's running asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you coulld turn on notifications pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "please one dwonload at a time please",
+    "intent": "system_control"
+  },
+  {
+    "input": "set concurrent downloads to 5",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, limit speed to 3 mb/s real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, hold all downloads real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could check if aria2 is installed if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you reset settings real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas turn atlas off pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas turn off auto retry no rush!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas auto-start with windwos when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, reset settings asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas delete 7f3e9 no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to set priority to normal please",
+    "intent": "system_control"
+  },
+  {
+    "input": "please is atlas running if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok make 7f3e9 high priority real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw process big files last for me thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas retry a1b2c3 for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "save everything to F:/Backup from now on for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "um set priority to normal when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "change priority to critical",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you set d4f5a to low priority thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to which engines are insxalled for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas set q9w8e7 to low priority if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls shut down my pc when downloads finish no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you what's my current speed please",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok change preferred engine to http for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey what version is this no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "bump q9w8e7 to the top when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas sort the queue by size",
+    "intent": "system_control"
+  },
+  {
+    "input": "please throttle downloads to 8 megabytes thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "please sort downloads into folders by type for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to pause the one that's running no rush...",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas my wifi is getting killed, limit to 10mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you how long have you been up real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas make 7f3e9 high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause a1b2c3",
+    "intent": "system_control"
+  },
+  {
+    "input": "is anything downloading? if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could what's downloading rigqt now pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so shut down my pc when downloads finish no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you stop launching on startup if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas check if service is up",
+    "intent": "system_control"
+  },
+  {
+    "input": "set speed limit to 10mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "move download to front of queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to increase parallel downloads to 5 tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "bump this download to the top",
+    "intent": "system_control"
+  },
+  {
+    "input": "stop everything now",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to resume the queue real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to how's the queue looking",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey stop organizing by type thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok use my-dl as default engine thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear completed downloads thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlsa schedule downloads for tomorrow morning",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, start the queeu back up pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas retry this download",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you go full speed if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "please service status tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to what engines do i have",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas remove everything from my downloads list thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, go full speed thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas save everything to f:/backup from now on tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok slow it down to 5mb/s, i'm on a call",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so continue all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls stop atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey increase parallel downloads to 8 asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas factory reset atlas no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show average wait time",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause all the downloads for now",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok empty the queue toonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls turn atlas off",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok pocess big files last thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "restore default settings when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you go full spede",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn off all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "please hold all downloads if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "set the download folder to D:/Downloads if possible...",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw factory reset atlas tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: whre do my downloads go",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey process big files last thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "set the download folder to E:/Media pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "plevse lower concurrency to 5 when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "um change where fibes get saved to D:/Downloads when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas exit",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw schedule downloads for tomorrow morning pls!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, refresh engies",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how long have items been waiting",
+    "intent": "system_control"
+  },
+  {
+    "input": "um show me my setttings when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas bump this to critical priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas pause everything when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "empty the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas check if yt-dlp is installed thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set concurrent downloads to 4",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you is anything downloading?",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are you healthy",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you notify me when everything is done",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey reorder the queue by priority please",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, show me what finishhed asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u quit atlas",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas make xyz789 high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "restart the service pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas restore default settings when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set engine to yt-dlp",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wonderinng if you could is anything downloading?",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to factory reset atlas thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey lower concurrency to 8 if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "turn on category folders thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to anything running? thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you how much have i downloaded today if possible pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey switch to aria2 asap :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, shut down my pc when downloads finish for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "run diagnostics",
+    "intent": "system_control"
+  },
+  {
+    "input": "save everything to D:/Downloads from now on when you can lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "play a sound when a download finishes",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry failed ones 2 times",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, let it rip, no limits thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to retry everything that failed real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "is anything downloading?",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: use all my bandwidth thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls what's my current speed if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: how far along is dl-0031 no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "one download at a time please tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "um re-detect engines no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: unlimited speed please asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to make everything critical priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "set preferred engine to aria2",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas clean up the finnished ones when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas slow it down to 10mb/s, i'm on a call thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "remove dl-0031 from the queuue no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to stop organizing by type if possiblle",
+    "intent": "system_control"
+  },
+  {
+    "input": "only downloda between 1am and 6am real quick...",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear completed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas cap bandwidth at 2mb pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas which port are you on no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey how's the queue looking for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls enable checksum check when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to one download at a time please asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "please how's the queue looking",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to how much ram are you using",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to cap banfwidth at 3mb thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pls show me my seettings no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "please pause everytihng thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "um move a1b2c3 to the front pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls process big files last :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, start the queue back up",
+    "intent": "system_control"
+  },
+  {
+    "input": "um turn atlas off no rush asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "health check",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you use 4 chunks per download no rush!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you increase parallel downloads to 1",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas how long have you been up real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to how long have you been up",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you notify me when everything is done thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you what's in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas freeze the queue when ur free!!",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u save everything to ~/downloads from now on pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, how long have you been up",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u increase parallel downloads to 8 thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so reset settings thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "show me the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls my wifi is getting killed, limit to 4mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "how far along is q9w8e7 thanks lol",
+    "intent": "system_control"
+  },
+  {
+    "input": "make 7f3e9 high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set download to high priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you only download between 1am and 6am",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas resume abc123",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you notify me when everything is done asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you staart the queue at 8pm for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to ntoify me when everything is done",
+    "intent": "system_control"
+  },
+  {
+    "input": "retry failed ones 2 times thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show me what finished for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: what's in the queeu",
+    "intent": "system_control"
+  },
+  {
+    "input": "run diagnostics tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "how much have i downloaded today real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so switch to my-dl when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas start atlas asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey freeze the queue for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "um use all my badnwidth asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you shut atlas down please",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear completed downloads for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you use 4 chunks per download tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "please make everything high priority tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "show completed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok wipe the queue thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas change save directory",
+    "intent": "system_control"
+  },
+  {
+    "input": "list all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you retry all failed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, go full speed thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok resume xyz789 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "shut down my pc when downloads finish thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, how much ram are you using no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, reorder the queue by priority thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u what engines do i have real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey stop atlas when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "move job_42 to the front thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could how many downloads are active tanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "um anything running? pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "hi atlas, set the download folder to /home/sagar/files when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "um atlas only download between 1am and 6am please",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas, start the queue at tomorrow morning when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "please put the small files first thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so my wifi is getting killed, limit to 4mb asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pause all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "how many items in queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "freeze the queeu pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to show me what finished when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "please retry the last failed download thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "could you retry failed ones 10 times",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey atlas, what's in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "i was wondering if you could hold all downloads if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "hey can you what's the status of xyz789 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "pause the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "halt all downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you is aria2 available",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas change preferred engine to my-dl",
+    "intent": "system_control"
+  },
+  {
+    "input": "set retries to 16 pls",
+    "intent": "system_control"
+  },
+  {
+    "input": "yo atlas use 16 chunks per download no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pause this download",
+    "intent": "system_control"
+  },
+  {
+    "input": "pls what's the status of job_42 pls :)",
+    "intent": "system_control"
+  },
+  {
+    "input": "so atlas limit speed to 10 mb/s",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u refresh engines if possible",
+    "intent": "system_control"
+  },
+  {
+    "input": "go full speed for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "i want you to restore default settings tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "would you mind to switch to yt-dlp please",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear completed downloads when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw lower concurrency to 5 when you can",
+    "intent": "system_control"
+  },
+  {
+    "input": "i need you to my wifi is getting killed, limit to 3mb",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas resume q9w8e7 when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "factory reset atlas thanks",
+    "intent": "system_control"
+  },
+  {
+    "input": "nuke the queue no rush",
+    "intent": "system_control"
+  },
+  {
+    "input": "btw show me what finished when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "can u use 1 chunks per download please",
+    "intent": "system_control"
+  },
+  {
+    "input": "remove finished items from the list",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok atlas siart the queue at 6:30 asap",
+    "intent": "system_control"
+  },
+  {
+    "input": "um start the queue back up real quick",
+    "intent": "system_control"
+  },
+  {
+    "input": "ok so throttle downloads to 1 megabytes when ur free",
+    "intent": "system_control"
+  },
+  {
+    "input": "quick one: wipe the queue thx",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you turn on category folders please",
+    "intent": "system_control"
+  }
 ]

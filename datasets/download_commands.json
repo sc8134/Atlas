@@ -1,124 +1,3290 @@
 [
-  {"input": "download this file https://example.com/file.zip", "intent": "download_file"},
-  {"input": "download https://youtube.com/watch?v=abc123", "intent": "download_file"},
-  {"input": "get this file for me https://cdn.example.com/archive.tar.gz", "intent": "download_file"},
-  {"input": "fetch https://example.com/document.pdf", "intent": "download_file"},
-  {"input": "download the mp4 from https://vimeo.com/123456", "intent": "download_file"},
-  {"input": "grab this video https://youtube.com/watch?v=xyz", "intent": "download_file"},
-  {"input": "save this url https://example.com/image.png", "intent": "download_file"},
-  {"input": "pull down https://releases.example.com/app-v1.0.zip", "intent": "download_file"},
-  {"input": "i want to download https://example.com/setup.exe", "intent": "download_file"},
-  {"input": "can you download https://example.com/data.csv for me", "intent": "download_file"},
-  {"input": "please download https://example.com/file.tar.bz2", "intent": "download_file"},
-  {"input": "start downloading https://example.com/video.mkv", "intent": "download_file"},
-  {"input": "add this to the queue https://example.com/audio.mp3", "intent": "download_file"},
-  {"input": "queue this download https://example.com/book.epub", "intent": "download_file"},
-  {"input": "enqueue https://example.com/software.dmg", "intent": "download_file"},
-  {"input": "download https://example.com/file.zip with high priority", "intent": "download_file"},
-  {"input": "download https://example.com/file.zip urgently", "intent": "download_file"},
-  {"input": "grab https://example.com/file.zip in 1080p", "intent": "download_file"},
-  {"input": "download the video in 4k from https://youtube.com/watch?v=abc", "intent": "download_file"},
-  {"input": "get audio only from https://youtube.com/watch?v=def", "intent": "download_file"},
-  {"input": "download audio from https://youtube.com/watch?v=ghi", "intent": "download_file"},
-  {"input": "fetch audio only https://youtube.com/watch?v=jkl", "intent": "download_file"},
-  {"input": "dwnload https://example.com/file.zip", "intent": "download_file"},
-  {"input": "downlaod https://example.com/file.zip", "intent": "download_file"},
-  {"input": "dowload this https://example.com/file.zip", "intent": "download_file"},
-  {"input": "pls download https://example.com/archive.zip", "intent": "download_file"},
-  {"input": "can u download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "dl https://example.com/file.zip", "intent": "download_file"},
-  {"input": "get me https://example.com/movie.mp4", "intent": "download_file"},
-  {"input": "save https://example.com/photo.jpg to disk", "intent": "download_file"},
-  {"input": "i need to download https://example.com/report.pdf", "intent": "download_file"},
-  {"input": "quickly download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "download https://example.com/file.zip as critical", "intent": "download_file"},
-  {"input": "low priority download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "normal priority get https://example.com/file.zip", "intent": "download_file"},
-  {"input": "use yt-dlp to get https://youtube.com/watch?v=abc", "intent": "download_file"},
-  {"input": "use http engine to download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "use aria2 for https://example.com/largefile.iso", "intent": "download_file"},
-  {"input": "fetch with my-dl https://example.com/file.zip", "intent": "download_file"},
-  {"input": "download https://example.com/file.zip and name it myfile.zip", "intent": "download_file"},
-  {"input": "download this youtube video https://youtube.com/watch?v=mno in best quality", "intent": "download_file"},
-  {"input": "grab https://example.com/file.zip in mp4 format", "intent": "download_file"},
-  {"input": "download https://example.com/clip.mp4 as webm", "intent": "download_file"},
-  {"input": "get this torrent https://tracker.example.com/file.torrent", "intent": "download_file"},
-  {"input": "download the file at https://example.com/data.bin", "intent": "download_file"},
-  {"input": "fetch this resource https://example.com/resource.tar", "intent": "download_file"},
-  {"input": "retrieve https://example.com/dataset.csv", "intent": "download_file"},
-  {"input": "pull https://example.com/firmware.bin", "intent": "download_file"},
-  {"input": "need to download https://example.com/game.zip right now", "intent": "download_file"},
-  {"input": "atlas please download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas get https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas dl https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas fetch https://example.com/file.zip", "intent": "download_file"},
-  {"input": "add download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "new download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "create download for https://example.com/file.zip", "intent": "download_file"},
-  {"input": "schedule download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas i want https://example.com/file.zip downloaded", "intent": "download_file"},
-  {"input": "get file from https://example.com/file.zip", "intent": "download_file"},
-  {"input": "download link https://example.com/file.zip", "intent": "download_file"},
-  {"input": "this link needs to be downloaded https://example.com/file.zip", "intent": "download_file"},
-  {"input": "download high quality https://example.com/video.mp4", "intent": "download_file"},
-  {"input": "best quality download https://example.com/video.mp4", "intent": "download_file"},
-  {"input": "grab video https://youtube.com/watch?v=pqr 720p", "intent": "download_file"},
-  {"input": "download https://youtube.com/watch?v=stu in 480p", "intent": "download_file"},
-  {"input": "get this zip https://github.com/example/repo/archive/main.zip", "intent": "download_file"},
-  {"input": "download from github https://github.com/example/release.zip", "intent": "download_file"},
-  {"input": "fetch this release https://github.com/example/releases/download/v1.0/app.zip", "intent": "download_file"},
-  {"input": "pls get this https://example.com/important.zip its urgent", "intent": "download_file"},
-  {"input": "atlas plz dwnload https://example.com/stuff.zip", "intent": "download_file"},
-  {"input": "downoad https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas i need this downloaded https://example.com/file.pdf", "intent": "download_file"},
-  {"input": "snag https://files.example.com/release.tar.gz", "intent": "download_file"},
-  {"input": "yoink https://example.com/resource.zip", "intent": "download_file"},
-  {"input": "grab that file https://cdn.example.com/update.pkg", "intent": "download_file"},
-  {"input": "get file from tiktok https://www.tiktok.com/@user/video/123", "intent": "download_file"},
-  {"input": "download instagram video https://www.instagram.com/p/abc", "intent": "download_file"},
-  {"input": "save twitter video https://twitter.com/user/status/123", "intent": "download_file"},
-  {"input": "get twitch clip https://clips.twitch.tv/abcdef", "intent": "download_file"},
-  {"input": "download soundcloud track https://soundcloud.com/artist/track", "intent": "download_file"},
-  {"input": "grab reddit video https://www.reddit.com/r/sub/comments/abc", "intent": "download_file"},
-  {"input": "fetch bilibili video https://www.bilibili.com/video/BV1abc", "intent": "download_file"},
-  {"input": "download facebook video https://www.facebook.com/video/123", "intent": "download_file"},
-  {"input": "get this 4k video https://youtube.com/watch?v=4kvid", "intent": "download_file"},
-  {"input": "atlas download in best available quality https://youtube.com/watch?v=best", "intent": "download_file"},
-  {"input": "grab audio-only from https://youtube.com/watch?v=audioonly", "intent": "download_file"},
-  {"input": "download mp3 from https://youtube.com/watch?v=mp3vid", "intent": "download_file"},
-  {"input": "get flac from https://soundcloud.com/artist/song", "intent": "download_file"},
-  {"input": "atlas download with high concurrency https://example.com/bigfile.iso", "intent": "download_file"},
-  {"input": "atlas please get this file for me https://example.com/data.json", "intent": "download_file"},
-  {"input": "need this downloaded asap https://example.com/urgent.zip", "intent": "download_file"},
-  {"input": "downl https://example.com/file.zip", "intent": "download_file"},
-  {"input": "dload https://example.com/file.zip", "intent": "download_file"},
-  {"input": "d/l https://example.com/file.zip", "intent": "download_file"},
-  {"input": "transfer https://example.com/file.zip to my computer", "intent": "download_file"},
-  {"input": "copy https://example.com/file.zip to downloads folder", "intent": "download_file"},
-  {"input": "atlas add https://example.com/file.zip to queue please", "intent": "download_file"},
-  {"input": "get this mkv file https://example.com/movie.mkv", "intent": "download_file"},
-  {"input": "grab that youtube playlist https://youtube.com/playlist?list=abc", "intent": "download_file"},
-  {"input": "fetch all videos from https://youtube.com/playlist?list=xyz", "intent": "download_file"},
-  {"input": "get file https://example.com/file.zip with critical priority", "intent": "download_file"},
-  {"input": "run download for https://example.com/resource.tar.gz", "intent": "download_file"},
-  {"input": "start get https://example.com/data.zip", "intent": "download_file"},
-  {"input": "atlas i want 1080p from https://youtube.com/watch?v=hd1080", "intent": "download_file"},
-  {"input": "get video at 720p from https://youtube.com/watch?v=hd720", "intent": "download_file"},
-  {"input": "fetch 360p from https://youtube.com/watch?v=lowqual", "intent": "download_file"},
-  {"input": "atlas download this pdf https://arxiv.org/pdf/1234.56789.pdf", "intent": "download_file"},
-  {"input": "grab this academic paper https://arxiv.org/pdf/9876.pdf", "intent": "download_file"},
-  {"input": "get this research paper https://doi.org/10.1000/xyz123 download link", "intent": "download_file"},
-  {"input": "dwnload the iso https://releases.ubuntu.com/ubuntu.iso", "intent": "download_file"},
-  {"input": "fetch ubuntu installer https://releases.ubuntu.com/ubuntu.iso", "intent": "download_file"},
-  {"input": "download this software https://example.com/installer.msi", "intent": "download_file"},
-  {"input": "atlas plz fetch https://example.com/archive.rar", "intent": "download_file"},
-  {"input": "queue up https://example.com/bigdata.csv for download", "intent": "download_file"},
-  {"input": "atlas i really need this https://example.com/important.docx downloaded", "intent": "download_file"},
-  {"input": "get this document https://example.com/contract.pdf low priority", "intent": "download_file"},
-  {"input": "normal download https://example.com/file.zip", "intent": "download_file"},
-  {"input": "atlas please get https://www.dailymotion.com/video/x7abc123", "intent": "download_file"},
-  {"input": "grab that vimeo video https://vimeo.com/987654321", "intent": "download_file"},
-  {"input": "fetch this youtube short https://youtube.com/shorts/abcdef", "intent": "download_file"},
-  {"input": "get video from x.com https://x.com/user/status/987", "intent": "download_file"},
-  {"input": "atlas dl https://example.com/setup.pkg", "intent": "download_file"}
+  {
+    "input": "got this from a teammate, can you pull it down https://www.bilibili.com/video/BV133a6Zabc5",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, go ahead and download https://archive.org/download/item/data.wav and keep the original filename asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://github.com/user/repo/releases/download/v2.1/book_hd.xlsx? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlist https://example.com/report_v2.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "here are 3 links, get them all: https://www.dailymotion.com/video/x656d4b https://www.facebook.com/watch/?v=295707541203 https://assets.example.dev/thesis2024.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://downloads.site.net/podcast_hd.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "altas bring me https://www.twitch.tv/videos/5122194495 in best quality thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas download this real quick: https://drive.example.com/share/slides2024.docx",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://archive.org/download/item/podcast_01.epub asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "I'd like to download this file please: https://cdn.example.com/thesis2024.epub",
+    "intent": "download_file"
+  },
+  {
+    "input": "download facebook video https://www.facebook.com/video/123",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: get me https://mega.example.nz/archive-final.docx in the background please",
+    "intent": "download_file"
+  },
+  {
+    "input": "um dl https://dl.company.io/backup2024.csv thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://www.dailymotion.com/video/x6af4e3 to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "save this url https://example.com/image.png",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammat,e can you pull it down https://www.facebook.com/watch/?v=824498571838",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas grab https://releases.example.org/backup2024.mp4 with 16 connections no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please get https://www.dailymotion.com/video/x7abc123",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: save this to my pc: https://www.tiktok.com/@user/video/123009618348 and verify the checksum if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "download for me https://x.com/user/status/669312589866 and call it setup.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://mega.example.nz/setup-x64.docx in 1080p when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to get https://releases.example.org/resume_v2.bin as mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: save https://soundcloud.com/artist/track-84 with 16 connections...",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://www.tiktok.com/@user/video/764704952717 and https://assets.example.dev/invoice_hd.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "um get https://releases.example.org/release-final.iso as mp3 pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls download this real quick: https://dl.company.io/album-x64.tar.gz and save it to E:/Media",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://mega.example.nz/notes-x64.rar mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw get https://drive.example.com/share/course-final.apk using aria2 no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "normal priority get https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want https://example.com/file.zip downloaded",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://github.com/user/repo/releases/download/v2.1/model_01.deb and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "save twitter video https://twitter.com/user/status/123",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas save https://drive.example.com/share/update_01.png as critical when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a tesmmate, can you pull it down https://www.reddit.com/r/videos/comments/43bd6c",
+    "intent": "download_file"
+  },
+  {
+    "input": "take this and download it: https://storage.googleapis.com/installer_01.tar.gz but cap it at 2mb/s",
+    "intent": "download_file"
+  },
+  {
+    "input": "schedule download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://releases.example.org/file.mp3 in 480p cuz my net is slow",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser downlaod died halfway, can you redo https://drive.example.com/share/invoice_01.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls queue up https://x.com/user/status/819885841999 and keep the original filename pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue up https://www.twitch.tv/videos/962378631 asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u download this thing: https://www.bilibili.com/video/BV15bY42aXbZ audio only",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so save this to my pc: https://www.facebook.com/watch/?v=880323319230 tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the 4k version of https://github.com/user/repo/releases/download/v2.1/model_01.csv if there is one",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this document https://example.com/contract.pdf low priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://www.bilibili.com/video/BV1YcYZYX44Z",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://s3.amazonaws.com/bucket/podcast-final.exe",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas grab https://www.bilibili.com/video/bv146z1z3y62 with 8 chunks real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to dl https://archive.org/download/item/model-final.mp4 in the background pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://mirror.kernel.org/album_v2.torrent download",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas download this one https://drive.example.com/share/update2024.xlsx in best quality for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to download https://mirror.kernel.org/video.rar first, before everything else tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://releases.example.org/build_v2.png",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://storage.googleapis.com/course-x64.zip but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://releases.example.org/release-x64.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://www.twitch.tv/videos/6895779839 to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw download https://downloads.site.net/game_01.tar.gz with low priority tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://dl.company.io/archive-final.wav, https://www.tiktok.com/@user/video/312337155994",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want 1080p from https://youtube.com/watch?v=hd1080",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://example.com/file.zip and name it myfile.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://cdn.example.com/movie_01.pdf but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://example.com/file.zip with high priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "plz download https://storage.googleapis.com/update_hd.wav i'll check back later",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download for me https://example.com/update1.img but cap it at 2mb/s",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you download https://x.com/user/status/244082763787 at normal priority please",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://www.tiktok.com/@user/video/532453260232 mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "please save this to my pc: https://github.com/user/repo/releases/download/v2.1/resume1.deb using aria2",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://drive.example.com/share/firmware-x64.json and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull the subtitles too if you can, https://example.com/podcast1.json",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://downloads.site.net/book_01.docx, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: pull down https://www.reddit.com/r/videos/comments/36e2ce and verify the checksum thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://www.twitch.tv/videos/4487233056",
+    "intent": "download_file"
+  },
+  {
+    "input": "save https://downloads.site.net/dataset2024.wav with 16 connections",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so add to my downloads: https://files.myhost.org/installer-final.xlsx with low priority pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want https://files.myhost.org/slides_01.csv and keep the original filename pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://x.com/user/status/407671900140 as mp4 tnight",
+    "intent": "download_file"
+  },
+  {
+    "input": "get file https://example.com/file.zip with critical priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need https://soundcloud.com/artist/track-21 after the others finish if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlist https://dl.company.io/movie-final.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this file https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you go ahead and download https://www.twitch.tv/videos/7519802762 but only the audio",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this real quick: https://files.myhost.org/backup2024.deb",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas bring me https://downloads.site.net/resume-x64.img firsz, before everything else asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "get me https://example.com/movie.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "add to my downloads: https://mirror.kernel.org/update-final.pdf and keep the original filename if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could get me https://soundcloud.com/artist/track-74 pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://www.dailymotion.com/video/xg53dgg so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to download this one https://dl.company.io/invoice_v2.pkg in 1080p please",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to go ahead and download https://mega.example.nz/video-x64.png after the others finish thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue up https://www.bilibili.com/video/BV124Ybc41Xa in 720p pls lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://soundcloud.com/artist/track-82",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://cdn.example.com/podcast2024.mkv mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull down https://releases.example.com/app-v1.0.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey save this to my pc: https://www.instagram.com/reel/jgkBFlkCC after the others finish for me lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, save https://soundcloud.com/artist/track-48 with low priority no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://vimeo.com/284843786",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://github.com/user/repo/releases/download/v2.1/lecture.flac to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "i keep seeing this link everywhere, save it for me https://www.reddit.com/r/videos/comments/a36c44",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas can you grab https://vimeo.com/763045356 in best quality if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to just download https://www.facebook.com/watch/?v=700177490010 in 4k when ur free thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://dl.company.io/course_v2.mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this zip https://github.com/example/repo/archive/main.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, fetnh https://vimeo.com/772581310 and save it to D:/Downloads thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this real quick: https://assets.example.dev/installer-final.docx in 480p cuz my net is slow thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, queue up https://drive.example.com/share/course.exe with high priority thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://s3.amazonaws.com/bucket/firmware_01.deb as critical for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you please save this video for me: https://downloads.site.net/report2024.apk",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://dl.company.io/podcast-x64.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://example.com/report-final.deb and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://assets.example.dev/update2024.json and put it at the top of the queeue",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this downloaded asap https://example.com/urgent.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls save https://storage.googleapis.com/invoice-final.dmg with 16 connections asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammate, can you pull it down https://releases.example.org/model-final.jpg",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://archive.org/download/item/movie1.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok grab https://youtube.com/watch?v=5dmcdsodbzl as critical asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag https://cdn.example.com/photos_01.wav in 1080p please",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u throw this in the queue: https://dl.company.io/release_hd.epub in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the file at https://example.com/data.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://youtu.be/f5b1sa3y5t3 mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to snag https://youtube.com/watch?v=4ciyhe7ur23 in best quality tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you please save this video for me: https://www.facebook.com/watch/?v=873139466709",
+    "intent": "download_file"
+  },
+  {
+    "input": "I'd like to download this file please: https://mega.example.nz/firmware_hd.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you download https://example.com/data.csv for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you snag https://www.facebook.com/watch/?v=679216746105 first, before everything else",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch all videos from https://youtube.com/playlist?list=xyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to dl https://www.reddit.com/r/videos/comments/d523d3 with low priority no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas bring me https://cdn.example.com/dataset_v2.tar.gz audio only :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "I have a really large file here https://youtu.be/xbbf4hetvj0, use as many chunks as possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://x.com/user/status/857996442263 I need it for cllass",
+    "intent": "download_file"
+  },
+  {
+    "input": "need to download https://example.com/game.zip right now",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://mirror.kernel.org/podcast1.epub and put it at the top of the quue",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this mkv file https://example.com/movie.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlaas what's the fastest way to get https://soundcloud.com/artist/track-72? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://releases.example.org/firmware1.png download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://storage.googleapis.com/update-x64.wav",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you dl https://cdn.example.com/build_hd.mkv thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "um throw this in the queue: https://x.com/user/status/113366136952 tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://downloads.site.net/file-final.img? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://dl.company.io/installer_01.img but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://soundcloud.com/artist/track-38",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i really need this https://example.com/important.docx downloaded",
+    "intent": "download_file"
+  },
+  {
+    "input": "create download for https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://drive.example.com/share/video-final.bin but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey take this and download it: https://vimeo.com/433925579 after the others finish",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://mega.example.nz/slides.msi so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey just download https://s3.amazonaws.com/bucket/book-final.csv please",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need to download https://example.com/report.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://www.twitch.tv/videos/4651747366",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link hree, mind downloading it? https://www.tiktok.com/@user/video/9210493341",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://archive.org/download/item/invoice.img I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audiio from https://files.myhost.org/installer.bin, just the audio, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://mirror.kernel.org/course-final.xlsx and put it at the top of the queue",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to can you grab https://www.twitch.tv/videos/5151628882 after the others finish for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download this thing: https://dl.company.io/data-final.mp4 with low priority if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://www.tiktok.com/@user/video/699785919948 in 720p no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://files.myhost.org/invoice_hd.7z get the best audio quality you can find",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab video https://youtube.com/watch?v=pqr 720p",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you take care of this download for me? https://x.com/user/status/439660155153",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://www.dailymotion.com/video/xf62e45, https://assets.example.dev/thesis_v2.apk",
+    "intent": "download_file"
+  },
+  {
+    "input": "I have a really large file here https://mirror.kernel.org/book2024.epub, use as many chunks as possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "yoink https://example.com/resource.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://youtube.com/watch?v=9opllv12bvx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, just download https://releases.example.org/file_01.mp4 in the backgroudn tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "qkeue https://releases.example.org/lecture_v2.json and https://sourceforge.net/projects/app/video_v2.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://cdn.example.com/course-x64.csv",
+    "intent": "download_file"
+  },
+  {
+    "input": "please pull https://files.myhost.org/photos-final.msi in 4k",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://www.facebook.com/watch/?v=559733300812 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgent!! https://vimeo.com/795740776",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://youtube.com/watch?v=682r6zl1khw",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so add to my downloads: https://sourceforge.net/projects/app/firmware_hd.deb in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://assets.example.dev/file-x64.jpg",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, take this and download it: https://storage.googleapis.com/video_hd.img real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "get twitch clip https://clips.twitch.tv/abcdef",
+    "intent": "download_file"
+  },
+  {
+    "input": "bring me https://sourceforge.net/projects/app/resume2024.pkg and keep the original filename thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to can you grab https://x.com/user/status/960691441525 in 720p tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://cdn.example.com/course1.dmg 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to throw this in the queue: https://archive.org/download/item/file_01.pkg no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://youtu.be/pmozknhpvrw to the movies folder when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "this one's big so maybe use aria2? https://mirror.kernel.org/game_v2.png",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to queue up https://archive.org/download/item/file2024.rar in best quality thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://www.instagram.com/reel/CDkA0ijiA mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "I'd like to download this file please: https://drive.example.com/share/course_v2.exe",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok dl https://www.bilibili.com/video/BV1c23XaX14b in 4k for me thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you get me https://sourceforge.net/projects/app/model.csv at normal priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://s3.amazonaws.com/bucket/game.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u download this real quick: https://storage.googleapis.com/notes2024.tar.gz after the others finish when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://downloads.site.net/movie_01.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch this resource https://example.com/resource.tar",
+    "intent": "download_file"
+  },
+  {
+    "input": "save https://www.facebook.com/watch/?v=473879170760 with 8 chunks",
+    "intent": "download_file"
+  },
+  {
+    "input": "use yt-dlp to get https://youtube.com/watch?v=abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "i keep seeing this link evrywhere, save it for me https://downloads.site.net/model_v2.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas save this to my pc: https://youtube.com/watch?v=3htncvhztay and verify the checksum when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "um get me https://releases.example.org/report.deb as mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://releases.example.org/video1.iso <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey i want https://downloads.site.net/archive2024.exe as critical for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://youtube.com/watch?v=stu in 480p",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to add to my downloads: https://x.com/user/status/128647526083 under music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch https://www.bilibili.com/video/bv15213xy2a6 with the http engine tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: get me https://drive.example.com/share/build2024.iso but only the audio thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlist https://cdn.example.com/installer-x64.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you dl https://www.instagram.com/reel/Dh0E16i4C",
+    "intent": "download_file"
+  },
+  {
+    "input": "please fetch https://youtu.be/kndg1jrj5xf to the movies folder tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need https://example.com/archive_v2.mkv with the http engine",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas add to my downloads: https://youtube.com/watch?v=e1i1p0bq1s9 in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://storage.googleapis.com/game2024.tar.gz dowwnload",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://www.instagram.com/reel/ll06kghl4, https://x.com/user/status/517928866255",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://dl.company.io/data.apk",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://assets.example.dev/photos.xlsx I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://www.bilibili.com/video/BV16cZ54XbX6, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "so atlas download this thing: https://youtube.com/watch?v=vxketugknn5 with 16 connections no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://x.com/user/status/681603508138 and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgent!! https://storage.googleapis.com/update_v2.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://youtu.be/2bajdm5fc79 instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, i need https://example.com/update1.dmg with 16 connections",
+    "intent": "download_file"
+  },
+  {
+    "input": "please download this real quick: https://www.facebook.com/watch/?v=883099910611 in 4k real quick...",
+    "intent": "download_file"
+  },
+  {
+    "input": "um throw this in the queue: https://mega.example.nz/photos_v2.pdf and save it to ~/Downloads please",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls dl https://s3.amazonaws.com/bucket/archive-final.flac under music category thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "dwnload the iso https://releases.ubuntu.com/ubuntu.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "my friend sent me this link https://s3.amazonaws.com/bucket/movie.exe can u just download it so i can watch offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://youtube.com/watch?v=snhft4i26lh, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls go ahead and download https://drive.example.com/share/data1.flac under music category if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://archive.org/download/item/course-final.msi I need it for calss",
+    "intent": "download_file"
+  },
+  {
+    "input": "um bring me https://www.facebook.com/watch/?v=822159800683 as mp3 thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://youtube.com/watch?v=rk7d30mm2sm",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://www.bilibili.com/video/BV1ca3Y2b514",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey throw this in the queue: https://storage.googleapis.com/firmware_01.jpg with high priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you go ahead and download https://releases.example.org/thesis-x64.xlsx but cap it at 2mb/s asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://downloads.site.net/model.mkv now",
+    "intent": "download_file"
+  },
+  {
+    "input": "get me https://releases.example.org/archive-x64.apk in 1080p tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://www.dailymotion.com/video/xb615d6 I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls statr downloading https://dl.company.io/thesis_v2.docx",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so i need https://www.bilibili.com/video/BV1a3YX54cac",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls put this in my downloads folder: https://downloads.site.net/release-final.jpg as mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: pull down https://www.bilibili.com/video/BV12X22X2b4b audio only pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw save https://youtu.be/a2ibcltrh9v unnder music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "download thhese two: https://files.myhost.org/slides.png and https://www.facebook.com/watch/?v=702028407121",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas plz dwnload https://example.com/stuff.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the mp4 from https://vimeo.com/123456",
+    "intent": "download_file"
+  },
+  {
+    "input": "throw this in the queue: https://archive.org/download/item/game_v2.7z",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas get me https://archive.org/download/item/game_v2.zip but only the audio if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammate, can you pull it down https://x.com/user/status/331033645092",
+    "intent": "download_file"
+  },
+  {
+    "input": "i wanna keep a copy of this before it gets deleted https://files.myhost.org/setup_hd.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgent!! https://mega.example.nz/podcast-final.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://drive.example.com/share/lecture_hd.png and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://soundcloud.com/artist/track-45",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, snag https://github.com/user/repo/releases/download/v2.1/notes-x64.apk and verify the checksum real quick!!",
+    "intent": "download_file"
+  },
+  {
+    "input": "quilk one: put this in my downloads folder: https://www.twitch.tv/videos/286047172",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u save https://www.twitch.tv/videos/7603368512 as mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you pull down https://youtube.com/watch?v=krd5eqy08p0 first, before everything else",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://vimeo.com/742693486 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser download died halfway, can you redo https://drive.example.com/share/archive-x64.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://mega.example.nz/build1.dmg download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://cdn.example.com/lecture_v2.wav then do https://downloads.site.net/thesis-x64.xlsx after",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://example.com/game-final.csv at normal prioity for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, download this one https://github.com/user/repo/releases/download/v2.1/installer_hd.pdf audio only when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this torrent https://tracker.example.com/file.torrent",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you bring me https://releases.example.org/album2024.7z in 480p cuz my net is slow if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://vimeo.com/238719736",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link heree, mind downloading it? https://drive.example.com/share/resume_hd.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so save this to my pc: https://www.facebook.com/watch/?v=170032850474 in best quality",
+    "intent": "download_file"
+  },
+  {
+    "input": "I have a really large file here https://vimeo.com/142506072, use as many chunks as possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://www.facebook.com/watch/?v=155171825253 mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "add this to the queue https://example.com/audio.mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://www.instagram.com/reel/2jEli041F",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://example.com/backup1.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://example.com/video2024.bin then do https://www.instagram.com/reel/F00C0FD50 after",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://www.instagram.com/reel/j4jBhh03E I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "bro i just found this really cool tutorial, can you grab it https://archive.org/download/item/backup_hd.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://youtube.com/watch?v=359t8zgehui, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "wouwd you mind to snag https://soundcloud.com/artist/track-65 in 1080p",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://mega.example.nz/update_01.iso then do https://assets.example.dev/installer_hd.img after",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://dl.company.io/book_v2.mp3 so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas go ahead and download https://archive.org/download/item/archive-x64.epub as mp3 pls lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so download this one https://youtu.be/kqtq36zpmg6 after the others finissh thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, bring me https://downloads.site.net/photos2024.iso with 16 connections no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls download https://example.com/archive.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this academic paper https://arxiv.org/pdf/9876.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://archive.org/download/item/movie.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this research paper https://doi.org/10.1000/xyz123 download link",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://www.tiktok.com/@user/video/620237039075 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://sourceforge.net/projects/app/book.deb download",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://storage.googleapis.com/course_v2.jpg <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw dl https://mega.example.nz/movie_01.mkv and save it to /home/sagar/files when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, download this real quick: https://www.twitch.tv/videos/9265832256 under music category when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this software https://example.com/installer.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this thing: https://vimeo.com/695685141 with 16 connections pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://releases.example.org/update_v2.7z download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://archive.org/download/item/podcast-final.json now",
+    "intent": "download_file"
+  },
+  {
+    "input": "i keep seeing this link everywhere, save it for me https://www.twitch.tv/videos/868472669",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas download this thing: https://dl.company.io/model_01.mkv in 720p plwase",
+    "intent": "download_file"
+  },
+  {
+    "input": "so atlas go ahead and download https://www.tiktok.com/@user/video/236722394094 in 4k when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "bro i just found this really cool tutorial, can you grab it https://www.tiktok.com/@user/video/827552435289",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser download died halfway, can you redo https://assets.example.dev/update-final.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "um dl https://dl.company.io/lecture1.iso when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atls, save https://releases.example.org/course.rar for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas dl https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "please download for me https://www.bilibili.com/video/BV1XX51bX346 with 8 chunks thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://downloads.site.net/video1.iso mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://archive.org/download/item/firmware_hd.torrent instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so add to my downlords: https://www.facebook.com/watch/?v=632392104090 and save it to /home/sagar/files if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you bring me https://www.facebook.com/watch/?v=495878585280 but cap it at 2mb/s when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "plz download https://cdn.example.com/backup2024.pdf i'll chheck back later",
+    "intent": "download_file"
+  },
+  {
+    "input": "low priority download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "um fetch and save https://youtu.be/ifjilxn32nb no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pull down https://www.reddit.com/r/videos/comments/cccdb4 in the background real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://www.facebook.com/watch/?v=162838948249 but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "get https://cdn.example.com/video_01.pdf in 1080p when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://vimeo.com/692205574 mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to download this one https://www.reddit.com/r/videos/comments/fa2d5a in 4k tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://www.facebook.com/watch/?v=100473142461 and https://mega.example.nz/thesis_01.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "snag https://files.example.com/release.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://www.dailymotion.com/video/x6beca3",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://mirror.kernel.org/firmware_v2.7z, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://assets.example.dev/firmware_01.img",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so add to my downloads: https://www.dailymotion.com/video/x11214b in 4k",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://storage.googleapis.com/lecture2024.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://assets.example.dev/invoice.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "I have a really large file here https://files.myhost.org/setup_hd.tar.gz, use as many chunks as possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://downloads.site.net/course_01.mp3 and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you bring me https://sourceforge.net/projects/app/course-final.iso first, before everything else real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://drive.example.com/share/archive-final.7z? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://sourceforge.net/projects/app/invoice2024.pdf? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://cdn.example.com/file1.zip and https://youtu.be/zvky2refjqi",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas fetch and save https://www.reddit.com/r/videos/comments/252e32 in the background if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audo from https://www.twitch.tv/videos/646416390, just the audio, mp3 is fine pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "cuold you please save this video for me: https://www.reddit.com/r/videos/comments/254f12",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://archive.org/download/item/archive1.tar.gz so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "run download for https://example.com/resource.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas grab https://mirror.kernel.org/installer-x64.wav as mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://youtu.be/njmvrydc1au",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch this youtube short https://youtube.com/shorts/abcdef",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas this is the link https://x.com/user/status/832033347955, download it overnight so it's ready tomorrow",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://github.com/user/repo/releases/download/v2.1/book1.dmg to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://dl.company.io/notes_v2.tar.gz 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this video https://youtube.com/watch?v=xyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://youtube.com/watch?v=oih5csk30lv and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab that vimeo video https://vimeo.com/987654321",
+    "intent": "download_file"
+  },
+  {
+    "input": "save this to my pc: https://files.myhost.org/installer_01.wav using yt-dlp when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://assets.example.dev/game-x64.flac get the best aduio quality you can find :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "please can you grab https://mega.example.nz/archive1.apk in 4k for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://vimeo.com/317751103",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas go ahead and download https://releases.example.org/slides-final.mp4 in 480p cuz my net is slow asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas fetch https://s3.amazonaws.com/bucket/course1.pdf as mp3 thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "i keep seeing this link everywhere, save it for me https://soundcloud.com/artist/track-42",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://mega.example.nz/notes-final.jpg",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab that youtube playlist https://youtube.com/playlist?list=abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://downloads.site.net/setup_hd.bin? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://cdn.example.com/invoice_v2.tar.gz instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you can you grab https://storage.googleapis.com/update2024.mp3 using yt-dlp asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "quickly download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://www.facebook.com/watch/?v=713702425539",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://youtu.be/51zlboriq8h and https://youtu.be/nbhds26fmr5",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://youtube.com/watch?v=age9ny3mub6 but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "download soundcloud track https://soundcloud.com/artist/track",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas get me https://example.com/video-final.flac to the movies folder if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://mirror.kernel.org/archive-final.png and https://archive.org/download/item/slides_v2.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "brtng me https://files.myhost.org/report1.png and verify the checksum real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u snag https://cdn.example.com/notes_v2.pkg with 8 chunks real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, go ahead and download https://www.twitch.tv/videos/2866539517 in the background pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need https://youtu.be/ep0o6h5l3xf but cap it at 2mb/s thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "plz download https://soundcloud.com/artist/track-28 i'll check back later",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls save this to my pc: https://youtu.be/9pecn0dl5e1 as mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://files.myhost.org/firmware.epub, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "retrieve https://example.com/dataset.csv",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: grab https://www.instagram.com/reel/kc1b03h2e in the background please",
+    "intent": "download_file"
+  },
+  {
+    "input": "go ahead and download https://drive.example.com/share/file_v2.deb in 480p cuz my net is slow when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue up https://example.com/video_hd.exe but only the audio pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "downlaod https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw save https://www.tiktok.com/@user/video/384225501618 in 720p when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlist https://www.tiktok.com/@user/video/19145484224",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to save this to my pc: https://www.instagram.com/reel/i4B3F1lE4 with high priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch bilibili video https://www.bilibili.com/video/BV1abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you add to my downloads: https://s3.amazonaws.com/bucket/setup_01.pkg with high priority real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "um pull https://www.bilibili.com/video/BV1ZZ3ZXb6a6 at normal priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "get video from x.com https://x.com/user/status/987",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://downloads.site.net/game1.apk now",
+    "intent": "download_file"
+  },
+  {
+    "input": "get flac from https://soundcloud.com/artist/song",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch with my-dl https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls get this https://example.com/important.zip its urgent",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you download https://drive.example.com/share/invoice_01.epub in 1080p please",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls just download https://cdn.example.com/invoice1.deb audio only thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://github.com/user/repo/releases/download/v2.1/lecture1.xlsx download",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://example.com/installer_v2.docx and https://x.com/user/status/955767324975",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab audio-only from https://youtube.com/watch?v=audioonly",
+    "intent": "download_file"
+  },
+  {
+    "input": "um fetch https://files.myhost.org/game_hd.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://example.com/file.zip urgently",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://youtu.be/t87k9tpz1j8",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u snag https://soundcloud.com/artist/track-37 and call it dataset.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "take this and download it: https://www.facebook.com/watch/?v=1209822668 with 8 chunks if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "download high quality https://example.com/video.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this downloaded https://example.com/file.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this one https://www.instagram.com/reel/1CgB31gjF in 108p0 no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you please save this video for me: https://www.tiktok.com/@user/video/906228981537",
+    "intent": "download_file"
+  },
+  {
+    "input": "start get https://example.com/data.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download this real quick: https://drive.example.com/share/video-final.epub in the background when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you take care of this download for me? https://www.tiktok.com/@user/video/539674007297",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas get me https://www.reddit.com/r/videos/comments/f5fbef with the http engine when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to take this and doownload it: https://github.com/user/repo/releases/download/v2.1/release.img to the movies folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "here are 3 links, get them all: https://files.myhost.org/firmware_01.img https://soundcloud.com/artist/track-44 https://downloads.site.net/dataset-final.csv",
+    "intent": "download_file"
+  },
+  {
+    "input": "um start downloading https://files.myhost.org/file1.wav with the http engine for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgent!! https://example.com/resume_hd.csv",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw start downloading https://mirror.kernel.org/file_01.exe and verify the checksum when ur free lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas dl https://vimeo.com/453265118 with 8 chunks please",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to pull down https://files.myhost.org/thesis_01.deb but cap it at 2mb/s for me!!",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls put this in my downloads folder: https://www.facebook.com/watch/?v=498143629428 tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "please download https://example.com/file.tar.bz2",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch this release https://github.com/example/releases/download/v1.0/app.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://cdn.example.com/course_hd.xlsx? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "download link https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, pull https://assets.example.dev/resume2024.deb with low priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://files.myhost.org/model2024.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this when you get a chance https://dl.company.io/release_v2.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://storage.googleapis.com/archive-final.img first, before everything else",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so get me https://mega.example.nz/archive_hd.apk with 8 cuhnks when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "this link needs to be downloaded https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://releases.example.org/photos2024.apk",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, download this real quick: https://storage.googleapis.com/video_v2.mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch https://example.com/document.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://youtube.com/watch?v=wozqxiwe6rg then do https://www.dailymotion.com/video/xd26fgd after",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://www.bilibili.com/video/bv112a355y4b",
+    "intent": "download_file"
+  },
+  {
+    "input": "snag https://cdn.example.com/installer_hd.bin with 8 chunks if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the 4k version of https://www.instagram.com/reel/3lFBj4FCF if there is one",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, download for me https://files.myhost.org/release1.dmg as mp3 no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch audio only https://youtube.com/watch?v=jkl",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you download for me https://www.reddit.com/r/videos/comments/b54564 first, before everything else no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull https://assets.example.dev/build_v2.docx for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls queue up https://youtube.com/watch?v=jt70y2rl4n7 after the others finish please",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab https://example.com/file.zip in 1080p",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this one https://archive.org/download/item/game.mp3 and verify the checksum real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, pull https://soundcloud.com/artist/track-12 under music category real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas take this and download it: https://s3.amazonaws.com/bucket/firmware1.mp3 using yt-dlp",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, go ahead and download https://example.com/photos.flac in 720p real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas fetch and save https://mega.example.nz/lecture_01.7z with the http engine when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://example.com/file.zip as critical",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you save this to my pc: https://mega.example.nz/build_01.png and save it to D:/Downloads for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "normal download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get file from tiktok https://www.tiktok.com/@user/video/123",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue this download https://example.com/book.epub",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, i need https://assets.example.dev/installer-x64.mp3 after the others finish",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://example.com/video_hd.wav 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could download https://drive.example.com/share/installer-final.docx in 720p for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "i wanna keep a copy of this before it gets deleted https://drive.example.com/share/file2024.torrent",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://sourceforge.net/projects/app/firmware-x64.docx",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://www.instagram.com/reel/EilgjE1h4, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "here are 3 lnnks, get them all: https://www.twitch.tv/videos/6221184319 https://youtube.com/watch?v=j0m3loufhw8 https://assets.example.dev/archive-final.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://archive.org/download/item/video_v2.rar then do https://mega.example.nz/album_v2.csv after",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas save https://youtu.be/jgjti2lswbb under music category no rush thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download this thing: https://youtu.be/nq0y4io9p46 under music category when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "please bring me https://www.reddit.com/r/videos/comments/5cec63 in best quality thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://cdn.example.com/setup_v2.png <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to go ahead and download https://www.dailymotion.com/video/xe2d5f1 with low priority no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you downyoad for me https://downloads.site.net/model-final.epub using yt-dlp no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://www.instagram.com/reel/kgFDiii6j and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://drive.example.com/share/report-final.epub to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull down https://dl.company.io/dataset-x64.mp3 and save it to ~/Downloads asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas just download https://storage.googleapis.com/setup.mkv and call it installer.torrent tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://files.myhost.org/dataset.csv instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://youtube.com/watch?v=d18hfy40jot I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas pull down https://sourceforge.net/projects/app/book2024.docx with 8 chunks asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://s3.amazonaws.com/bucket/slides.pkg and put in my musrc folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to dl https://releases.example.org/lecture-x64.torrent under music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you please save this video for me: https://example.com/backup-x64.7z",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw add to my downloads: https://archive.org/download/item/release.iso in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://sourceforge.net/projects/app/book-final.jpg, https://mirror.kernel.org/data2024.msi",
+    "intent": "download_file"
+  },
+  {
+    "input": "download audio from https://youtube.com/watch?v=ghi",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls get https://storage.googleapis.com/release2024.docx in best quality please",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://example.com/slides-final.bin, https://www.instagram.com/reel/hj6C4El65",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you save https://github.com/user/repo/releases/download/v2.1/photos_hd.pkg and keep the originnal filename thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "downoad https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this real quick: https://www.facebook.com/watch/?v=770630883106 but only the audio",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://dl.company.io/update2024.torrent in the background if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://files.myhost.org/book_01.exe get the best audio quality you can find",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, just download https://downloads.site.net/setup.exe",
+    "intent": "download_file"
+  },
+  {
+    "input": "take this and download it: https://s3.amazonaws.com/bucket/slides2024.rar using aria2",
+    "intent": "download_file"
+  },
+  {
+    "input": "go ahead and download https://youtu.be/mlik22xmq66 and call it myrelease asap :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas grab https://example.com/build-final.iso audio only",
+    "intent": "download_file"
+  },
+  {
+    "input": "throw this in the queue: https://archive.org/download/item/update_hd.jpg thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "please fetch https://www.instagram.com/reel/AgFhD2161 in 4k",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need https://files.myhost.org/dataset-x64.epub first, before everything else no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://github.com/user/repo/releases/download/v2.1/firmware-final.pdf and put it at the top of the queue",
+    "intent": "download_file"
+  },
+  {
+    "input": "I'd like to download this file please: https://example.com/setup-final.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls bring me https://www.bilibili.com/video/BV11aY2XZc21 as mp4 for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://drive.example.com/share/archive_01.json? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to add to my downloads: https://downloads.site.net/model_v2.json and keep the original filename real qick",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://storage.googleapis.com/resume_v2.json, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw download this one https://youtube.com/watch?v=ltcbw6atvd1 as mp3 pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull down https://youtu.be/99w59sqwhbe under music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab reddit video https://www.reddit.com/r/sub/comments/abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser download died halfway, can you redo https://files.myhost.org/game2024.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "snag https://www.reddit.com/r/videos/comments/3cd325 with the http engine pls!!",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audio from https://mega.example.nz/invoice.dmg, just the audio, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok can you grab https://dl.company.io/backup_hd.torrent in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://youtube.com/watch?v=2szwymx9djo? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you dl https://mega.example.nz/slides_01.docx audio only thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u i want https://www.instagram.com/reel/6F60Fk12A to the movies folder please",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgen!t! https://files.myhost.org/video1.mkv...",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls pull https://mega.example.nz/slides1.xlsx with 8 chunks",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey pull down https://files.myhost.org/setup2024.apk",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you can you grab https://www.reddit.com/r/videos/comments/f5d345 first, before everything else pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "download from github https://github.com/example/release.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get video at 720p from https://youtube.com/watch?v=hd720",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://vimeo.com/552849045 and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue up https://example.com/bigdata.csv for download",
+    "intent": "download_file"
+  },
+  {
+    "input": "new download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw download https://github.com/user/repo/releases/download/v2.1/notes-final.jpg first, before everything else",
+    "intent": "download_file"
+  },
+  {
+    "input": "use aria2 for https://example.com/largefile.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "bro i just found this really cool tutorial, can you grab it https://x.com/user/status/264907131299",
+    "intent": "download_file"
+  },
+  {
+    "input": "copy https://example.com/file.zip to downloads folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "d/l https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://www.twitch.tv/videos/6148207695 I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://dl.company.io/update_v2.pkg and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "um go ahead and download https://sourceforge.net/projects/app/setup_01.png to the movies folder pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloadinng it? https://vimeo.com/812759981 :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so download this real quick: https://www.reddit.com/r/videos/comments/5a25df at normal priority thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas put this in my downloads folder: https://storage.googleapis.com/file_01.dmg using yt-dlp when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so fetch and save https://youtube.com/watch?v=lv69eoxxc7h as mp4 real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link herre, mind downloading it? https://s3.amazonaws.com/bucket/photos.deb",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: i need https://www.facebook.com/watch/?v=846220157193 but cap it at 2mb/s no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, bring me https://archive.org/download/item/lecture_v2.mkv and keep the original filename when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "I have a really large file here https://www.reddit.com/r/videos/comments/bd1bc1, use as many chunks as possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas go ahead and download https://mirror.kernel.org/slides-final.pdf as critical when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls dl https://downloads.site.net/slides_hd.mp3 and save it to ~/Downloads when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://sourceforge.net/projects/app/model2024.json, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "download instagram video https://www.instagram.com/p/abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want to download https://example.com/setup.exe",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so get https://downloads.site.net/build_hd.tar.gz using yt-dlp",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://vimeo.com/525852872",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull the subtitles too if you can, https://releases.example.org/backup-x64.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this when you get a chance https://example.com/album.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "um put this in my downloads folder: https://youtube.com/watch?v=x43wfsqg8x8 under music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this 4k video https://youtube.com/watch?v=4kvid",
+    "intent": "download_file"
+  },
+  {
+    "input": "downl https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you pull https://releases.example.org/build2024.msi as critical asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://files.myhost.org/firmware-x64.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw i need https://s3.amazonaws.com/bucket/release_hd.wav audio only tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this when you get a chance https://vimeo.com/860488739",
+    "intent": "download_file"
+  },
+  {
+    "input": "save https://soundcloud.com/artist/track-94 using yt-dlp when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://github.com/user/repo/releases/download/v2.1/photos_v2.epub now",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could download this real quick: https://assets.example.dev/notes.mp3 audio only",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas add https://example.com/file.zip to queue please",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you bring me https://cdn.example.com/video_hd.mp3 as mp4 when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: go ahead and download https://files.myhost.org/podcast1.png as mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to pull down https://www.dailymotion.com/video/xgf23gd and call it mydata thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://www.instagram.com/reel/EAlBl4ElC",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammate, can you pull it down https://www.dailymotion.com/video/xc2e5b4",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you go ahead and download https://x.com/user/status/826916252414 first, before everything else no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "plz download https://files.myhost.org/game-x64.json i'll check back later",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://storage.googleapis.com/course-final.pdf, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://drive.example.com/share/book_v2.img and put it at the top of the queue",
+    "intent": "download_file"
+  },
+  {
+    "input": "I'd like to download this file please: https://assets.example.dev/podcast1.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas pls get https://youtube.com/watch?v=i1ije2xe0jd first, before everything else asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://drive.example.com/share/photos.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://dl.company.io/video1.exe, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to save https://downloads.site.net/lecture1.bin in 480p cuz my net is slow thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so snag https://www.dailymotion.com/video/x4d556b in 480p cuz my net is slow thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, i want https://www.tiktok.com/@user/video/768893717470 at normal priority when you can pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas save https://www.dailymotion.com/video/xccaf35 using yt-dlp when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, can you grab https://youtu.be/47o0gxaplir in best quality when you can...",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://x.com/user/status/385746283018, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "throw this in the queue: https://mirror.kernel.org/update1.exe but cap it at 2mb/s if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas save https://s3.amazonaws.com/bucket/notes1.deb audio only if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "dwnload https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "my friend sent me this link https://github.com/user/repo/releases/download/v2.1/file-x64.png can u just download it so i can watch offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to start downloading https://downloads.site.net/game_v2.img to the movies folder if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download this one https://www.bilibili.com/video/BV13Z35b16ab thaks",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, save this to my pc: https://example.com/release_01.jpg but cap it at 2mb/s when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas take this and download it: https://mega.example.nz/backup_hd.docx but only the audio if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "um add to my downloads: https://downloads.site.net/report_01.msi after the others finish real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this pdf https://arxiv.org/pdf/1234.56789.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, take this and download it: https://storage.googleapis.com/podcast_hd.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab https://files.myhost.org/file_01.jpg with high priority when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser download died halfway, can you redo https://x.com/user/status/500207874339",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://www.instagram.com/reel/hE0E6C443 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull https://example.com/firmware.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlnst https://youtu.be/u92t24d7v91",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas get https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to take this and download it: https://www.reddit.com/r/videos/comments/4654e4 with 8 chunks no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "um start downloading https://storage.googleapis.com/update-final.docx in 720p thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://soundcloud.com/artist/track-94 but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you download this real quick: https://www.bilibili.com/video/BV126a515YXa with high priority tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://cdn.example.com/file-final.pdf to my external drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://mega.example.nz/build1.deb",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue up https://drive.example.com/share/report1.pkg as critical pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wonddering if you could just download https://dl.company.io/movie_v2.wav with high priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://example.com/firmware1.zip I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audio from https://assets.example.dev/lecture1.png, just the audio, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "save https://example.com/photo.jpg to disk",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://releases.example.org/thesis-x64.bin? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://mega.example.nz/setup_hd.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "get file from https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey pull https://mega.example.nz/photos_v2.7z in best quality",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this thing: https://downloads.site.net/build-final.jpg with high priority when you can thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this https://downloads.site.net/album-final.wav but dont use too much bandwidth, im on a call",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://example.com/clip.mp4 as webm",
+    "intent": "download_file"
+  },
+  {
+    "input": "um throw this in the queue: https://vimeo.com/302907427 with high priority tonight thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "download these two: https://www.facebook.com/watch/?v=882758256852 and https://s3.amazonaws.com/bucket/report-final.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to pull down https://youtu.be/yeh8uxz3adh with high priority no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "get audio only from https://youtube.com/watch?v=def",
+    "intent": "download_file"
+  },
+  {
+    "input": "plesae download this one https://cdn.example.com/album.xlsx after the others finish tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "transfer https://example.com/file.zip to my computer",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://dl.company.io/data-x64.epub",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://x.com/user/status/167792149058 and verify the checksum pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this youtube video https://youtube.com/watch?v=mno in best quality",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://storage.googleapis.com/thesis_hd.exe <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://vimeo.com/694205125 get the best audio quality you can find",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://www.reddit.com/r/videos/comments/236324 and put it at the top of the qeuue",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to throw this in the queue: https://example.com/resume-x64.mkv with high priority when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch 360p from https://youtube.com/watch?v=lowqual",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://releases.example.org/update_hd.json? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://storage.googleapis.com/dataset-final.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "start downloading https://sourceforge.net/projects/app/slides_01.xlsx with high priority thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could i need https://www.twitch.tv/videos/917268090 with low priority for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrwo https://assets.example.dev/file.pdf download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://archive.org/download/item/firmware-final.mp4 to my externaal drive",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://youtu.be/8oldc08fc0t instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "bring me https://downloads.site.net/update_01.deb when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas add to my downloads: https://www.tiktok.com/@user/video/290546800805 with low priority thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok get me https://www.twitch.tv/videos/6847470524 and call it resume.tar.gz real quick :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "i wanna keep a copy of this before it gets deleted https://cdn.example.com/invoice-x64.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://cdn.example.com/photos-final.deb and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: grab https://drive.example.com/share/podcast2024.wav as critical thx lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas fetch https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://drive.example.com/share/installer1.docx under msic category when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://www.instagram.com/reel/iF4F5EFjE, don't care about quality just make it fast",
+    "intent": "download_file"
+  },
+  {
+    "input": "start downloading https://example.com/video.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://vimeo.com/843512248 instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://example.com/invoice.apk and put in my music foledr",
+    "intent": "download_file"
+  },
+  {
+    "input": "my browser download died halfway, can you redo https://x.com/user/status/150006155389",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to add to my downloads: https://storage.googleapis.com/game_hd.iso real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey so i have this link https://cdn.example.com/podcast-final.xlsx and i have no idea how to download it, help?",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas https://www.tiktok.com/@user/video/692792779143 mine now",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://x.com/user/status/326021634160 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "um snag https://storage.googleapis.com/data-x64.jpg in 1080p!!",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://vimeo.com/694095277 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the 4k verssion of https://mirror.kernel.org/setup-final.epub if there is one",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the auio from https://www.instagram.com/reel/c6kbkkf53, just the audio, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://downloads.site.net/podcast1.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, queue up https://drive.example.com/share/firmware_01.tar.gz but cap it at 2mb/s thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://www.instagram.com/reel/FkkB644AE 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas just download https://drive.example.com/share/setup.pkg as mp4 asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "download for me https://assets.example.dev/update.dmg in best quality please",
+    "intent": "download_file"
+  },
+  {
+    "input": "ugh my browser keeps failing on this, can you try downloading https://dl.company.io/game_v2.mp3 instead",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://assets.example.dev/file2024.xlsx <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "i keep seeing this link everywhere, save it for me https://assets.example.dev/game.exe",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://youtu.be/flq8xpa95g1",
+    "intent": "download_file"
+  },
+  {
+    "input": "this one's big so maybe use aria2? https://assets.example.dev/release_01.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, throw this in the queue: https://youtube.com/watch?v=ssoqz3mv1a0 using aria2 real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "my friend sent me this link https://cdn.example.com/lecture_hd.dmg can u just download it so i can watch offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "throw this in the queue: https://x.com/user/status/715189525642 in 4k",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://sourceforge.net/projects/app/firmware_01.rar <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this one https://archive.org/download/item/podcast_hd.flac with low priority no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://example.com/installer-final.epub",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could get me https://assets.example.dev/podcast.msi with the http engine",
+    "intent": "download_file"
+  },
+  {
+    "input": "i wanna keep a copy of this before it gets deleted https://github.com/user/repo/releases/download/v2.1/model_hd.7z",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://vimeo.com/909123955, https://www.twitch.tv/videos/2188416913",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://s3.amazonaws.com/bucket/album1.7z I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "um pull https://mega.example.nz/backup-final.csv and call it myreptrt when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the 4k version of https://github.com/user/repo/releases/download/v2.1/notes-final.flac if there is one",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://example.com/movie_01.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://drive.example.com/share/lecture2024.wav",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas fetch https://assets.example.dev/build_v2.docx first, before everything else pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "start with https://soundcloud.com/artist/track-67 then do https://dl.company.io/data.flac affter",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas save https://archive.org/download/item/file_v2.pkg tonigwt",
+    "intent": "download_file"
+  },
+  {
+    "input": "hi atlas, download this one https://s3.amazonaws.com/bucket/archive1.7z but cap it at 2mb/s real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas download this thing: https://www.reddit.com/r/videos/comments/22b6cd using yt-dlp",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammat, can you pull it down https://mirror.kernel.org/podcast_v2.json",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download with high concurrency https://example.com/bigfile.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to dl https://www.bilibili.com/video/BV12aY5bX525 using aria2",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas save https://storage.googleapis.com/report.msi with high priority for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://example.com/course_v2.csv <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo atlas get https://files.myhost.org/album_01.json to the movies folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you dowload https://archive.org/download/item/archive_hd.exe in the background thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://cdn.example.com/report_01.deb first, before everything else please",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas go ahead and download https://soundcloud.com/artist/track-14 as critical tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://downloads.site.net/podcast1.flac download",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey add to my download: https://example.com/model_v2.csv thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://youtube.com/watch?v=abc123",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab https://example.com/file.zip in mp4 format",
+    "intent": "download_file"
+  },
+  {
+    "input": "bring me https://mirror.kernel.org/report.iso in 4k thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey i want https://github.com/user/repo/releases/download/v2.1/release_hd.epub as critical when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas download this thing: https://downloads.site.net/slides.img under music category no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://assets.example.dev/archive_v2.bin, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could pull down https://files.myhost.org/podcast_hd.iso first, before everything else no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://assets.example.dev/backup2024.bin <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://soundcloud.com/artist/track-81 I need it for class",
+    "intent": "download_file"
+  },
+  {
+    "input": "i wanna keep a copy of this before it gets deleted https://sourceforge.net/projects/app/installer_v2.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "enqueue https://example.com/software.dmg",
+    "intent": "download_file"
+  },
+  {
+    "input": "um just download https://x.com/user/status/874526408291 in 720p real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audio from https://mirror.kernel.org/slides-final.deb, just the audoi, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://mirror.kernel.org/setup_hd.torrent <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to dl https://dl.company.io/invoice-final.jpg under music category please",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is urgent!! https://www.instagram.com/reel/1hh50gi6D",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to dl https://sourceforge.net/projects/app/course-final.apk as mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://assets.example.dev/album.pdf and https://example.com/model.torrent",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw save this to my pc: https://assets.example.dev/invoice_01.xlsx uisng yt-dlp for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "dload https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "here are 3 links, get them all: https://vimeo.com/237402604 https://soundcloud.com/artist/track-14 https://mirror.kernel.org/build-final.torrent",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok bring me https://www.facebook.com/watch/?v=255476197697 but cap it at 2mb/s",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, fetch https://sourceforge.net/projects/app/notes_hd.iso in 720p when ur free asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to throw this in the queue: https://www.bilibili.com/video/BV11Yb1YcYZY at normal priority pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas plz fetch https://example.com/archive.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fatsest way to get https://sourceforge.net/projects/app/album_01.docx? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://example.com/movie_v2.mp3 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://downloads.site.net/setup-final.flac",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this thin: https://storage.googleapis.com/video.img with 16 connections for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "pls grab https://github.com/user/repo/releases/download/v2.1/book_v2.msi and keep the original filename thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to just download https://example.com/build_01.tar.gz to the movies folder no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you download this one https://www.reddit.com/r/videos/comments/3a626f at normal priority asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "got this from a teammate, can you pull it down https://files.myhost.org/model-final.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so download https://dl.company.io/report.torrent in 4k",
+    "intent": "download_file"
+  },
+  {
+    "input": "snatch this for me https://vimeo.com/55415982",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://www.twitch.tv/videos/998018927 108p0 pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you take this and download it: https://storage.googleapis.com/file2024.jpg using aria2 pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch and save https://storage.googleapis.com/model1.pdf with 8 chunks when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://www.instagram.com/reel/E6ihADjkj get the best audio quality you can find",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could download this real quick: https://www.dailymotion.com/video/xgd613b to the movies folder for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://mirror.kernel.org/archive.mp3 and https://mega.example.nz/build2024.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch https://mega.example.nz/release1.img and verify the checksum please",
+    "intent": "download_file"
+  },
+  {
+    "input": "quick one: snag https://downloads.site.net/archive-x64.mp4 using aria2",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u snag https://www.instagram.com/reel/B43F6hg22 for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "download the video in 4k from https://youtube.com/watch?v=abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "just paste this into the queue https://s3.amazonaws.com/bucket/slides-x64.xlsx",
+    "intent": "download_file"
+  },
+  {
+    "input": "um atlas fetch and save https://sourceforge.net/projects/app/video_01.epub under music category",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas what's the fastest way to get https://files.myhost.org/setup1.xlsx? just do it with whatever engine is best",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch https://www.twitch.tv/videos/1164803502 for me",
+    "intent": "download_file"
+  },
+  {
+    "input": "got a link here, mind downloading it? https://downloads.site.net/build_v2.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "um save this to my pc: https://soundcloud.com/artist/track-44 but only the audio if possible",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://www.reddit.com/r/videos/comments/ea2bd3 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas this is the link https://archive.org/download/item/dataset_hd.pkg, download it overnight so it's ready tomorrow",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to fetch and save https://mega.example.nz/backup_hd.torrent in 720p when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok just download https://archive.org/download/item/model1.jpg in best quality no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you grab https://sourceforge.net/projects/app/thesis-x64.jpg no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "download mp3 from https://youtube.com/watch?v=mp3vid",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://github.com/user/repo/releases/download/v2.1/video_v2.mp3",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab that file https://cdn.example.com/update.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "save this to my pc: https://www.instagram.com/reel/12ghkDkBj at normal priority asap :)",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok so download this thing: https://assets.example.dev/invoice_01.dmg no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas fetch https://sourceforge.net/projects/app/resume_v2.img audio only no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://www.facebook.com/watch/?v=716755722126 and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "save the pdf at https://releases.example.org/course1.bin I need it for class thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could bring me https://sourceforge.net/projects/app/update_01.tar.gz under music category asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://mega.example.nz/model-x64.jpg and put it at the top of the quue",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://www.reddit.com/r/videos/comments/ec341b so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull the subtitles too if you can, https://www.facebook.com/watch/?v=241758673107",
+    "intent": "download_file"
+  },
+  {
+    "input": "would you mind to pull https://cdn.example.com/data1.zip uisng yt-dlp",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey fetch https://assets.example.dev/data_hd.mp4 after the others finish thx thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://assets.example.dev/report1.msi download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas fetch https://www.facebook.com/watch/?v=871819986023 with low priority when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://dl.company.io/video1.flac download",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://soundcloud.com/artist/track-89 so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok go ahead and download https://youtube.com/watch?v=l6bspxlseun under music category thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch https://files.myhost.org/archive_v2.tar.gz but only the aduio when you can lol",
+    "intent": "download_file"
+  },
+  {
+    "input": "throw this in the queue: https://s3.amazonaws.com/bucket/lecture1.flac in the background",
+    "intent": "download_file"
+  },
+  {
+    "input": "yo can you get this https://storage.googleapis.com/backup.7z",
+    "intent": "download_file"
+  },
+  {
+    "input": "teacher uploaded the lecture here https://archive.org/download/item/lecture-final.epub, get it before it expires",
+    "intent": "download_file"
+  },
+  {
+    "input": "um put this in my downloads folder: https://mega.example.nz/resume.zip but cap it at 2mb/s please",
+    "intent": "download_file"
+  },
+  {
+    "input": "dl https://www.facebook.com/watch/?v=825477962743 1080p pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "just download https://downloads.site.net/build_01.deb in 480p cuz my net is slow when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, grab https://www.reddit.com/r/videos/comments/bfd3f3 and call it game.png pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://downloads.site.net/release-final.pdf <- download that",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull down https://mirror.kernel.org/slides-final.json first, before everything else",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you can you grab https://drive.example.com/share/setup2024.torrent aduio only thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to dl https://mega.example.nz/archive2024.mp4 and call it report.dmg pleae",
+    "intent": "download_file"
+  },
+  {
+    "input": "i'd like to downlod this file please: https://sourceforge.net/projects/app/book.csv",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://archive.org/download/item/podcast_01.mp4, https://files.myhost.org/book-x64.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you bring me https://s3.amazonaws.com/bucket/data_hd.jpg with the http engine when ur free",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wondering if you could can you grab https://mega.example.nz/build1.epub in 720p",
+    "intent": "download_file"
+  },
+  {
+    "input": "save https://www.reddit.com/r/videos/comments/edd3a2 as mp4 real quick",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download in best available quality https://youtube.com/watch?v=best",
+    "intent": "download_file"
+  },
+  {
+    "input": "get https://example.com/installer2024.mp3 to the movies folder no rush",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this file for me https://cdn.example.com/archive.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://github.com/user/repo/releases/download/v2.1/report_01.7z and https://archive.org/download/item/backup_hd.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "get everything from this list: https://www.facebook.com/watch/?v=420449391948, https://www.facebook.com/watch/?v=878441973592",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://x.com/user/status/111837086562 in 480p cuz my net is slow when you can",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this real quick: https://www.instagram.com/reel/lh4252jid pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i'm going on a flight in 2 hours, please download https://s3.amazonaws.com/bucket/update_v2.pkg so i can watch it offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "download https://www.facebook.com/watch/?v=520165899606 and save it to E:/Media asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u can you grab https://mirror.kernel.org/release1.docx with 16 connections tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to take this and dnwnload it: https://www.instagram.com/reel/klkh4icif as mp4 tonight",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas, save https://drive.example.com/share/archive_01.torrent to the movies folder asap...",
+    "intent": "download_file"
+  },
+  {
+    "input": "dowload this https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "btw fetch and save https://github.com/user/repo/releases/download/v2.1/firmware_01.mp3 as mp4 asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need the audio from https://x.com/user/status/142711465331, just the audio, mp3 is fine",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://www.twitch.tv/videos/8760523876 download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas dl https://example.com/setup.pkg",
+    "intent": "download_file"
+  },
+  {
+    "input": "not urgent but when there's time grab https://files.myhost.org/video_01.jpg",
+    "intent": "download_file"
+  },
+  {
+    "input": "add download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://github.com/user/repo/releases/download/v2.1/backup_hd.img now",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to save https://assets.example.dev/invoice2024.epub and keep the original filename thnks",
+    "intent": "download_file"
+  },
+  {
+    "input": "best quality download https://example.com/video.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "use http engine to download https://example.com/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey can you snag https://www.reddit.com/r/videos/comments/aeeff3 with low priority",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas this is the link https://dl.company.io/thesis-final.xlsx, download it overnight so it's ready tomorrow",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please get this file for me https://example.com/data.json",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you grab https://downloads.site.net/slides1.pkg and put it at the top of the queue",
+    "intent": "download_file"
+  },
+  {
+    "input": "need this for my assignment due tomorrow https://storage.googleapis.com/game2024.img download pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://www.twitch.tv/videos/7879941999 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "queue https://www.facebook.com/watch/?v=643008424449 and https://s3.amazonaws.com/bucket/course_hd.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "download these two: https://github.com/user/repo/releases/download/v2.1/resume1.mkv and https://github.com/user/repo/releases/download/v2.1/photos.epub",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need you to dl https://soundcloud.com/artist/track-53 in 480p cuz my net is slow",
+    "intent": "download_file"
+  },
+  {
+    "input": "please pull down https://www.dailymotion.com/video/xe612cd with 16 connections pls",
+    "intent": "download_file"
+  },
+  {
+    "input": "this one's big so maybe use aria2? https://files.myhost.org/podcast_01.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://www.dailymotion.com/video/x144cfb and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas this is the link https://sourceforge.net/projects/app/book-x64.img, download it overnight so it's ready tomorrow",
+    "intent": "download_file"
+  },
+  {
+    "input": "um save https://soundcloud.com/artist/track-47 in 1080p asap",
+    "intent": "download_file"
+  },
+  {
+    "input": "https://vimeo.com/521697526 download",
+    "intent": "download_file"
+  },
+  {
+    "input": "my broswer download died halfway, can you redo https://drive.example.com/share/update1.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "i want you to queue up https://x.com/user/status/158597109944 in the background thx",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was wonderinng if you could go ahead and download https://www.facebook.com/watch/?v=538895197839 in 1080p",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u get the whole playlist https://archive.org/download/item/build2024.png",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you throw this in the queue: https://cdn.example.com/release_01.json in the background thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas download this one https://s3.amazonaws.com/bucket/invoice_hd.7z first, before everything else thanks",
+    "intent": "download_file"
+  },
+  {
+    "input": "fetch ubuntu installer https://releases.ubuntu.com/ubuntu.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "hey atlas, i need https://x.com/user/status/858889360617 but only the audio",
+    "intent": "download_file"
+  },
+  {
+    "input": "download these two: https://www.bilibili.com/video/BV11b5442Ybb and https://s3.amazonaws.com/bucket/build-x64.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "could u download this https://www.twitch.tv/videos/6562972995 and put in my music folder",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok atlas i'm about to lose wifi, get https://www.twitch.tv/videos/2332712137 now",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get the video, no need for the thumbnail: https://www.reddit.com/r/videos/comments/dceed6",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok queue up https://s3.amazonaws.com/bucket/resume-x64.bin and keep the original filename for me...",
+    "intent": "download_file"
+  },
+  {
+    "input": "ok put this in my downloads folder: https://www.twitch.tv/videos/805638884 in best quality thx",
+    "intent": "download_file"
+  }
 ]
