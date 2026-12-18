@@ -13,7 +13,7 @@ export default function Layout() {
     listEngines()
       .then((data) => setEngines(data))
       .catch(() => {
-        // engines panel shows "None detected" on failure
+        // engines panel shows static list on failure
       })
   }, [])
 
@@ -23,7 +23,10 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen dot-grid-bg" style={{ backgroundColor: '#0a0f1e' }}>
+    <div
+      className="min-h-screen"
+      style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fdfaf4 100%)' }}
+    >
       <Sidebar
         engines={engines}
         storageUsedBytes={0}
@@ -31,8 +34,8 @@ export default function Layout() {
         bandwidthBytesPerSec={0}
         onOpenChat={() => setChatOpen(true)}
       />
-      {/* Main content area offset for sidebar */}
-      <div className="ml-[200px]">
+      {/* Main content area offset for 280px sidebar */}
+      <div style={{ marginLeft: 280 }}>
         <Outlet />
       </div>
       {chatOpen && (

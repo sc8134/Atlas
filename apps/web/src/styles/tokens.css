@@ -1,25 +1,128 @@
 /* Atlas design tokens */
 
 :root {
-  --color-bg-base: #0a0f1e;
-  --color-bg-surface: #0f172a;
-  --color-bg-card-from: #111827;
-  --color-bg-card-to: #0f1829;
-  --color-bg-elevated: #141e33;
-  --color-bg-sidebar: #070d1a;
-  --color-bg-inset: #0d1f3c;
-  --color-border: #1e3a5f;
-  --color-accent-amber: #f59e0b;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-green: #10b981;
-  --color-accent-red: #ef4444;
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #475569;
-  --color-text-dim: #334155;
+  /* Sidebar */
+  --sidebar-bg: #000000;
+  --nav-active-bg: rgba(245, 158, 11, 0.08);
+  --nav-active-strip: #f59e0b;
+  --nav-active-text: #f59e0b;
+  --nav-inactive-text: #94a3b8;
+  --section-label: #475569;
+  --engine-pill-bg: #0d0d0d;
+  --engine-pill-border: #1e293b;
+  --storage-track: #1e293b;
+  --storage-fill: rgba(245, 158, 11, 0.7);
+  --speed-value: #06b6d4;
+  --phase-badge-bg: #0d0d0d;
+  --phase-badge-border: #1e293b;
+  --user-avatar-bg: #1e293b;
+  --user-avatar-border: #334155;
+  --sidebar-bottom-divider: #1e293b;
+
+  /* Main content */
+  --main-bg: linear-gradient(180deg, #ffffff 0%, #fdfaf4 100%);
+  --topbar-bg: linear-gradient(180deg, #ffffff 0%, #fefcf8 100%);
+  --topbar-border: #e2e8f0;
+  --page-title: #0f172a;
+  --subtitle: #94a3b8;
+  --search-bg: #f8fafc;
+  --search-border: #e2e8f0;
+  --col-header: #cbd5e1;
+  --col-divider: #f1f5f9;
+  --warm-grid-line: rgba(245, 158, 11, 0.12);
+
+  /* Download row - Downloading */
+  --row-dl-bg: #fffbf0;
+  --row-dl-border: #fde68a;
+  --row-dl-strip: #f59e0b;
+  --row-dl-thumb-bg: #fef3c7;
+  --row-dl-thumb-border: #fde68a;
+  --row-dl-ext-text: #b45309;
+  --row-dl-filename: #1e293b;
+  --row-dl-domain: #94a3b8;
+  --row-dl-engine-pill-bg: #fef3c7;
+  --row-dl-engine-text: #92400e;
+  --row-dl-priority-bg: #fef3c7;
+  --row-dl-priority-border: #fde68a;
+  --row-dl-priority-text: #b45309;
+  --row-dl-track: rgba(253, 230, 138, 0.5);
+  --row-dl-speed: #b45309;
+  --row-dl-eta: #1e293b;
+  --row-dl-size: #1e293b;
+  --row-dl-btn-bg: #fef3c7;
+  --row-dl-btn-border: #fde68a;
+  --row-dl-btn-icon: #b45309;
+
+  /* Download row - Completed */
+  --row-done-bg: #f0fdf4;
+  --row-done-border: #bbf7d0;
+  --row-done-strip: #10b981;
+  --row-done-thumb-bg: #dcfce7;
+  --row-done-thumb-border: #bbf7d0;
+  --row-done-ext-text: #166534;
+  --row-done-filename: #166534;
+  --row-done-domain: #86efac;
+  --row-done-size: #166534;
+  --row-done-btn-bg: #dcfce7;
+  --row-done-btn-border: #bbf7d0;
+  --row-done-btn-icon: #166534;
+
+  /* Download row - Failed */
+  --row-fail-bg: #fff5f5;
+  --row-fail-border: #fecaca;
+  --row-fail-strip: #ef4444;
+  --row-fail-thumb-bg: #fee2e2;
+  --row-fail-thumb-border: #fecaca;
+  --row-fail-ext-text: #991b1b;
+  --row-fail-filename: #7f1d1d;
+  --row-fail-error: #ef4444;
+  --row-fail-size: #7f1d1d;
+  --row-fail-btn-bg: #fee2e2;
+  --row-fail-btn-border: #fecaca;
+  --row-fail-btn-text: #991b1b;
+
+  /* Download row - Queued/Pending */
+  --row-q-bg: #f8fafc;
+  --row-q-border: #e2e8f0;
+  --row-q-strip: #94a3b8;
+  --row-q-thumb-bg: #f1f5f9;
+  --row-q-thumb-border: #e2e8f0;
+  --row-q-ext-text: #64748b;
+  --row-q-filename: #64748b;
+  --row-q-domain: #94a3b8;
+  --row-q-size: #94a3b8;
+
+  /* Download row - Paused */
+  --row-pause-bg: #fffbf0;
+  --row-pause-border: #fde68a;
+  --row-pause-strip: #f59e0b;
+
+  /* Stat cards */
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+  --card-label: #94a3b8;
+  --stat-total: #0f172a;
+  --stat-bandwidth: #b45309;
+  --stat-success: #166534;
+  --stat-speed: #0369a1;
+
+  /* Status bar */
+  --statusbar-bg: #ffffff;
+  --statusbar-border: #e2e8f0;
+  --statusbar-label: #94a3b8;
+  --statusbar-downloading: #b45309;
+  --statusbar-speed: #b45309;
+  --statusbar-transferred: #0f172a;
+  --statusbar-completed: #166534;
+  --ai-dot: #10b981;
+  --build-badge-bg: #f8fafc;
+  --build-badge-border: #e2e8f0;
+  --build-badge-text: #b45309;
+  --statusbar-divider: #e2e8f0;
 }
 
-/* Dot-grid background */
+/* Dot-grid background (kept for internal use on sidebar) */
 .dot-grid-bg {
   background-color: var(--color-bg-base);
   background-image: radial-gradient(
@@ -66,6 +169,11 @@
   to { opacity: 1; }
 }
 
+@keyframes sparkle {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+
 .animate-fade-slide-up {
   animation: fadeSlideUp 0.25s ease-out forwards;
 }
@@ -74,8 +182,14 @@
   animation: fadeIn 0.15s ease-out forwards;
 }
 
+.btn-amber-glow {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 8px;
+}
+
 .btn-amber-glow:hover {
   animation: glowPulse 1.5s ease-in-out infinite;
+  filter: brightness(1.05);
 }
 
 .status-pulse-active {

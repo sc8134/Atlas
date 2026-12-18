@@ -47,6 +47,145 @@ function buildSubtitle(downloads: DownloadItem[]): string {
   return parts.length > 0 ? parts.join(', ') : 'No active downloads'
 }
 
+function formatSpeed(bps: number): string {
+  if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(1)} MB/s`
+  if (bps >= 1_000) return `${(bps / 1_000).toFixed(1)} KB/s`
+  return `${bps.toFixed(0)} B/s`
+}
+
+/* ---- Stat cards ---- */
+
+interface StatCardProps {
+  label: string
+  value: string
+  unit?: string
+  valueColor: string
+}
+
+function StatCard({ label, value, unit, valueColor }: StatCardProps) {
+  return (
+    <div
+      className="flex flex-col justify-between flex-1 min-w-0 px-4 py-3"
+      style={{
+        backgroundColor: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: 8,
+        boxShadow: '0 2px 10px rgba(0,0,0,0.07)',
+        height: 80,
+      }}
+    >
+      <span
+        style={{
+          color: '#94a3b8',
+          fontFamily: 'monospace',
+          fontSize: 9,
+          letterSpacing: '1px',
+          fontWeight: 600,
+          textTransform: 'uppercase' as const,
+        }}
+      >
+        {label}
+      </span>
+      <div className="flex items-baseline gap-1">
+        <span
+          style={{
+            color: valueColor,
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: 28,
+            fontWeight: 700,
+            lineHeight: 1,
+          }}
+        >
+          {value}
+        </span>
+        {unit && (
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>{unit}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---- Roadmap ---- */
+
+interface PhaseCardProps {
+  phase: string
+  title: string
+  status: string
+  state: 'done' | 'active' | 'planned'
+}
+
+const PHASE_THEMES = {
+  done: {
+    bg: '#f0fdf4',
+    border: '#bbf7d0',
+    label: '#10b981',
+    title: '#166534',
+    status: '#10b981',
+  },
+  active: {
+    bg: '#fffbf0',
+    border: '#fde68a',
+    label: '#b45309',
+    title: '#1e293b',
+    status: '#f59e0b',
+  },
+  planned: {
+    bg: '#f8fafc',
+    border: '#e2e8f0',
+    label: '#94a3b8',
+    title: '#64748b',
+    status: '#94a3b8',
+  },
+}
+
+function PhaseCard({ phase, title, status, state }: PhaseCardProps) {
+  const t = PHASE_THEMES[state]
+  return (
+    <div
+      className="flex-1 min-w-0 px-3 py-2 flex flex-col justify-between"
+      style={{
+        backgroundColor: t.bg,
+        border: `${state === 'active' ? '1.5' : '1'}px solid ${t.border}`,
+        borderRadius: 8,
+        height: 52,
+      }}
+    >
+      <span
+        style={{
+          color: t.label,
+          fontSize: 9,
+          letterSpacing: '1.5px',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          fontWeight: 600,
+          textTransform: 'uppercase' as const,
+        }}
+      >
+        {phase}
+      </span>
+      <div className="flex items-center justify-between">
+        <span style={{ color: t.title, fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 500 }}>
+          {title}
+        </span>
+        <span style={{ color: t.status, fontSize: 9, fontFamily: '"JetBrains Mono", monospace' }}>
+          {status}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+const ROADMAP_PHASES: PhaseCardProps[] = [
+  { phase: 'Phase 1', title: 'Core Engine', status: 'done', state: 'done' },
+  { phase: 'Phase 2', title: 'AI Agents', status: 'done', state: 'done' },
+  { phase: 'Phase 3', title: 'Atlas Beta', status: 'done', state: 'done' },
+  { phase: 'Phase 4', title: 'Atlas RC', status: 'active', state: 'active' },
+  { phase: 'Phase 5', title: 'Production', status: 'planned', state: 'planned' },
+  { phase: 'Phase 6', title: 'Atlas Cloud', status: 'planned', state: 'planned' },
+]
+
+/* ---- Main page ---- */
+
 export default function DownloadsPage() {
   const [downloads, setDownloads] = useState<DownloadItem[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -57,7 +196,7 @@ export default function DownloadsPage() {
   const [sseConnected, setSseConnected] = useState(false)
   const [serviceVersion, setServiceVersion] = useState('...')
 
-  // Legacy form state kept for test compatibility
+  /* Legacy form state kept for test compatibility */
   const [addUrl, setAddUrl] = useState('')
   const [addPriority] = useState<DownloadPriority>('normal')
   const [addFormat] = useState('')
@@ -78,19 +217,16 @@ export default function DownloadsPage() {
       })
   }, [statusFilter])
 
-  // Fetch service version once on mount
   useEffect(() => {
     fetchHealth()
       .then((h) => setServiceVersion(h.version))
       .catch(() => setServiceVersion('?'))
   }, [])
 
-  // Initial load and reload on filter change
   useEffect(() => {
     load()
   }, [load])
 
-  // SSE connection for real-time progress
   useEffect(() => {
     if (typeof EventSource === 'undefined') return
 
@@ -109,14 +245,18 @@ export default function DownloadsPage() {
             prev.map((d) => {
               if (d.download_id !== progress.download_id) return d
               const total = d.total_bytes ?? null
-              const received = total ? Math.round((progress.percent / 100) * total) : d.received_bytes
+              const received = total
+                ? Math.round((progress.percent / 100) * total)
+                : d.received_bytes
               return {
                 ...d,
                 status: progress.status,
                 received_bytes: received,
                 speed_bytes_per_second: progress.speed_bps,
                 eta_seconds: progress.eta_seconds,
-                ...(progress.filename && progress.filename !== d.filename ? { filename: progress.filename } : {}),
+                ...(progress.filename && progress.filename !== d.filename
+                  ? { filename: progress.filename }
+                  : {}),
               }
             }),
           )
@@ -140,7 +280,6 @@ export default function DownloadsPage() {
     }
   }, [])
 
-  // Fallback polling when SSE is not connected and there are active downloads
   useEffect(() => {
     if (sseConnected) return
     const hasActive = downloads.some((d) => isActiveStatus(d.status))
@@ -194,7 +333,6 @@ export default function DownloadsPage() {
     } catch (err) {
       const msg = err instanceof AtlasApiError ? err.message : 'Action failed'
       setError(msg)
-      // auto-clear after 5 seconds
       setTimeout(() => setError((prev) => (prev === msg ? null : prev)), 5000)
     }
   }
@@ -207,6 +345,15 @@ export default function DownloadsPage() {
 
   const subtitle = buildSubtitle(downloads)
 
+  /* Computed stat card values */
+  const totalCount = downloads.length
+  const totalBandwidth = downloads
+    .filter((d) => d.status === 'downloading')
+    .reduce((sum, d) => sum + d.speed_bytes_per_second, 0)
+  const successCount = downloads.filter((d) => d.status === 'completed').length
+  const liveSpeed = totalBandwidth
+  const agentCount = 6
+
   return (
     <>
       <TopBar
@@ -218,22 +365,61 @@ export default function DownloadsPage() {
       />
 
       <main
-        className="pt-20 pb-20 px-6 min-h-screen page-fade"
-        style={{ backgroundColor: 'transparent' }}
+        className="page-fade"
+        style={{
+          paddingTop: 64,
+          paddingBottom: 60,
+          paddingLeft: 24,
+          paddingRight: 24,
+          minHeight: '100vh',
+          background: 'transparent',
+        }}
       >
-        <div className="mb-4">
+        {/* Stat cards row */}
+        <div className="flex gap-3 mt-4 mb-4">
+          <StatCard label="Total" value={String(totalCount)} valueColor="#0f172a" />
+          <StatCard
+            label="Bandwidth"
+            value={formatSpeed(totalBandwidth)}
+            valueColor="#b45309"
+          />
+          <StatCard label="Success" value={String(successCount)} valueColor="#166534" />
+          <StatCard
+            label="Speed"
+            value={formatSpeed(liveSpeed)}
+            valueColor="#0369a1"
+          />
+          <StatCard label="Agents" value={String(agentCount)} valueColor="#0f172a" />
+        </div>
+
+        {/* Filter tabs */}
+        <div className="mb-3">
           <FilterTabs active={statusFilter} onChange={setStatusFilter} />
         </div>
 
+        {/* Error banner */}
         {error && (
           <div
             className="rounded-lg border p-3 text-sm mb-4 flex items-center justify-between gap-3"
-            style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: '#ef4444', color: '#ef4444' }}
+            style={{
+              backgroundColor: 'rgba(254,202,202,0.3)',
+              borderColor: '#fecaca',
+              color: '#991b1b',
+            }}
           >
             <span>{error}</span>
             <button
               onClick={() => setError(null)}
-              style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', lineHeight: 1, padding: '0 4px', flexShrink: 0 }}
+              style={{
+                color: '#991b1b',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '16px',
+                lineHeight: 1,
+                padding: '0 4px',
+                flexShrink: 0,
+              }}
               aria-label="Dismiss"
               title="Dismiss"
             >
@@ -245,26 +431,51 @@ export default function DownloadsPage() {
         {addError && (
           <div
             className="rounded-lg border p-3 text-sm mb-4"
-            style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: '#ef4444', color: '#ef4444' }}
+            style={{
+              backgroundColor: 'rgba(254,202,202,0.3)',
+              borderColor: '#fecaca',
+              color: '#991b1b',
+            }}
           >
             {addError}
           </div>
         )}
 
+        {/* Download list */}
         {loading ? (
-          <p style={{ color: '#475569' }}>Loading...</p>
+          <p style={{ color: '#94a3b8' }}>Loading...</p>
         ) : visibleDownloads.length === 0 ? (
           <EmptyState
             hasFilter={!!statusFilter || !!searchQuery}
             onNewDownload={() => setShowModal(true)}
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {visibleDownloads.map((item) => (
               <DownloadRow key={item.download_id} item={item} onAction={handleAction} />
             ))}
           </ul>
         )}
+
+        {/* Roadmap section */}
+        <div className="mt-8 mb-2">
+          <h2
+            style={{
+              color: '#0f172a',
+              fontFamily: 'Inter, system-ui, sans-serif',
+              fontWeight: 800,
+              fontSize: 14,
+              marginBottom: 8,
+            }}
+          >
+            Roadmap
+          </h2>
+          <div className="flex gap-2">
+            {ROADMAP_PHASES.map((p) => (
+              <PhaseCard key={p.phase} {...p} />
+            ))}
+          </div>
+        </div>
 
         {/* Legacy hidden form for test compatibility */}
         <form onSubmit={handleLegacyAdd} className="hidden" aria-hidden="true">
@@ -279,8 +490,17 @@ export default function DownloadsPage() {
         </form>
 
         {downloads.map((item) => {
-          const pct = item.total_bytes ? Math.round((item.received_bytes / item.total_bytes) * 100) : null
-          return <LegacyProgressBar key={`pb-${item.download_id}`} status={item.status} pct={pct} />
+          const pct =
+            item.total_bytes
+              ? Math.round((item.received_bytes / item.total_bytes) * 100)
+              : null
+          return (
+            <LegacyProgressBar
+              key={`pb-${item.download_id}`}
+              status={item.status}
+              pct={pct}
+            />
+          )
         })}
       </main>
 
@@ -305,26 +525,49 @@ function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="relative mb-6">
-        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="45" fill="none" stroke="#1e3a5f" strokeWidth="1.5" />
-          <ellipse cx="60" cy="60" rx="45" ry="18" fill="none" stroke="#1e3a5f" strokeWidth="1" />
-          <line x1="60" y1="15" x2="60" y2="105" stroke="#1e3a5f" strokeWidth="1" />
-          <ellipse cx="60" cy="60" rx="28" ry="45" fill="none" stroke="#1e3a5f" strokeWidth="1" />
-          <ellipse cx="60" cy="60" rx="52" ry="18" fill="none" stroke="#f59e0b" strokeWidth="1.5" opacity="0.4" transform="rotate(-20 60 60)" />
-          <text x="60" y="68" textAnchor="middle" fontFamily='"Space Grotesk", sans-serif' fontWeight="700" fontSize="28" fill="#1e3a5f">A</text>
+        <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="1.5" />
+          <ellipse cx="40" cy="40" rx="30" ry="12" fill="none" stroke="#e2e8f0" strokeWidth="1" />
+          <ellipse
+            cx="40"
+            cy="40"
+            rx="34"
+            ry="12"
+            fill="none"
+            stroke="#f59e0b"
+            strokeWidth="1.5"
+            opacity="0.4"
+            transform="rotate(-20 40 40)"
+          />
+          <text
+            x="40"
+            y="46"
+            textAnchor="middle"
+            fontFamily="'Inter', sans-serif"
+            fontWeight="800"
+            fontSize="20"
+            fill="#cbd5e1"
+          >
+            A
+          </text>
         </svg>
       </div>
-      <p className="text-lg font-semibold mb-1" style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
+      <p
+        className="text-lg font-semibold mb-1"
+        style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 }}
+      >
         {hasFilter ? 'No downloads match' : 'No downloads yet'}
       </p>
-      <p className="text-sm mb-6" style={{ color: '#475569' }}>
-        {hasFilter ? 'Try changing the filter or search query' : 'Start by adding a URL to download'}
+      <p className="text-sm mb-6" style={{ color: '#94a3b8' }}>
+        {hasFilter
+          ? 'Try changing the filter or search query'
+          : 'Start by adding a URL to download'}
       </p>
       {!hasFilter && (
         <button
           onClick={onNewDownload}
           className="px-5 py-2 rounded-lg text-sm font-semibold btn-amber-glow transition-all"
-          style={{ backgroundColor: '#f59e0b', color: '#0a0f1e' }}
+          style={{ color: '#ffffff' }}
         >
           + New Download
         </button>

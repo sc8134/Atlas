@@ -21,39 +21,99 @@ function formatGB(bytes: number): string {
   return (bytes / 1_073_741_824).toFixed(2)
 }
 
+const LABEL_STYLE: React.CSSProperties = {
+  color: '#94a3b8',
+  fontFamily: 'monospace',
+  fontSize: 9,
+  letterSpacing: '1.5px',
+  fontWeight: 600,
+  textTransform: 'uppercase' as const,
+}
+
+const VALUE_STYLE_BASE: React.CSSProperties = {
+  fontFamily: '"JetBrains Mono", monospace',
+  fontWeight: 700,
+  fontSize: 15,
+  lineHeight: 1,
+}
+
 export default function StatusBar({ downloads, version }: StatusBarProps) {
   const activeDownloads = downloads.filter((d) => d.status === 'downloading')
   const completedToday = downloads.filter((d) => d.status === 'completed')
-
   const totalSpeedBps = activeDownloads.reduce((sum, d) => sum + d.speed_bytes_per_second, 0)
-
   const downloadedTodayBytes = downloads
     .filter((d) => d.status === 'completed')
     .reduce((sum, d) => sum + (d.total_bytes ?? d.received_bytes), 0)
 
   return (
     <footer
-      className="fixed bottom-0 left-[200px] right-0 h-16 flex items-center px-6 gap-0 z-20 border-t"
-      style={{ backgroundColor: '#070d1a', borderColor: '#1e3a5f' }}
+      className="fixed right-0 z-20 flex items-center border-t"
+      style={{
+        left: 280,
+        bottom: 0,
+        height: 60,
+        backgroundColor: '#ffffff',
+        borderColor: '#e2e8f0',
+        paddingLeft: 24,
+        paddingRight: 24,
+      }}
     >
-      <Stat label="DOWNLOADING" value={String(activeDownloads.length)} sublabel="active" valueColor="#06b6d4" />
+      <StatCell
+        label="DOWNLOADING"
+        value={String(activeDownloads.length)}
+        sublabel="active"
+        valueColor="#b45309"
+      />
       <Divider />
-      <Stat
+      <StatCell
         label="TOTAL SPEED"
         value={formatSpeed(totalSpeedBps)}
         sublabel={speedUnit(totalSpeedBps)}
-        valueColor="#f59e0b"
+        valueColor="#b45309"
       />
       <Divider />
-      <Stat label="DOWNLOADED TODAY" value={formatGB(downloadedTodayBytes)} sublabel="GB" valueColor="#f1f5f9" />
+      <StatCell
+        label="TRANSFERRED"
+        value={formatGB(downloadedTodayBytes)}
+        sublabel="GB"
+        valueColor="#0f172a"
+      />
       <Divider />
-      <Stat label="COMPLETED TODAY" value={String(completedToday.length)} sublabel="files" valueColor="#10b981" />
+      <StatCell
+        label="COMPLETED"
+        value={String(completedToday.length)}
+        sublabel="files"
+        valueColor="#166534"
+      />
+      <Divider />
+
+      {/* AI dot */}
+      <div className="flex items-center gap-1.5 px-4">
+        <span
+          className="w-1.5 h-1.5 rounded-full status-pulse-active shrink-0"
+          style={{ backgroundColor: '#10b981' }}
+        />
+        <span style={{ ...LABEL_STYLE, letterSpacing: '0.5px', fontSize: 10 }}>AI</span>
+      </div>
 
       <div className="flex-1" />
 
+      {/* Build badge */}
+      <div
+        className="flex items-center gap-2 px-3 py-1 rounded"
+        style={{
+          backgroundColor: '#f8fafc',
+          border: '1px solid #e2e8f0',
+        }}
+      >
+        <span style={{ ...LABEL_STYLE, letterSpacing: '0.5px', fontSize: 10, color: '#b45309' }}>
+          Phase 4 Atlas RC
+        </span>
+      </div>
+
       <span
-        className="text-[10px]"
-        style={{ color: '#334155', fontFamily: '"JetBrains Mono", monospace' }}
+        className="ml-3 text-[10px]"
+        style={{ color: '#94a3b8', fontFamily: '"JetBrains Mono", monospace' }}
       >
         v{version}
       </span>
@@ -61,7 +121,7 @@ export default function StatusBar({ downloads, version }: StatusBarProps) {
   )
 }
 
-function Stat({
+function StatCell({
   label,
   value,
   sublabel,
@@ -73,18 +133,11 @@ function Stat({
   valueColor: string
 }) {
   return (
-    <div className="flex flex-col items-start px-5 py-2">
-      <span className="text-[9px] font-semibold tracking-widest" style={{ color: '#475569' }}>
-        {label}
-      </span>
-      <div className="flex items-baseline gap-1">
-        <span
-          className="text-lg font-bold leading-none"
-          style={{ color: valueColor, fontFamily: '"JetBrains Mono", monospace' }}
-        >
-          {value}
-        </span>
-        <span className="text-[10px]" style={{ color: '#475569' }}>{sublabel}</span>
+    <div className="flex flex-col items-start px-4 py-2">
+      <span style={LABEL_STYLE}>{label}</span>
+      <div className="flex items-baseline gap-1 mt-0.5">
+        <span style={{ ...VALUE_STYLE_BASE, color: valueColor }}>{value}</span>
+        <span style={{ color: '#94a3b8', fontSize: 10 }}>{sublabel}</span>
       </div>
     </div>
   )
@@ -92,6 +145,9 @@ function Stat({
 
 function Divider() {
   return (
-    <div className="self-stretch w-px my-3" style={{ backgroundColor: '#1e3a5f' }} />
+    <div
+      className="self-stretch w-px my-3"
+      style={{ backgroundColor: '#e2e8f0' }}
+    />
   )
 }
