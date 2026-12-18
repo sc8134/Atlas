@@ -1,6 +1,6 @@
 [project]
 name = "atlas-ai"
-version = "0.5.0"
+version = "0.6.0"
 description = "Atlas AI, an AI powered universal download platform."
 requires-python = ">=3.12"
 dependencies = [

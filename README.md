@@ -17,10 +17,6 @@ Built by Sagar Roka Chhetri
 
 ---
 
-
-
----
-
 ## What is Atlas
 
 Atlas is a download platform that combines a smart download engine, a multi-engine architecture, and a clean desktop interface into a single packaged application. The name comes from the Greek Titan who carries the world, and from the atlas book, a structured collection of everything mapped and known. That is exactly what Atlas does for your downloads: it carries the load and keeps everything organized.
@@ -29,29 +25,46 @@ You paste a URL. Atlas figures out the best way to get it, picks the right engin
 
 ---
 
+## What's New in v0.6.0
+
+**Complete UI redesign.** The interface has been rebuilt from scratch with a new design language:
+
+- **Sidebar** — 280px pure black panel with a gold gradient border, engine status pills, live speed sparkline, Phase 4 build badge, and a user block showing your initials.
+- **Download rows** — each row is fully color-coded by status. Downloading rows are amber-tinted, completed rows are green, failed rows are red, queued rows are slate. Every row has a thumbnail slot, left-edge status strip, engine pill, priority badge, and JetBrains Mono numeric data.
+- **Stat cards** — five summary cards (Total, Bandwidth, Success, Speed, Agents) displayed above the download list in a single row.
+- **Roadmap section** — six phase cards (Phase 1 through 6) below the list, color-coded done/active/planned.
+- **Status bar** — white bottom bar with five live stats, an AI health dot, and a build badge.
+- **Top bar** — white gradient header with Inter 800 title, warm search input, and an amber New Download button.
+- **Settings page** — centered two-column layout with white cards, amber toggles, and light inputs.
+- **Status page** — white card system matching the new light design.
+
+---
+
 ## Interface
 
-The interface is built around a cartographic dark design language. Deep navy backgrounds, amber accents for active state and controls, cyan for live data like speed and progress, and JetBrains Mono for all numeric readouts. Every download is a row with a colored left-edge strip that tells you its status before you read a word.
+The interface runs on a warm-grey background (`#f0f2f5`) with white card surfaces that lift cleanly off the page. The sidebar remains pure black with a gold gradient border — a premium dark panel anchoring the left edge. Amber (`#f59e0b`) is used for active state, controls, and downloading status. Green (`#10b981`) for completed. Red (`#ef4444`) for failed. Cyan (`#06b6d4`) for live speed data. JetBrains Mono is used exclusively for all numeric readouts.
 
-The app runs as a native desktop window powered by WebView2, the same engine behind Microsoft Edge, with a system tray icon that keeps it alive even after you close the window.
+The app runs as a native desktop window powered by WebView2, with a system tray icon that keeps it alive after the window is closed.
 
 ---
 
 ## Core Features
 
-**Smart engine selection.** Atlas looks at your URL and picks the right tool automatically. YouTube and media sites go through yt-dlp. Large HTTP files and torrents go through aria2 with up to 16 parallel connections. General HTTP downloads use the built-in streaming engine. Custom and unsupported sources route through MY-DL.
+**Smart engine selection.** Atlas looks at your URL and picks the right tool automatically. YouTube and media sites go through yt-dlp. Large HTTP files and torrents go through aria2 with up to 16 parallel connections. General HTTP downloads use the built-in streaming engine. Custom sources route through MY-DL.
 
-**Parallel chunk downloads.** Large files are split into chunks and downloaded simultaneously across multiple connections. If the connection drops, Atlas resumes from the last verified chunk, not from the beginning.
+**Parallel chunk downloads.** Large files are split into chunks and downloaded simultaneously. If the connection drops, Atlas resumes from the last verified chunk.
 
-**Automatic retry.** Failed connections retry with exponential backoff and jitter. Atlas tracks retry history per download so you can see exactly what happened and when.
+**Automatic retry.** Failed connections retry with exponential backoff and jitter. Atlas tracks retry history per download.
 
-**File verification.** Every completed download is verified by SHA-256 and MD5 checksum and file size. Partial or corrupted files are detected before they reach your library.
+**File verification.** Every completed download is verified by SHA-256 and MD5 checksum and file size.
 
-**Bandwidth control.** Set global or per-download speed limits using a token bucket rate limiter. The sidebar shows your live total bandwidth at all times.
+**Bandwidth control.** Set global or per-download speed limits. The sidebar shows live total bandwidth at all times.
 
-**Smart storage.** Downloads are organized into category folders automatically based on file type: Videos, Music, Documents, Software, Images, Archives, Torrents. Duplicate detection prevents the same file from being downloaded twice.
+**Smart storage.** Downloads are organized into category folders automatically: Videos, Music, Documents, Software, Images, Archives, Torrents.
 
-**Priority queue.** Four priority levels (Low, Normal, High, Critical) with configurable concurrency. The queue persists across service restarts so nothing is lost if you reboot.
+**Priority queue.** Four priority levels (Low, Normal, High, Critical) with configurable concurrency. The queue persists across service restarts.
+
+**AI Chat.** Ask Atlas to queue downloads, check status, pause or resume, or answer questions about your library. The AI Chat panel slides in from the right.
 
 ---
 
@@ -72,15 +85,15 @@ Atlas is a single PyInstaller packaged executable that runs three things togethe
 
 ```
 atlas-service.exe
-  FastAPI service (127.0.0.1, dynamic port, bearer token auth)
+  FastAPI service (127.0.0.1, dynamic port, session cookie auth)
   React frontend (served at /ui, bundled inside the exe)
   pystray tray (system tray icon, keeps service alive)
   pywebview window (native desktop window via WebView2)
 ```
 
-The service follows Clean Architecture with four strict layers: Domain (entities and ports), Application (use cases), Infrastructure (engines, repositories, storage), and API (routes and schemas). No business logic lives in the API layer. No hardcoded values anywhere.
+The service follows Clean Architecture with four strict layers: Domain, Application, Infrastructure, and API. No business logic lives in the API layer.
 
-The frontend is React 18 with TypeScript and Vite, built to static files and bundled into the exe. All fonts (Space Grotesk, Inter, JetBrains Mono) are bundled so the UI works fully offline inside the WebView2 window.
+The frontend is React 18 with TypeScript, Vite, and Tailwind CSS. All fonts (Space Grotesk, Inter, JetBrains Mono) are bundled so the UI works fully offline inside the WebView2 window.
 
 For a full architecture description see `docs/architecture.md`.
 
@@ -90,11 +103,11 @@ For a full architecture description see `docs/architecture.md`.
 
 ### Run from the release
 
-1. Download `Atlas-AI-v0.2.0-windows-x64.zip` from the [Releases](https://github.com/sc8134/Atlas/releases) page.
+1. Download `Atlas-AI-v0.6.0-windows-x64.zip` from the [Releases](https://github.com/sc8134/Atlas/releases) page.
 2. Extract `atlas-service.exe` to any folder.
 3. Run `atlas-service.exe`.
 
-The Atlas window opens automatically. The tray icon appears in your system tray. Downloads continue running if you close the window.
+The Atlas window opens automatically. The tray icon appears in your system tray.
 
 **Requirements:** Windows 10 or later. WebView2 runtime is included in Windows 11 and in any machine with Microsoft Edge installed.
 
@@ -126,8 +139,6 @@ cd ..\..
 .venv\Scripts\python.exe scripts\train_nlp.py
 ```
 
-This loads the six intent datasets, trains the scikit-learn classifier, and saves the model to `packages/ai-core/atlas_ai/nlp/model/intent_classifier.joblib`. The model file is not committed to git; it is a build artifact you regenerate from the datasets.
-
 **Step 4. Package the exe**
 
 ```powershell
@@ -145,8 +156,6 @@ Start the service directly from the venv without packaging:
 ```powershell
 .venv\Scripts\python.exe -m atlas_service
 ```
-
-The service applies migrations, writes its descriptor and bearer token to `%LOCALAPPDATA%\AtlasAI\service.json`, starts the tray, and opens the WebView2 window.
 
 ---
 
@@ -166,24 +175,24 @@ database/
   migrations/       Alembic migration revisions
 
 datasets/
-  greetings.json          Training examples for greet intent
-  download_commands.json  Training examples for download_file intent
-  media_commands.json     Training examples for media_action intent
-  search_commands.json    Training examples for search_content intent
-  system_commands.json    Training examples for system_control intent
-  troubleshooting_commands.json  Training examples for troubleshoot intent
+  greetings.json
+  download_commands.json
+  media_commands.json
+  search_commands.json
+  system_commands.json
+  troubleshooting_commands.json
 
 docs/
-  architecture.md   Layer diagram and dependency rules
-  open-points.md    Decisions deferred to future phases
+  architecture.md
+  open-points.md
   validation/       Per-phase validation reports
   images/           Logo and screenshots
 
 scripts/
   atlas-service.spec    PyInstaller build spec
-  train_nlp.py          Trains the intent classifier and saves the model
+  train_nlp.py          Trains the intent classifier
   smoke_service.py      Socket-level smoke check
-  validate.ps1          Full validation loop (pytest, mypy, ruff, build)
+  validate.ps1          Full validation loop
 
 tests/              Python unit and integration tests
 ```
@@ -198,7 +207,17 @@ Run the full validation loop from the repo root:
 .\scripts\validate.ps1
 ```
 
-This runs Alembic migrations against a temporary database, pytest (121 tests), mypy, ruff, the service socket smoke check, and the frontend typecheck, lint, Vitest, and production build. Results are written to `docs/validation/`.
+This runs Alembic migrations, pytest, mypy, ruff, the service smoke check, and the frontend typecheck, lint, Vitest, and production build.
+
+Frontend only:
+
+```powershell
+cd apps\web
+npx tsc --noEmit       # TypeScript
+npm run build          # Vite production build
+npx eslint src --ext ts,tsx --max-warnings 0
+npx vitest run         # 46 tests
+```
 
 ---
 
@@ -209,7 +228,7 @@ This runs Alembic migrations against a temporary database, pytest (121 tests), m
 | 1 | Foundation: FastAPI service, SQLite, pywebview window, pystray tray, React UI | Done |
 | 2 | MY-Engine download core: queue, chunks, retries, verification, bandwidth, storage, yt-dlp, aria2 | Done |
 | 3 | AI Core: NLP engine, intent classifier, knowledge base, memory layer, conversation layer, AI Chat panel | Done |
-| 4 | Agent Framework: Download, Search, Media, Browser, System, Verification agents | Planned |
+| 4 | Atlas RC: Agent Framework, approved UI redesign, status-driven row colors, stat cards, roadmap section | Active |
 | 5 | Media Ecosystem: FFmpeg integration, media library, player, thumbnails, metadata | Planned |
 | 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard, team features | Planned |
 
