@@ -102,7 +102,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="pt-20 pb-20 px-6 page-fade">
+    <div className="pt-20 pb-20 px-6 page-fade flex flex-col items-center">
+      <div className="w-full max-w-2xl">
       <div className="mb-6">
         <h1
           className="text-xl"
@@ -144,7 +145,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="space-y-6 max-w-lg">
+      <form onSubmit={handleSave} className="space-y-6 w-full">
         <Section title="Downloads">
           <Field label="Download directory">
             <AtlasInput
@@ -280,6 +281,7 @@ export default function SettingsPage() {
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </form>
+      </div>
     </div>
   )
 }
