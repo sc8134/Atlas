@@ -3294,5 +3294,473 @@
   {
     "input": "pls grab a thumbnail from stream.ts thanks",
     "intent": "media_action"
+  },
+  {
+    "input": "can you convert this to mp3 for me? https://www.youtube.com/watch?v=song",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want just the audio from this video https://www.youtube.com/watch?v=audio",
+    "intent": "media_action"
+  },
+  {
+    "input": "make this 1080p please https://example.com/video.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "compress this video a bit https://example.com/large.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "extract the soundtrack from this https://www.youtube.com/watch?v=movie",
+    "intent": "media_action"
+  },
+  {
+    "input": "download this in the best quality you can https://www.youtube.com/watch?v=best",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want 4k if possible https://www.youtube.com/watch?v=hd",
+    "intent": "media_action"
+  },
+  {
+    "input": "just audio is fine https://www.youtube.com/watch?v=justaud",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas convert this mkv to mp4 for me",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you trim this video to just the first 5 minutes",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in 720p not 4k",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this as an mp3 for my phone https://soundcloud.com/artist/track",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas strip the audio from this video https://example.com/vid.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you make this smaller file size wise https://example.com/bigvideo.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this video at 480p to save space https://www.youtube.com/watch?v=lowq",
+    "intent": "media_action"
+  },
+  {
+    "input": "convert this to aac format https://example.com/audio.wav",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need an mp3 version of this youtube video https://youtu.be/music",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this in flac quality https://www.youtube.com/watch?v=flac",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this video webm format please",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want this converted to gif format https://example.com/clip.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please rip the audio from this podcast https://www.youtube.com/watch?v=podcast",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in the smallest file size possible https://www.youtube.com/watch?v=small",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in ogg format for linux",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you convert this wav to mp3 https://example.com/sound.wav",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in m4a format https://www.youtube.com/watch?v=m4a",
+    "intent": "media_action"
+  },
+  {
+    "input": "get me only the audio track from this vimeo video https://vimeo.com/999",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want to extract audio only, no video https://www.youtube.com/watch?v=extract",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this in 2160p 4k https://www.youtube.com/watch?v=4kres",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download at 1440p https://www.youtube.com/watch?v=1440",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this video at the highest bitrate https://www.youtube.com/watch?v=bitrate",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want 60fps version if available https://www.youtube.com/watch?v=60fps",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this hdr version https://www.youtube.com/watch?v=hdr",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get the best available format https://www.youtube.com/watch?v=bestfmt",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want to convert this to mp3 at 320kbps https://www.youtube.com/watch?v=320k",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this audio at 128kbps to save space https://soundcloud.com/track",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and convert to aac https://www.youtube.com/watch?v=aac",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get this in mp4 not webm https://www.youtube.com/watch?v=mp4only",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in h264 format please https://www.youtube.com/watch?v=h264",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in h265 to save storage https://www.youtube.com/watch?v=h265",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get the audio only version and make it mp3 https://youtu.be/mp3only",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this video muted actually just the audio https://www.youtube.com/watch?v=muted",
+    "intent": "media_action"
+  },
+  {
+    "input": "get me a low quality version of this, 360p is fine https://youtu.be/lo",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please pull the audio off this for my podcast research https://youtu.be/research",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and compress it to under 100mb https://example.com/huge.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in mov format for editing https://example.com/clip.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in avi format please https://example.com/video.mkv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please rip this youtube music video audio only https://www.youtube.com/watch?v=mv",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get the highest quality audio separate from video https://www.youtube.com/watch?v=hiaud",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas make this into an mp3 file",
+    "intent": "media_action"
+  },
+  {
+    "input": "i want to convert this to something my phone can play",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need the audio ripped from this video for a mix",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this as a wav file https://www.youtube.com/watch?v=wav",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get the stereo audio version https://www.youtube.com/watch?v=stereo",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in the best available video quality please https://youtu.be/bestv",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this video at exactly 1080p 30fps https://www.youtube.com/watch?v=exact",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and convert to mkv https://example.com/vid.avi",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get this but re-encode to h265 https://www.youtube.com/watch?v=reencode",
+    "intent": "media_action"
+  },
+  {
+    "input": "get just the audio stream from this video",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this video downloaded without subtitles",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this with subtitles embedded https://www.youtube.com/watch?v=subs",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in 4k but only if it does not take forever",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in the smallest format possible, storage is tight https://youtu.be/tight",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please convert this for me to work on mobile",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this in m4v format https://itunes.apple.com/example",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need an audio-only version of this lecture https://www.youtube.com/watch?v=lecture",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this video at the resolution it was uploaded at https://youtu.be/native",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get the best 1080p version of this https://www.youtube.com/watch?v=best1080",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and extract chapter 2 audio",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this song downloaded as mp3 and tagged properly https://youtu.be/song",
+    "intent": "media_action"
+  },
+  {
+    "input": "get me this in opus format https://www.youtube.com/watch?v=opus",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please transcode this to something smaller https://example.com/raw.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this as a voice memo compatible format https://www.youtube.com/watch?v=voicememo",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in a format my tv can play",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this video with the highest audio quality possible https://youtu.be/hiaudq",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get this but do not re-encode, keep the original codec",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get the chapters as individual mp3 files https://www.youtube.com/watch?v=chapters",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in the best format for discord upload https://youtu.be/discord",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this video compressed enough for email attachment https://example.com/large.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download and extract the audio as flac https://www.youtube.com/watch?v=flacaud",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this in a format that works in vlc",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in the best format for a powerpoint https://youtu.be/ppt",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this youtube playlist as mp3 files https://www.youtube.com/playlist?list=PLaudio",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download this and normalize the audio",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this as a podcast compatible mp3 https://www.youtube.com/watch?v=pod",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download this and remove the letterboxing",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in portrait mode if possible https://www.tiktok.com/@user/video/example",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want to convert a video i already have to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you get this soundcloud track as a flac https://soundcloud.com/artist/track2",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in 720p 60fps https://www.youtube.com/watch?v=72060",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in the native resolution https://vimeo.com/native123",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download and split into 10 minute parts https://www.youtube.com/watch?v=long",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and add subtitles to the video https://www.youtube.com/watch?v=subsburn",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this video in the smallest size that still looks good",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this youtube short as an mp4 https://www.youtube.com/shorts/shortclip",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please download and extract just the first minute",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you convert this to 9:16 vertical aspect ratio https://youtu.be/vertical",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this in 2.0 stereo not surround sound https://www.youtube.com/watch?v=stereoonly",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this as a high quality aac audio file https://www.youtube.com/watch?v=aacq",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get the extended version if available https://www.youtube.com/watch?v=extended",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this in av1 format https://www.youtube.com/watch?v=av1",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want to get this in the highest res the site supports https://vimeo.com/highest",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this youtube clip converted to gif please https://youtu.be/gif",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please just get the audio track, skip the video entirely https://www.youtube.com/watch?v=audioonly",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this channel trailer in 4k https://www.youtube.com/watch?v=trailer4k",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want to convert a few local files to mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this but use the vp9 codec https://www.youtube.com/watch?v=vp9",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get this in a format i can upload to tiktok",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and merge the audio and video tracks https://www.youtube.com/watch?v=merge",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i need this in an instagram-compatible format",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in a youtube-upload compatible format please https://example.com/rawvid.mov",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please get this but increase the volume a bit",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download just the first 30 seconds of this",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want this song ripped and saved to my music folder https://youtu.be/savemusic",
+    "intent": "media_action"
+  },
+  {
+    "input": "get this in the streaming compatible format https://example.com/vid.ts",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas please pull the highest res available https://www.youtube.com/watch?v=highres",
+    "intent": "media_action"
+  },
+  {
+    "input": "can you download this and convert it to 24fps https://example.com/60fps.mp4",
+    "intent": "media_action"
+  },
+  {
+    "input": "atlas i want just the first song from this playlist https://www.youtube.com/playlist?list=PLfirst",
+    "intent": "media_action"
   }
 ]

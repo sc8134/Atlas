@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendChatMessage, type ChatResponse } from '../api/chat'
+import { useTypewriter } from '../hooks/useTypewriter'
 
 interface Message {
   id: string
@@ -141,6 +142,46 @@ function DownloadCardBubble({
         </button>
       )}
     </div>
+  )
+}
+
+const CURSOR_BLINK_CSS = `
+  @keyframes cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: #94a3b8;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: cursor-blink 530ms step-end infinite;
+  }
+`
+
+function TypewriterMessage({
+  content,
+  isLatest,
+}: {
+  content: string
+  isLatest: boolean
+}) {
+  const { displayed, isDone } = useTypewriter(isLatest ? content : '')
+
+  if (!isLatest) {
+    return <span style={{ wordBreak: 'break-word' }}>{content}</span>
+  }
+
+  return (
+    <>
+      <style>{CURSOR_BLINK_CSS}</style>
+      <span style={{ wordBreak: 'break-word' }}>
+        {displayed}
+        {!isDone && <span className="typewriter-cursor" aria-hidden="true" />}
+      </span>
+    </>
   )
 }
 
@@ -299,7 +340,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           </div>
         )}
 
-        {messages.map((msg) => {
+        {messages.map((msg, idx) => {
           const isClarifying = msg.state === 'clarifying'
           const assistantBg = isClarifying
             ? 'rgba(245,158,11,0.08)'
@@ -307,6 +348,9 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           const assistantBorder = isClarifying
             ? 'rgba(245,158,11,0.3)'
             : '#1e3a5f'
+          const isLastAssistant =
+            msg.role === 'assistant' &&
+            idx === messages.length - 1
 
           return (
             <div
@@ -330,7 +374,11 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
                 }
               >
                 <div className="flex items-start gap-1">
-                  <span className="flex-1" style={{ wordBreak: 'break-word' }}>{msg.content}</span>
+                  {msg.role === 'assistant' ? (
+                    <TypewriterMessage content={msg.content} isLatest={isLastAssistant} />
+                  ) : (
+                    <span className="flex-1" style={{ wordBreak: 'break-word' }}>{msg.content}</span>
+                  )}
                   <MessageStateIcon state={msg.state} />
                 </div>
                 {msg.downloadCard && (

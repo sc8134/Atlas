@@ -3690,5 +3690,493 @@
   {
     "input": "can you turn on category folders please",
     "intent": "system_control"
+  },
+  {
+    "input": "can you pause everything for now?",
+    "intent": "system_control"
+  },
+  {
+    "input": "stop all downloads, my wifi is slow",
+    "intent": "system_control"
+  },
+  {
+    "input": "how many things are downloading right now?",
+    "intent": "system_control"
+  },
+  {
+    "input": "clear out the failed ones",
+    "intent": "system_control"
+  },
+  {
+    "input": "resume when i say so",
+    "intent": "system_control"
+  },
+  {
+    "input": "whats the queue looking like?",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas pause everything, my hotspot is limited",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas stop all downloads right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many active downloads do i have",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas clear all the failed downloads from the list",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to pause things until i get home",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas resume all downloads please",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what is currently downloading",
+    "intent": "system_control"
+  },
+  {
+    "input": "can you show me the download queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how full is my download queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please clear all completed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas limit my bandwidth to 5mb per second",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set download speed limit to 2mb/s",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove the speed limit",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to pause all downloads except the first one",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i am on mobile data, slow everything down",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please cancel everything i queued just now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove all queued downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much of my storage is left",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas check the system status for me",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many engines are online",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas what is my current download speed",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to know what is in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please stop that download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas kill that download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove everything from the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to clear the queue before sleeping",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many downloads are waiting",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas check if everything is still downloading",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please keep going with downloads while i sleep",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set priority of that download to high",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas move that download to the top of the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please lower the priority of those downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to restart the download manager",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are all downloads paused right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to disable scheduling for today",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set download schedule to 1am to 6am",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want downloads to start automatically when i plug in",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please clear download history older than 7 days",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much data have i downloaded this month",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to view the download logs",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove completed downloads from the list",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please reduce concurrent downloads to 2",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set max simultaneous downloads to 5",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to allow 10 downloads at once",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much bandwidth is being used",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to stop atlas from using all my bandwidth",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are you using aria2 for downloads right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas switch to a different download engine please",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas use yt-dlp for this next download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much disk space do i have left for downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to change my download folder location",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set the default download path to my desktop",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas where are my downloads being saved",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please clear out old download history",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to disable notifications for downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas turn on notifications when downloads finish",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want a sound when a download completes",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are there any failed downloads i should know about",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to retry all failed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas re-queue all the failed ones",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are all engines running fine",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas check if yt-dlp is working",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to test the download engines",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set a bandwidth cap for tonight",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please let me know when all downloads are done",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas notify me when the queue is empty",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are there any items stuck in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas remove everything stuck in the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to bulk cancel low priority downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas bulk pause all media downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to group downloads by type",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas sort the queue by file size",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas sort downloads by priority",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to filter the queue to show only videos",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much progress has been made on the current download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas estimate how long it will take for the queue to finish",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how much time is left on the current download",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to restart atlas ai",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please clear all cached data",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please export my download history to csv",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to backup my settings",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas reset all settings to default",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to check if the api is running",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are you currently connected to the backend",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to view download stats",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas show me bandwidth usage over the last hour",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many downloads did i complete today",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to disable autostart on boot",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please enable autostart when i log in",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to change the max retries for failed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas set retry attempts to 5 for failed downloads",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to view all currently active agents",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please close all idle agents",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how many agents are running right now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please kill all download processes",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to restart all engines",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i need to check the system health",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please show me the error log",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to clear the error log",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please do a full system check",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how are the engines performing",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to disable yt-dlp temporarily",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please enable all download engines",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to run atlas in low power mode",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to disable all concurrent downloads and do one at a time",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please save the current queue to a file",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas load a saved queue file",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas i want to share my download queue with someone",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas how are things looking in general",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas everything okay over there",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas give me a quick status update",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas are there any warnings i should know about",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please do not start new downloads until i say so",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas hold all new downloads for now",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas please continue with the queue",
+    "intent": "system_control"
+  },
+  {
+    "input": "atlas go ahead and start the downloads again",
+    "intent": "system_control"
   }
 ]

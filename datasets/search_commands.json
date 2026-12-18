@@ -3074,5 +3074,501 @@
   {
     "input": "btw look for tech reviews wallpapers thanks",
     "intent": "search_content"
+  },
+  {
+    "input": "can you find me some good python tutorials?",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up the latest ubuntu iso",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for that song i mentioned earlier",
+    "intent": "search_content"
+  },
+  {
+    "input": "find a good torrent for this movie",
+    "intent": "search_content"
+  },
+  {
+    "input": "where can i download photoshop for free legally",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search youtube for lo-fi beats",
+    "intent": "search_content"
+  },
+  {
+    "input": "can you look up the latest kali linux download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me a documentary about space",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free audiobooks i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up react course for beginners",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me something to listen to while i work",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas can you search for open source video editors",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for the latest episode of that podcast",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some jazz playlists on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free stock music for my video",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up node.js beginner tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some good motivational speeches",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free ebooks on machine learning",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up latest rust programming tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some chill music to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "search youtube for 10 hour rain ambience",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find the latest vlc player download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some creative commons music i can use",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for podcasts about entrepreneurship",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me a good lecture series on economics",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up how to download instagram reels",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for cooking tutorial videos",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some synthwave playlists",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up documentary series about nature",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas can you search for free drone footage",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some good guitar lessons on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for open source movies i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some good video game soundtracks",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some short films i can watch offline",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for the latest debian linux iso",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up free piano lessons youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "find some workout music for the gym",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for ted talks on productivity",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up the latest windows 11 iso download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me a youtube channel about investing",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free sound effects i can use in videos",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up best javascript frameworks 2024",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me free wallpaper packs to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for lo-fi hip hop playlists",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up the official pytorch download page",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some art tutorial videos",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for good chess tutorials on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up audiobooks on audible alternatives",
+    "intent": "search_content"
+  },
+  {
+    "input": "find some travel vlog videos from japan",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for open source game assets to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up classic movie downloads legally",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some good video essays on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free fonts to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up 4k nature videos to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me a podcast on cybersecurity",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for documentary downloads legally free",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up some good meditation music",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some short coding challenges",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for the latest fedora iso",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look for free sample packs for music production",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some youtube lectures on philosophy",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for nasa footage i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up some good true crime podcasts",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find some free stock video footage",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for good drum tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good data science courses for free",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some old classic radio recordings",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for game dev tutorials unity",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for public domain films i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find some good javascript projects for beginners",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free 3d models i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up web scraping tutorials python",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me vlogs from developers on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free meditation sessions to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up some good cyberpunk music playlists",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some vintage concert recordings",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for best linux distros 2024",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good astrophysics lectures",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me free language learning videos",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for some good twitch highlights to watch",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some free piano sheet music downloads",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find some free sound loops for video editing",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for good typescript tutorials on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look for free ebooks on personal finance",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me documentary downloads from the bbc",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for open source music i can remix",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up some good channels about astronomy",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me free video loops for backgrounds",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for the official ffmpeg documentation",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good channels for language learning",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me free hd wallpapers to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for some good short documentary films",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some good history podcast episodes",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some good full length concerts on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free animation assets for premiere pro",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good python data analysis tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some free typewriter sound effects",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free icon packs to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look up some good channels about finance on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some ted talks worth downloading",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for good beginner photography tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good lo-fi music mixes",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some good space ambience audio files",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free chiptune music to download",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some good docker tutorials on youtube",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some videos about machine learning basics",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for the latest arch linux download",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up free classical music archives",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some good videos about personal development",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free graphic novel downloads",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some good rust lang tutorials",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some good rain sounds for sleeping",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for free public domain audiobooks",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look up some good channels about startups",
+    "intent": "search_content"
+  },
+  {
+    "input": "find me some free music for my youtube videos",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for some good video essays on film history",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some free music samples for hip hop beats",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some videos about cloud computing",
+    "intent": "search_content"
+  },
+  {
+    "input": "search for good beginner guitar chords tutorial",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas look for free svg icons i can download",
+    "intent": "search_content"
+  },
+  {
+    "input": "find some good videos about healthy eating",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas search for free audiobook collections",
+    "intent": "search_content"
+  },
+  {
+    "input": "look for some good tutorials on blender 3d",
+    "intent": "search_content"
+  },
+  {
+    "input": "atlas find me some videos about world history",
+    "intent": "search_content"
   }
 ]

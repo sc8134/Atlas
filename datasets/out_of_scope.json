@@ -1,142 +1,1070 @@
 [
-  {"input": "hey atlas what's on my callendar pls", "intent": "out_of_scope"},
-  {"input": "tell me a story", "intent": "out_of_scope"},
-  {"input": "hey atals write a cover letter for me", "intent": "out_of_scope"},
-  {"input": "yo atlas write me a poem thanks", "intent": "out_of_scope"},
-  {"input": "give me a recipe for momo", "intent": "out_of_scope"},
-  {"input": "tell me about yourself in 3 languages", "intent": "out_of_scope"},
-  {"input": "ok atlas translate hello to nepali thanks", "intent": "out_of_scope"},
-  {"input": "write a cover letter for me", "intent": "out_of_scope"},
-  {"input": "ok atlas book me a flight to pokhara", "intent": "out_of_scope"},
-  {"input": "hi atlas, what's the score of the game thanks", "intent": "out_of_scope"},
-  {"input": "so atlas set an alarm for 7am", "intent": "out_of_scope"},
-  {"input": "can you tell me a fun fact pls", "intent": "out_of_scope"},
-  {"input": "hey atlas what's the capital of france", "intent": "out_of_scope"},
-  {"input": "what's trending on twitter", "intent": "out_of_scope"},
-  {"input": "hi atlas, what's the capital of france", "intent": "out_of_scope"},
-  {"input": "what's trenidng on twitter", "intent": "out_of_scope"},
-  {"input": "open my cameera", "intent": "out_of_scope"},
-  {"input": "um atlas write a python script to sort a list!", "intent": "out_of_scope"},
-  {"input": "what's the best laptop for coding", "intent": "out_of_scope"},
-  {"input": "set an alarm for 7am", "intent": "out_of_scope"},
-  {"input": "hey atlas recommend me a movie", "intent": "out_of_scope"},
-  {"input": "atla, fix my wifi router", "intent": "out_of_scope"},
-  {"input": "write a cover lteter for me now", "intent": "out_of_scope"},
-  {"input": "hey atlas what's trending on twitter", "intent": "out_of_scope"},
-  {"input": "send an email to my boss", "intent": "out_of_scope"},
-  {"input": "hi atlas, call my mom now", "intent": "out_of_scope"},
-  {"input": "atlas pls what time is it", "intent": "out_of_scope"},
-  {"input": "open facebook", "intent": "out_of_scope"},
-  {"input": "who is the president of usa", "intent": "out_of_scope"},
-  {"input": "what's the capital of frynce", "intent": "out_of_scope"},
-  {"input": "hey atlas, tell me about yourself in 3 languages", "intent": "out_of_scope"},
-  {"input": "ok atlas how do i cook rice", "intent": "out_of_scope"},
-  {"input": "what's the captial of france?", "intent": "out_of_scope"},
-  {"input": "ok atlas who won the match yesterday", "intent": "out_of_scope"},
-  {"input": "hi atlas, can you tell me a fun fact", "intent": "out_of_scope"},
-  {"input": "atlas pls open my camera", "intent": "out_of_scope"},
-  {"input": "so atlas fix my wifi router", "intent": "out_of_scope"},
-  {"input": "what's my horoscope", "intent": "out_of_scope"},
-  {"input": "write me a poem", "intent": "out_of_scope"},
-  {"input": "atlas pls give me a recipe for momo", "intent": "out_of_scope"},
-  {"input": "what's my horoscope pls", "intent": "out_of_scope"},
-  {"input": "um atlas what's the score of the game", "intent": "out_of_scope"},
-  {"input": "how to lose weight fast", "intent": "out_of_scope"},
-  {"input": "recommend me a movie", "intent": "out_of_scope"},
-  {"input": "um atlas sing me a song", "intent": "out_of_scope"},
-  {"input": "atllas, open my camera", "intent": "out_of_scope"},
-  {"input": "yo atlas should i quit my job", "intent": "out_of_scope"},
-  {"input": "alas who won the match yesterday", "intent": "out_of_scope"},
-  {"input": "ok atlas fix my wifi router", "intent": "out_of_scope"},
-  {"input": "take a picture", "intent": "out_of_scope"},
-  {"input": "what's 15 times 23!", "intent": "out_of_scope"},
-  {"input": "yo atlas book me a flight to pokhara", "intent": "out_of_scope"},
-  {"input": "ok atlas what's trending on twitter", "intent": "out_of_scope"},
-  {"input": "what's the weather like", "intent": "out_of_scope"},
-  {"input": "atlas pls who made you", "intent": "out_of_scope"},
-  {"input": "hi atla,s write me a poem", "intent": "out_of_scope"},
-  {"input": "who made you", "intent": "out_of_scope"},
-  {"input": "what's the best laptop for coding pls", "intent": "out_of_scope"},
-  {"input": "can you make me a sandwich pls", "intent": "out_of_scope"},
-  {"input": "atlas tell me a story", "intent": "out_of_scope"},
-  {"input": "atlas what's the best laptop for coding", "intent": "out_of_scope"},
-  {"input": "give me a recipe for momo now", "intent": "out_of_scope"},
-  {"input": "hey atlas what's bitcoin at right now", "intent": "out_of_scope"},
-  {"input": "who won the match yesterday", "intent": "out_of_scope"},
-  {"input": "um atlas who is the preident of usa", "intent": "out_of_scope"},
-  {"input": "what time is it", "intent": "out_of_scope"},
-  {"input": "how do i cook rice", "intent": "out_of_scope"},
-  {"input": "order me a pizza", "intent": "out_of_scope"},
-  {"input": "atlas pls play some music pls", "intent": "out_of_scope"},
-  {"input": "call my mom", "intent": "out_of_scope"},
-  {"input": "what's the weather like thanks", "intent": "out_of_scope"},
-  {"input": "um atlas translate hello to nepali", "intent": "out_of_scope"},
-  {"input": "what's on my calendar", "intent": "out_of_scope"},
-  {"input": "tell me aout yourself in 3 languages", "intent": "out_of_scope"},
-  {"input": "so atlas turn on the lights", "intent": "out_of_scope"},
-  {"input": "um atlas fix my wifi router", "intent": "out_of_scope"},
-  {"input": "hey atlas, can you make me a sandwich!", "intent": "out_of_scope"},
-  {"input": "hi atlas, what's the score of the game", "intent": "out_of_scope"},
-  {"input": "turn on the lights", "intent": "out_of_scope"},
-  {"input": "play some music", "intent": "out_of_scope"},
-  {"input": "ok atlas can you tell me a fun fact pls", "intent": "out_of_scope"},
-  {"input": "atlus, who made you!", "intent": "out_of_scope"},
-  {"input": "what's the weather like now", "intent": "out_of_scope"},
-  {"input": "can you make me a sandwich now", "intent": "out_of_scope"},
-  {"input": "can you tell me a fun fact!", "intent": "out_of_scope"},
-  {"input": "atlas pls explain quantum physics", "intent": "out_of_scope"},
-  {"input": "what's the capital of france", "intent": "out_of_scope"},
-  {"input": "how do i learn python", "intent": "out_of_scope"},
-  {"input": "what's the weather like?", "intent": "out_of_scope"},
-  {"input": "um atlas how do i cook rice", "intent": "out_of_scope"},
-  {"input": "what's the exchange rate for usd to npr", "intent": "out_of_scope"},
-  {"input": "ok atlas who is the president of usa", "intent": "out_of_scope"},
-  {"input": "atlas, call my mom pls", "intent": "out_of_scope"},
-  {"input": "atlas pls what's the meaning of life", "intent": "out_of_scope"},
-  {"input": "translate hello to nepali", "intent": "out_of_scope"},
-  {"input": "hi atlas, what's on my calendar", "intent": "out_of_scope"},
-  {"input": "book me a flihgt to pokhara", "intent": "out_of_scope"},
-  {"input": "open my cmmera now", "intent": "out_of_scope"},
-  {"input": "recommend me a movie thanks", "intent": "out_of_scope"},
-  {"input": "sing me a song", "intent": "out_of_scope"},
-  {"input": "what's 15 times 23 thanks", "intent": "out_of_scope"},
-  {"input": "hey atlas, can you tell me a fun fact?", "intent": "out_of_scope"},
-  {"input": "yo atlas how do i learn python", "intent": "out_of_scope"},
-  {"input": "play some music thanks", "intent": "out_of_scope"},
-  {"input": "what's bitcoin at right now", "intent": "out_of_scope"},
-  {"input": "hi atlas, call my mom", "intent": "out_of_scope"},
-  {"input": "open my camera", "intent": "out_of_scope"},
-  {"input": "how tall is mount everest", "intent": "out_of_scope"},
-  {"input": "book me a flight to pokhara?", "intent": "out_of_scope"},
-  {"input": "um atlas who is the president of usa", "intent": "out_of_scope"},
-  {"input": "call my mom now", "intent": "out_of_scope"},
-  {"input": "what's 15 times 23", "intent": "out_of_scope"},
-  {"input": "sohuld i quit my job", "intent": "out_of_scope"},
-  {"input": "what's the score of the game", "intent": "out_of_scope"},
-  {"input": "should i quit my job", "intent": "out_of_scope"},
-  {"input": "can you tell me a fun fact", "intent": "out_of_scope"},
-  {"input": "what's trenqing on twitter!", "intent": "out_of_scope"},
-  {"input": "fix my wifi router", "intent": "out_of_scope"},
-  {"input": "so atlas open facebook", "intent": "out_of_scope"},
-  {"input": "write a python script to sort a list", "intent": "out_of_scope"},
-  {"input": "yo atlas what's the meaning of life", "intent": "out_of_scope"},
-  {"input": "shold i quit my job", "intent": "out_of_scope"},
-  {"input": "remind me to drink water", "intent": "out_of_scope"},
-  {"input": "open my camera!", "intent": "out_of_scope"},
-  {"input": "order me a pizza now", "intent": "out_of_scope"},
-  {"input": "book me a flight to pokhara", "intent": "out_of_scope"},
-  {"input": "hey atlas how do i learn python", "intent": "out_of_scope"},
-  {"input": "can you make me a sandwich", "intent": "out_of_scope"},
-  {"input": "ok atlas write me a poem", "intent": "out_of_scope"},
-  {"input": "what's bitcoin at right now pls", "intent": "out_of_scope"},
-  {"input": "how tall is mount everest pls", "intent": "out_of_scope"},
-  {"input": "hey atlas what's 15 times 23", "intent": "out_of_scope"},
-  {"input": "hey atlas translate hello to nepali", "intent": "out_of_scope"},
-  {"input": "remind me to drink water pls", "intent": "out_of_scope"},
-  {"input": "ok atlas recommend me a movie", "intent": "out_of_scope"},
-  {"input": "what's the meaning of life", "intent": "out_of_scope"},
-  {"input": "tell me a joke", "intent": "out_of_scope"},
-  {"input": "what's my horoscope?", "intent": "out_of_scope"},
-  {"input": "ok atlas how do i learn python", "intent": "out_of_scope"},
-  {"input": "who won the maatch yesterday", "intent": "out_of_scope"}
+  {
+    "input": "hey atlas what's on my callendar pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "tell me a story",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atals write a cover letter for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "yo atlas write me a poem thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "give me a recipe for momo",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "tell me about yourself in 3 languages",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas translate hello to nepali thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "write a cover letter for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas book me a flight to pokhara",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, what's the score of the game thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "so atlas set an alarm for 7am",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you tell me a fun fact pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas what's the capital of france",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's trending on twitter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, what's the capital of france",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's trenidng on twitter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "open my cameera",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas write a python script to sort a list!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the best laptop for coding",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "set an alarm for 7am",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas recommend me a movie",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atla, fix my wifi router",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "write a cover lteter for me now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas what's trending on twitter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "send an email to my boss",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, call my mom now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls what time is it",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "open facebook",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "who is the president of usa",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the capital of frynce",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas, tell me about yourself in 3 languages",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas how do i cook rice",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the captial of france?",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas who won the match yesterday",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, can you tell me a fun fact",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls open my camera",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "so atlas fix my wifi router",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's my horoscope",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "write me a poem",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls give me a recipe for momo",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's my horoscope pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas what's the score of the game",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "how to lose weight fast",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "recommend me a movie",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas sing me a song",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atllas, open my camera",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "yo atlas should i quit my job",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "alas who won the match yesterday",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas fix my wifi router",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "take a picture",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's 15 times 23!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "yo atlas book me a flight to pokhara",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas what's trending on twitter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the weather like",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls who made you",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atla,s write me a poem",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "who made you",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the best laptop for coding pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you make me a sandwich pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas tell me a story",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what's the best laptop for coding",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "give me a recipe for momo now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas what's bitcoin at right now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "who won the match yesterday",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas who is the preident of usa",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what time is it",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "how do i cook rice",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "order me a pizza",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls play some music pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "call my mom",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the weather like thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas translate hello to nepali",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's on my calendar",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "tell me aout yourself in 3 languages",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "so atlas turn on the lights",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas fix my wifi router",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas, can you make me a sandwich!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, what's the score of the game",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "turn on the lights",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "play some music",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas can you tell me a fun fact pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlus, who made you!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the weather like now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you make me a sandwich now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you tell me a fun fact!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls explain quantum physics",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the capital of france",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "how do i learn python",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the weather like?",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas how do i cook rice",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the exchange rate for usd to npr",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas who is the president of usa",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas, call my mom pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas pls what's the meaning of life",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "translate hello to nepali",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, what's on my calendar",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "book me a flihgt to pokhara",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "open my cmmera now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "recommend me a movie thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "sing me a song",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's 15 times 23 thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas, can you tell me a fun fact?",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "yo atlas how do i learn python",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "play some music thanks",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's bitcoin at right now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hi atlas, call my mom",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "open my camera",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "how tall is mount everest",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "book me a flight to pokhara?",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "um atlas who is the president of usa",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "call my mom now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's 15 times 23",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "sohuld i quit my job",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the score of the game",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "should i quit my job",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you tell me a fun fact",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's trenqing on twitter!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "fix my wifi router",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "so atlas open facebook",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "write a python script to sort a list",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "yo atlas what's the meaning of life",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "shold i quit my job",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "remind me to drink water",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "open my camera!",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "order me a pizza now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "book me a flight to pokhara",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas how do i learn python",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you make me a sandwich",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas write me a poem",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's bitcoin at right now pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "how tall is mount everest pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas what's 15 times 23",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "hey atlas translate hello to nepali",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "remind me to drink water pls",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas recommend me a movie",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's the meaning of life",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "tell me a joke",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what's my horoscope?",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "ok atlas how do i learn python",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "who won the maatch yesterday",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "write me a poem",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "whats the weather like",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "translate this to french",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "help me with my homework",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "can you book a flight",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "tell me a joke",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "what time is it",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "google this for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "make me a logo",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "debug my code",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write me a short story",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is 5 times 20",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is the president of the us",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is bitcoin at right now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas order me a pizza",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas set an alarm for 7am",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas call my mom",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas send an email to my boss",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is the best smartphone right now",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who won the world cup",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a linkedin post for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make a slideshow presentation",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas edit my resume",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to design a website",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas plan my vacation",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas recommend a good restaurant near me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i make pancakes",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what should i watch tonight on netflix",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas tell me the news today",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is the capital of france",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is the meaning of life",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a rap for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need to buy groceries",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make a shopping list",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how much does a macbook cost",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need therapy",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who invented the telephone",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how tall is the eiffel tower",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write my essay for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make an appointment for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to track my package",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas suggest baby names for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a workout plan",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write my dating profile",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to find me a job",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to browse the web for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make a budget spreadsheet for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas read my emails",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to solve my math homework",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know the latest sports scores",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is the ceo of apple",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what is the population of the world",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know who likes me on instagram",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a caption for my instagram post",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to generate images for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas create an nft for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas manage my social media for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas edit this photo for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a cover letter for my job application",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas plan my day for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a motivational quote",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make a youtube thumbnail for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to do my taxes",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write my wedding vows",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a business plan",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas suggest a movie to watch",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to find a date for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a summary of this article",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to generate code for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to teach me spanish",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to pick stocks for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas read this book and summarize it",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to review my contract",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know who called me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to give me medical advice",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i invest in crypto",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is the richest person alive",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to help me cook",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write tweets for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make an infographic for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to do my laundry",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to find a therapist",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i apply for a visa",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write my bio for my website",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to review my code",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i fix a leaky faucet",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas what should i have for dinner",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i invest in index funds",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to open a bank account",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to help me learn guitar",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to track my calories",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a good book recommendation",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a thank you card",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is the author of harry potter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i learn to drive",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know when my package arrives",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make me a logo for my company",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to build me an app",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i get better at chess",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to understand quantum physics",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to fix my laptop",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to analyze my twitter followers",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make my powerpoint look better",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas read my messages on whatsapp",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know the lottery numbers",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a speech written",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is better lebron or mj",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want you to be my personal trainer",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i learn to code",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who is the most famous person in the world",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make a song for me",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write a birthday message",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need you to do my research paper",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i meet new people",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know my horoscope",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i start a business",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas make me a meme",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know who follows me on twitter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i want to know what day it is",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a word definition",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas who makes the best headphones",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i start a podcast",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write an apology letter",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas write my rap verse",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how much should i charge for freelance work",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas i need a productivity tip",
+    "intent": "out_of_scope"
+  },
+  {
+    "input": "atlas how do i grow my youtube channel",
+    "intent": "out_of_scope"
+  }
 ]

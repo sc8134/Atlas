@@ -111,7 +111,7 @@ describe('DownloadsPage', () => {
       },
     ])
     render(<DownloadsPage />)
-    await waitFor(() => screen.getByText(/1\.0 MB\/s/))
+    await waitFor(() => screen.getAllByText(/1\.0 MB\/s/))
     expect(screen.getByText(/ETA/)).toBeInTheDocument()
   })
 

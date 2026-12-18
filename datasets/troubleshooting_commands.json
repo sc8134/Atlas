@@ -3282,5 +3282,493 @@
   {
     "input": "atlas uses the wrong engine for this link",
     "intent": "troubleshoot"
+  },
+  {
+    "input": "this download keeps failing, what do i do?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "why is it so slow?",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "it downloaded the wrong format",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "the file seems corrupted",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "stuck at 99 percent for ages",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "getting a 403 error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas this download has been stuck for an hour",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas why is my download so slow today",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i got a 404 error on this download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download failed with a connection timeout",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the file i downloaded wont open",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the mp3 i downloaded sounds distorted",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the video keeps buffering even after downloading",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i keep getting authentication errors",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download got cut off halfway",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting a ssl certificate error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the downloaded file is only 2kb, something went wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas yt-dlp is giving me an error i do not understand",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas aria2 crashed on me",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download engine is not responding",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting a 500 internal server error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting a 429 too many requests error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download keeps restarting from zero",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download progress bar is frozen",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download finished but i cant find the file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the saved file has no extension",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the downloaded video has no audio",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the audio track is out of sync",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the video quality is worse than expected",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download was slower than my internet can do",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting a network error mid download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download was blocked by my isp",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i think the url i gave is wrong",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the link expired before it finished downloading",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download is using too much cpu",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas atlas is using all my ram during download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the queue is not moving even though nothing is paused",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i paused but it still shows as downloading",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the resume button is not working",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i retried the download but it still fails",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the playlist download only got one file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the playlist download is missing some videos",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i asked for audio only but got a video file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i asked for 1080p but got 360p",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the metadata is wrong in the downloaded file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the thumbnail was not embedded properly",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download is showing 0 kb/s but hasnt stopped",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i got an encoding error on this file",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas ffmpeg threw an error during conversion",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the conversion got stuck halfway",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the downloaded file is bigger than expected",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the downloaded file is much smaller than it should be",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am not sure if the download completed or not",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i clicked download but nothing happened",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download is not starting at all",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i think the download got queued but i dont see it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i added 5 links but only 3 are in the queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting a cookie error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i need to log in but atlas cannot do it",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the site requires a captcha to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting geo-blocked on this download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the region lock is stopping my download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas how do i fix a broken download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting a dns resolution error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i get connection refused when trying to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download link is working in my browser but not atlas",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i think there is a proxy issue with downloads",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download was successful but the file is empty",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the file hash does not match",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i downloaded an exe but it wont run",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the downloaded zip wont extract",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i got a checksum mismatch error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the mp4 file wont play in vlc",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the video has black bars that shouldnt be there",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i asked for flac but got mp3",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the bitrate is way lower than i expected",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i got an error that says no space left",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download crashed and now i cant remove it from the queue",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am stuck at 0 percent and nothing is happening",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas yt-dlp says this video is unavailable but i can watch it in browser",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i get a login wall error when trying to download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting an http 403 forbidden on this link",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting 503 service unavailable, is the server down",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download gets to 50% and then crashes",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i downloaded a playlist but the files are out of order",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i need to verify if my downloaded file is corrupted",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i deleted the download by accident, can i get it back",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the speed dropped from 10mb to 50kb suddenly",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i think i have too many concurrent downloads and they are all slow",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the speed limiter is not working properly",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas some downloads show negative eta, is that a bug",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting weird characters in the filename",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download path seems wrong, files are going somewhere unexpected",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting permission denied when saving downloads",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the app is using too much disk io during downloads",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am not seeing any download progress updates",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the api is returning errors, what do i check",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i ran out of disk space mid download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting an unexpected error code 1 from yt-dlp",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i updated atlas and now downloads are broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas something is very wrong, every download fails",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting a weird base64 decode error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting a json parse error from the api",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting an unrecognized url error from yt-dlp",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas yt-dlp says this site is not supported",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting a tls handshake error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i get a redirect loop error on some links",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i asked for best quality but got worst quality",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am not sure why this download keeps failing silently",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the queue cleared itself, is that normal",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i accidentally closed the app, did my download resume",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas how do i see the error details for a failed download",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i cannot figure out why this one link always fails",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting an encoding error when converting to mp3",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the subtitle file downloaded but it is empty",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download finished but the file is in the wrong format",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the mp4 container seems broken",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas getting a webm mux error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i got a codec not supported error",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i am getting weird spikes in download speed",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas the download works for small files but fails for large ones",
+    "intent": "troubleshoot"
+  },
+  {
+    "input": "atlas i need help debugging this download error",
+    "intent": "troubleshoot"
   }
 ]

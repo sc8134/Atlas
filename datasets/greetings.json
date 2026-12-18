@@ -2314,5 +2314,541 @@
   {
     "input": "atlas helloo what can u do?",
     "intent": "greet"
+  },
+  {
+    "input": "hey atlas, can you help me grab something?",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, i need to download a few things",
+    "intent": "greet"
+  },
+  {
+    "input": "yo what can you do?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i need your help",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there, first time using this",
+    "intent": "greet"
+  },
+  {
+    "input": "heyy atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "wats up atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "sup",
+    "intent": "greet"
+  },
+  {
+    "input": "hey can you help me out",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, what can you do for me",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas how are you doing today",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy",
+    "intent": "greet"
+  },
+  {
+    "input": "yo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "what can you help me with",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you there",
+    "intent": "greet"
+  },
+  {
+    "input": "hello are you ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hi i just installed atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i am back",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon, quick question",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas long time",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, can you walk me through what you do",
+    "intent": "greet"
+  },
+  {
+    "input": "hello! what features do you have",
+    "intent": "greet"
+  },
+  {
+    "input": "hey first time user here",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, nice to meet you",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning! ready to work",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, just wanted to say hi",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas sup bro",
+    "intent": "greet"
+  },
+  {
+    "input": "heya atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas! glad you are here",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there, need a little help",
+    "intent": "greet"
+  },
+  {
+    "input": "good day atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello there",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, got a few tasks for you",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, what is new",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i have some downloads for you",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, can you assist me",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning! need your help today",
+    "intent": "greet"
+  },
+  {
+    "input": "yoo atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey",
+    "intent": "greet"
+  },
+  {
+    "input": "hi, quick intro - i need help downloading stuff",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, nice tool you are",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i am new here, what do i do first",
+    "intent": "greet"
+  },
+  {
+    "input": "hello! i heard atlas is good for downloads",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas how do i get started",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, let us get some work done",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas please help",
+    "intent": "greet"
+  },
+  {
+    "input": "heya, need some assistance",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas can you help me save some videos",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there atlas, what are your capabilities",
+    "intent": "greet"
+  },
+  {
+    "input": "hello i need a bit of help",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas, good to see ya",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there! what can atlas do",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, tell me what you can do",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning bro",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas you there?",
+    "intent": "greet"
+  },
+  {
+    "input": "hey hello",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, glad i found this",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello can you hear me",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening, let me know what you support",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, i am a bit new to this",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hi bro what up",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy how are you atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, glad you exist",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas! need some help downloading things",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, let me know what you support",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, so what can you do exactly",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you awake",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello! i have work for you",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy atlas what is up",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there, new user here",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning atlas, let us do some downloads",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, do you support youtube",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i am here, let us go",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you ready to help",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon atlas, quick question for you",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, your name is cool",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, just testing the chat",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, testing testing 1 2 3",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas sup, what can i do here",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas. i need your powers today",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, what do you specialize in",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello! what is your main function",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, explain what you do please",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas just checking you are running",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning! atlas you ready",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, is this working",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey hey hey",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning atlas, quick task",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello, nice to have you around",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy there, atlas ready?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hi what is on the menu today",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, let me ask you something first",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas! hello, got some downloads queued up",
+    "intent": "greet"
+  },
+  {
+    "input": "hi atlas, do you have any tricks",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, glad this chat works",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello good sir",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good morning, let us start",
+    "intent": "greet"
+  },
+  {
+    "input": "hi there atlas, nice to chat with you",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas howdy",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey bud, need help",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, what is on your feature list",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello can you download stuff for me",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, i have a lot of things to get done",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i need you today",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, here we go again",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas! sup amigo",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas, do you support twitch clips",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey, what are your limits",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, one quick question",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas are you good at downloading videos",
+    "intent": "greet"
+  },
+  {
+    "input": "good afternoon, can you help with media downloads",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello, long day let us get to work",
+    "intent": "greet"
+  },
+  {
+    "input": "heya atlas hope you are working well",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hi, got stuff to download",
+    "intent": "greet"
+  },
+  {
+    "input": "hello atlas. all good?",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas good evening, can we begin",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, let me know what you support",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello good evening",
+    "intent": "greet"
+  },
+  {
+    "input": "good evening. can i ask you something atlas",
+    "intent": "greet"
+  },
+  {
+    "input": "hey atlas, can we have a quick chat first",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas i am new, guide me",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello hope you are doing fine",
+    "intent": "greet"
+  },
+  {
+    "input": "hey there, is atlas good for bulk downloads",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas! hi i have never used you before",
+    "intent": "greet"
+  },
+  {
+    "input": "good morning, quick intro then straight to business",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hey, i set you up just now",
+    "intent": "greet"
+  },
+  {
+    "input": "hello! just launched atlas for the first time",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas hello, just wanted to try the ai chat",
+    "intent": "greet"
+  },
+  {
+    "input": "heyyy atlas what is happening",
+    "intent": "greet"
+  },
+  {
+    "input": "atlas sup, everything set up",
+    "intent": "greet"
   }
 ]

@@ -3286,5 +3286,501 @@
   {
     "input": "ok put this in my downloads folder: https://www.twitch.tv/videos/805638884 in best quality thx",
     "intent": "download_file"
+  },
+  {
+    "input": "can you grab this for me? https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "intent": "download_file"
+  },
+  {
+    "input": "i need this video downloaded asap https://youtu.be/abc123xyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "could you download this in the background? https://vimeo.com/123456789",
+    "intent": "download_file"
+  },
+  {
+    "input": "download this but make it audio only please https://www.youtube.com/watch?v=xyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "i was watching this earlier and want to save it https://www.youtube.com/watch?v=abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "my friend sent me this link, download it https://youtu.be/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from youtube https://www.youtube.com/watch?v=test123",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab it from insta https://www.instagram.com/p/example/",
+    "intent": "download_file"
+  },
+  {
+    "input": "this tiktok video needs saving https://www.tiktok.com/@user/video/123",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you pull this down for me https://example.com/file.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this real quick https://cdn.example.com/video.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "save this video for me https://www.youtube.com/watch?v=xyz789",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from youtube for me https://youtu.be/vid123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this, it is important https://example.com/doc.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you get this file? it is a zip https://files.example.com/archive.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "just grab this video when you have a second https://www.youtube.com/watch?v=q1w2e3",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this for me https://www.twitch.tv/videos/9876543",
+    "intent": "download_file"
+  },
+  {
+    "input": "this video is gonna get deleted, save it fast https://youtu.be/abc999",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from reddit https://v.redd.it/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need you to fetch this pdf https://docs.example.com/guide.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from facebook https://www.facebook.com/watch?v=112233",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this lecture video https://www.youtube.com/watch?v=lecture",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you download this file in the background https://example.com/large.iso",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from soundcloud https://soundcloud.com/artist/track",
+    "intent": "download_file"
+  },
+  {
+    "input": "my girlfriend sent me this link, save it https://youtu.be/gift",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i found this video, can you save it https://www.dailymotion.com/video/x9abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "this link might expire, get it now https://cdn.example.com/temp/video.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this twitch clip please https://clips.twitch.tv/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from bilibili https://www.bilibili.com/video/BV1abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "pull this down quietly in the background https://files.example.com/data.tar.gz",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please fetch this for me https://example.org/file.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this link saved before i lose it https://youtu.be/saveThis",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this, skip the ads https://www.youtube.com/watch?v=ads",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want this whole youtube playlist https://www.youtube.com/playlist?list=PLabc",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab all the videos from this playlist https://www.youtube.com/playlist?list=PL123",
+    "intent": "download_file"
+  },
+  {
+    "input": "get me this youtube playlist downloaded https://www.youtube.com/playlist?list=PLxyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this whole channel https://www.youtube.com/@channelname/videos",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this mp3 from youtube https://www.youtube.com/watch?v=music123",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you get this mp4 from vimeo https://vimeo.com/999888777",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want to save this tutorial https://www.youtube.com/watch?v=tutorial1",
+    "intent": "download_file"
+  },
+  {
+    "input": "this is a twitter video grab it https://twitter.com/user/status/9876543",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this presentation https://files.example.com/slides.pptx",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from x.com https://x.com/user/status/123abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this song downloaded from youtube https://youtu.be/song123",
+    "intent": "download_file"
+  },
+  {
+    "input": "can u grab this link for me https://example.com/resource.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this quick before i lose the tab https://www.youtube.com/watch?v=xyz",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this video off insta for me https://www.instagram.com/reel/abc123/",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want this video offline https://www.youtube.com/watch?v=offline123",
+    "intent": "download_file"
+  },
+  {
+    "input": "this link is from my friend, please download it https://share.example.com/video.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please just grab this file https://example.com/important.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from tiktok https://www.tiktok.com/@user/video/987654321",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this, it is a large file https://cdn.example.com/bigfile.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this youtube short https://www.youtube.com/shorts/abc123",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this instagram reel https://www.instagram.com/reel/xyz456/",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this book downloaded https://gutenberg.org/files/1342/1342-h.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas get this from pornhub please https://www.pornhub.com/view_video.php?viewkey=abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off reddit https://reddit.com/r/videos/abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please save this for later https://www.youtube.com/watch?v=later123",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this m3u8 stream https://cdn.example.com/stream.m3u8",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this github release downloaded https://github.com/user/repo/releases/download/v1.0/app.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from archive org https://archive.org/download/example/file.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this for my playlist later https://www.youtube.com/watch?v=playmix",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i found this link on a forum, download it https://files.forum.com/attachment.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "can you save this for me in mp4 https://vimeo.com/showcase/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas this link might be region locked, still try to get it https://www.bilibili.com/video/BV999",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from niconico https://www.nicovideo.jp/watch/sm12345",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this, the quality does not matter https://example.com/video.webm",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need you to get this batch of files https://example.com/batch/",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off pinterest https://www.pinterest.com/pin/example/",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this youtube mix for me https://www.youtube.com/watch?v=mix&list=RD",
+    "intent": "download_file"
+  },
+  {
+    "input": "just get this video https://youtu.be/justget",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this but keep the metadata https://www.youtube.com/watch?v=metadata",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off imgur https://imgur.com/gallery/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this video for my project https://www.youtube.com/watch?v=project",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from kick.com https://kick.com/channel/clip/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please queue this for later https://example.com/video.avi",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this link added to the queue https://www.youtube.com/watch?v=queue123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want to save this clip https://clips.twitch.tv/clip123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas just download this, any format is fine https://example.com/file.mkv",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this youtube video at 1080p https://www.youtube.com/watch?v=hd123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this but save it to my downloads folder https://example.com/data.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this soundcloud track https://soundcloud.com/artist/song-name",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this for me, no rush https://example.com/longvideo.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from mixcloud https://www.mixcloud.com/dj/set",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this tutorial saved offline https://www.youtube.com/watch?v=tutorial99",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from youtube music https://music.youtube.com/watch?v=song",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this academic paper https://arxiv.org/pdf/2301.example.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this discord attachment saved https://cdn.discordapp.com/attachments/example.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off dropbox https://www.dropbox.com/s/example/file.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this google drive file https://drive.google.com/file/d/example/view",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this youtube video in 4k if possible https://www.youtube.com/watch?v=4k123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i shared this with myself, please download it https://share.example.com/self",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this channel intro video https://www.youtube.com/watch?v=intro",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want this entire series downloaded https://www.youtube.com/playlist?list=PLseries",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off weibo https://weibo.com/example/video",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this for backup https://example.com/backup.tar",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from streamable https://streamable.com/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this video clip for editing https://www.youtube.com/watch?v=clip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off youtube, the mp4 version please https://www.youtube.com/watch?v=mp4ver",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this for my team https://files.company.com/presentation.pdf",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from peertube https://peertube.example.com/videos/watch/abc",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this vod saved https://www.twitch.tv/videos/vod12345",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from loom https://www.loom.com/share/example123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please save this link https://www.youtube.com/watch?v=savelink",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas just get this video for me please https://example.com/please.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from odysee https://odysee.com/@channel/video:a",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i want this video downloaded quietly in the background https://youtu.be/bg123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this file, it is urgent https://example.com/urgent.zip",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off huggingface https://huggingface.co/model/file.bin",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this, it is a torrent magnet magnet:?xt=urn:btih:example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this rar file for me https://files.example.com/archive.rar",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from mega https://mega.nz/file/example#key",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this vimeo clip saved https://vimeo.com/clip/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from onedrive https://onedrive.live.com/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please just grab this no special settings https://www.youtube.com/watch?v=plain",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this from youtube, i am going on a flight https://www.youtube.com/watch?v=flight",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this for offline viewing https://www.youtube.com/watch?v=offline",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas snag this for me i am saving it for a friend https://example.com/friend.mp4",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this youtube video asap https://www.youtube.com/watch?v=asap123",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas download this, it is a webinar recording https://zoom.us/rec/play/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "grab this from koofr https://app.koofr.net/links/example",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas please download this tutorial playlist https://www.youtube.com/playlist?list=PLtut",
+    "intent": "download_file"
+  },
+  {
+    "input": "get this off substack https://example.substack.com/p/article",
+    "intent": "download_file"
+  },
+  {
+    "input": "atlas i need this vimeo event recording https://vimeo.com/event/example/",
+    "intent": "download_file"
   }
 ]
