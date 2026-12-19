@@ -183,21 +183,6 @@ export default function Sidebar({
             <span style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>AI Chat</span>
           </button>
 
-          <button
-            className="flex items-center gap-2.5 px-3 py-2 rounded text-sm font-medium border-l-[3px] w-full text-left"
-            style={{ backgroundColor: 'transparent', borderLeftColor: 'transparent', color: '#94a3b8' }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(245,158,11,0.06)'
-              e.currentTarget.style.color = '#f59e0b'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent'
-              e.currentTarget.style.color = '#94a3b8'
-            }}
-          >
-            <SearchIcon />
-            <span style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>Search</span>
-          </button>
         </nav>
 
         {/* 4. Divider */}
@@ -520,11 +505,4 @@ function ChatBubbleIcon() {
   )
 }
 
-function SearchIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="7" cy="7" r="4.5" stroke="#475569" strokeWidth="1.5" />
-      <path d="M10.5 10.5l3 3" stroke="#475569" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
-}
+
