@@ -21,3 +21,5 @@ packages/ai-core/atlas_ai/nlp/model/intent_classifier.joblib
 
 vendor/**/*.zip
 vendor/**/aria2-*/
+
+installer/Atlas-Setup.exe
