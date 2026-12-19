@@ -319,6 +319,25 @@ export function mediaThumbnailUrl(id: string): string {
   return `${window.location.origin}/api/v1/media/${id}/thumbnail`
 }
 
+// --- LLM ------------------------------------------------------------------
+
+export interface LLMStatus {
+  status: 'not_downloaded' | 'downloading' | 'loading' | 'ready' | 'error' | 'disabled'
+  model: string
+  ready: boolean
+  download_progress: number
+  error: string | null
+  groq_available: boolean
+}
+
+export function getLLMStatus(): Promise<LLMStatus> {
+  return request<LLMStatus>('/api/v1/ai/llm/status')
+}
+
+export function initLLM(): Promise<{ status: string; message: string }> {
+  return request<{ status: string; message: string }>('/api/v1/ai/llm/init', { method: 'POST' })
+}
+
 // --- Agents ---------------------------------------------------------------
 
 export interface AgentHealthInfo {

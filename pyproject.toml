@@ -19,6 +19,7 @@ dependencies = [
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
     "yt-dlp>=2024.1.1",
+    "llama-cpp-python>=0.3",
 ]
 
 [project.optional-dependencies]
@@ -60,5 +61,5 @@ no_implicit_optional = true
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*", "sklearn.*", "joblib.*", "scipy.*", "psutil.*"]
+module = ["pystray.*", "PIL.*", "webview.*", "yt_dlp.*", "sklearn.*", "joblib.*", "scipy.*", "psutil.*", "llama_cpp.*"]
 ignore_missing_imports = true

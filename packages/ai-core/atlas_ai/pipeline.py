@@ -1,7 +1,20 @@
-"""AI pipeline: orchestrates NLP, conversation, memory, knowledge, and routing.
+"""AI pipeline: orchestrates NLP, conversation, memory, knowledge, routing, and local LLM.
 
-This module is the single entry point for the API layer. It runs the full
-pipeline and returns a structured PipelineResult with no FastAPI imports.
+This module is the single entry point for the API layer.
+
+Priority order
+--------------
+1. LLM (PRIMARY): Phi-4 Mini with Atlas knowledge dataset in system prompt.
+   Handles ALL messages naturally and fluently when available.
+
+2. NLP Classifier + Rule Router (FALLBACK): kicks in only when the LLM is
+   unavailable (downloading, loading, error). Uses our trained dataset to give
+   a structured reply. Every fallback exchange is recorded as a training sample
+   so the dataset improves continuously and the classifier becomes more accurate
+   over time (and feeds future LLM fine-tuning).
+
+Structured intents (download, pause, cancel etc.) always go through the router
+regardless of which path replied, so download actions are always executed.
 """
 
 from __future__ import annotations
@@ -10,15 +23,20 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from atlas_ai.conversation.session import ConversationSession
 from atlas_ai.conversation.slots import Slots, extract_slots
 from atlas_ai.conversation.store import SessionStore
 from atlas_ai.knowledge.store import KnowledgeStore
+from atlas_ai.llm.training_logger import TrainingLogger
 from atlas_ai.memory.long_term import LongTermMemory
 from atlas_ai.nlp.classifier import IntentClassifier
 from atlas_ai.routing.actions import AtlasAction
 from atlas_ai.routing.router import RoutingEngine
+
+if TYPE_CHECKING:
+    from atlas_ai.llm.provider import LocalLLMProvider
 
 logger = logging.getLogger(__name__)
 
@@ -59,19 +77,16 @@ class PipelineResult:
     clarification_question: str | None
     session: ConversationSession
     knowledge_snippets: list[dict[str, object]] = field(default_factory=list)
+    llm_reply: str | None = None
+    used_llm: bool = False
+    used_fallback: bool = False
 
 
 class AIPipeline:
-    """Runs the full Atlas AI pipeline on a single user message.
+    """Full Atlas AI pipeline.
 
-    Wires together: session store, intent classifier, slot extractor,
-    long-term memory, knowledge base, and routing engine.
-
-    Args:
-        classifier: Trained IntentClassifier.
-        session_store: In-memory session store.
-        knowledge: Loaded KnowledgeStore.
-        long_term_memory: SQLite-backed preference store.
+    LLM is PRIMARY. NLP classifier + router is the FALLBACK.
+    Every fallback exchange is logged as a training sample.
     """
 
     def __init__(
@@ -80,38 +95,47 @@ class AIPipeline:
         session_store: SessionStore,
         knowledge: KnowledgeStore,
         long_term_memory: LongTermMemory,
+        llm_provider: LocalLLMProvider | None = None,
+        training_log_path: Path | None = None,
     ) -> None:
         self._classifier = classifier
         self._sessions = session_store
         self._knowledge = knowledge
         self._memory = long_term_memory
         self._router = RoutingEngine(knowledge)
+        self._llm = llm_provider
+        self._training_logger = (
+            TrainingLogger(training_log_path)
+            if training_log_path
+            else None
+        )
 
-    def run(self, session_id: str, message: str) -> PipelineResult:
+    async def run(self, session_id: str, message: str) -> PipelineResult:
         """Execute the full pipeline for one user message.
 
-        Args:
-            session_id: Unique session identifier from the caller.
-            message: Raw user input text.
-
-        Returns:
-            PipelineResult with intent, action, reply, and session state.
+        Flow:
+        1. Always run the NLP classifier to extract intent + slots (needed for
+           structured actions regardless of which path generates the reply).
+        2. If LLM is available → LLM generates the reply (PRIMARY).
+        3. If LLM is unavailable → rule-based router generates the reply (FALLBACK)
+           and the exchange is recorded as a training sample.
+        4. Structured actions (download, pause, etc.) are always executed from
+           the router result, even when LLM generated the conversational reply.
         """
         session = self._sessions.get_or_create(session_id)
         session.add_message("user", message)
 
-        # Apply explicit preference statement before reading prefs
+        # --- Step 1: NLP classifier (always runs for slot extraction + action routing) ---
         self._memory.apply_explicit_preference(message)
         prefs = self._memory.inject_context()
 
-        augmented_message = message
+        augmented = message
         if prefs:
-            context_parts = [f"{k}={v}" for k, v in prefs.items()]
-            augmented_message = message + " " + " ".join(context_parts)
+            augmented = message + " " + " ".join(f"{k}={v}" for k, v in prefs.items())
 
-        result = self._classifier.predict(augmented_message)
-        intent = result.intent
-        confidence = result.confidence
+        clf_result = self._classifier.predict(augmented)
+        intent = clf_result.intent
+        confidence = clf_result.confidence
 
         if session.awaiting_slot:
             new_slots = extract_slots(message)
@@ -123,7 +147,6 @@ class AIPipeline:
                 session.merge_slots(new_slots)
         else:
             new_slots = extract_slots(message)
-            # Resolve contextual references ("do the same for this", etc.)
             new_slots = _resolve_context_references(message, new_slots, session)
             session.update_intent(intent)
             session.merge_slots(new_slots)
@@ -134,16 +157,85 @@ class AIPipeline:
             session.slots.engine_hint = prefs["preferred_engine"]
 
         knowledge_snippets = self._knowledge.retrieve(message, top_k=2)
-
         clarification_question = session.next_clarification_question()
         clarification_needed = clarification_question is not None
 
-        if clarification_needed:
-            action = self._router.route(session.intent, session.slots, message)
-            reply = clarification_question or ""
+        # Rule-based action (always computed -- needed to execute downloads etc.)
+        action = self._router.route(session.intent, session.slots, message)
+        fallback_reply: str = (
+            clarification_question if clarification_needed else action.reply
+        ) or action.reply
+
+        # --- Step 2: Try LLM first (PRIMARY) ---
+        llm_reply: str | None = None
+        used_llm = False
+        used_fallback = False
+        reply: str = fallback_reply
+
+        llm_is_live = (
+            self._llm is not None
+            and hasattr(self._llm, "_status")
+            and self._llm._status.value == "ready"  # noqa: SLF001
+        )
+
+        if self._llm is not None and not clarification_needed:
+            # Build conversation history for the LLM
+            history = session.history[-8:]
+            llm_messages = [
+                {"role": m.role, "content": m.content}
+                for m in history
+                if m.role in ("user", "assistant")
+            ]
+            if not llm_messages or llm_messages[-1]["content"] != message:
+                llm_messages.append({"role": "user", "content": message})
+
+            try:
+                llm_reply = await self._llm.chat(llm_messages)
+                # LLM returns a status/progress message when not ready yet
+                # (not_downloaded, downloading, loading, error) -- those are
+                # informational, not actual replies, so we still use them but
+                # mark as fallback for training purposes
+                if llm_is_live:
+                    reply = llm_reply
+                    used_llm = True
+                else:
+                    # LLM told us its status -- show it, but also log fallback
+                    reply = llm_reply
+                    used_fallback = True
+                    if self._training_logger:
+                        self._training_logger.record(
+                            user_message=message,
+                            intent=intent,
+                            reply=fallback_reply,
+                            confidence=confidence,
+                            source="fallback_llm_unavailable",
+                        )
+            except Exception as exc:
+                # LLM failed -- use dataset reply and log
+                logger.warning("LLM call failed, using dataset fallback: %s", exc)
+                reply = fallback_reply
+                used_fallback = True
+                if self._training_logger:
+                    self._training_logger.record(
+                        user_message=message,
+                        intent=intent,
+                        reply=fallback_reply,
+                        confidence=confidence,
+                        source="fallback_llm_error",
+                    )
         else:
-            action = self._router.route(session.intent, session.slots, message)
-            reply = action.reply
+            # No LLM configured -- pure dataset mode, always log
+            used_fallback = True
+            if self._training_logger and not clarification_needed:
+                self._training_logger.record(
+                    user_message=message,
+                    intent=intent,
+                    reply=fallback_reply,
+                    confidence=confidence,
+                    source="fallback_no_llm",
+                )
+
+        if not clarification_needed:
             session.add_message("assistant", reply)
 
         return PipelineResult(
@@ -155,6 +247,9 @@ class AIPipeline:
             clarification_question=clarification_question,
             session=session,
             knowledge_snippets=knowledge_snippets,
+            llm_reply=llm_reply,
+            used_llm=used_llm,
+            used_fallback=used_fallback,
         )
 
     @classmethod
@@ -163,13 +258,19 @@ class AIPipeline:
         model_path: Path,
         memory_db_path: Path,
         session_ttl_seconds: int = 1800,
+        llm_provider: LocalLLMProvider | None = None,
+        training_log_path: Path | None = None,
     ) -> AIPipeline:
         """Convenience factory that loads all components from disk.
 
         Args:
-            model_path: Path to the trained joblib model file.
+            model_path: Path to the trained joblib sklearn model file.
             memory_db_path: Path to the SQLite preferences database.
             session_ttl_seconds: Session idle timeout.
+            llm_provider: Optional LocalLLMProvider for conversational replies.
+            training_log_path: Path to the JSONL training sample log file.
+                Every dataset-fallback exchange is appended here so the
+                classifier can be retrained with real user data.
 
         Returns:
             A fully initialized AIPipeline.
@@ -183,4 +284,6 @@ class AIPipeline:
             session_store=session_store,
             knowledge=knowledge,
             long_term_memory=long_term_memory,
+            llm_provider=llm_provider,
+            training_log_path=training_log_path,
         )

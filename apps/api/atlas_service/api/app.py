@@ -39,6 +39,10 @@ def create_app(
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await container.downloads.restore_pending()
         await container.agent_registry.start_all()
+        # Trigger LLM initialisation in background (download model if needed)
+        llm = getattr(container.ai_pipeline, "_llm", None)
+        if llm is not None:
+            await llm.ensure_ready()
         try:
             yield
         finally:

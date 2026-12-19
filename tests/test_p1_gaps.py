@@ -218,7 +218,7 @@ def test_chunk_temp_files_cleaned_on_cancel(tmp_path: Path) -> None:
 # P0-4: Multi-turn conversation
 # ---------------------------------------------------------------------------
 
-def test_multi_turn_same_link_resolved(tmp_path: Path) -> None:
+async def test_multi_turn_same_link_resolved(tmp_path: Path) -> None:
     """'do the same for this link' reuses the URL from session context."""
     from atlas_ai.conversation.store import SessionStore
     from atlas_ai.knowledge.store import KnowledgeStore
@@ -238,8 +238,8 @@ def test_multi_turn_same_link_resolved(tmp_path: Path) -> None:
     )
     sid = "multi-turn-test"
     # Turn 1: establish URL in context
-    pipeline.run(sid, "download https://example.com/first.zip")
+    await pipeline.run(sid, "download https://example.com/first.zip")
     # Turn 2: "do the same" should reuse the URL
-    result2 = pipeline.run(sid, "do the same for this link")
+    result2 = await pipeline.run(sid, "do the same for this link")
     # The session should have the URL from turn 1 (or a new one)
     assert result2.session.slots.url is not None

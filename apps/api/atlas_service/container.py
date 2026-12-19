@@ -16,6 +16,8 @@ from atlas_agents.media_agent import MediaAgent
 from atlas_agents.search_agent import SearchAgent
 from atlas_agents.system_agent import SystemAgent
 from atlas_agents.verification_agent import VerificationAgent
+from atlas_ai.knowledge.store import KnowledgeStore
+from atlas_ai.llm.provider import LocalLLMProvider
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 from atlas_ai.pipeline import AIPipeline
 from atlas_media.application.library_service import MediaLibraryService
@@ -112,9 +114,17 @@ def build_container(
 
     model_path = _bundled_model_path()
     memory_db_path = settings.data_directory / "ai_memory.db"
+    knowledge_store = KnowledgeStore()
+    llm_provider = LocalLLMProvider(
+        models_dir=settings.data_directory / "models",
+        groq_api_key=settings.groq_api_key,
+        knowledge=knowledge_store,
+    )
     ai_pipeline = AIPipeline.build(
         model_path=model_path,
         memory_db_path=memory_db_path,
+        llm_provider=llm_provider,
+        training_log_path=settings.data_directory / "training_samples.jsonl",
     )
 
     # --- Media package ---

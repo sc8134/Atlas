@@ -92,6 +92,19 @@ class ChatResponse(BaseModel):
     clarification_question: str | None
     download_card: DownloadCardData | None = None
     session_id: str
+    used_llm: bool = False
+    used_fallback: bool = False
+
+
+class LLMStatusResponse(BaseModel):
+    """Current state of the local LLM provider."""
+
+    status: str
+    model: str
+    ready: bool
+    download_progress: float
+    error: str | None
+    groq_available: bool
 
 
 class SessionResponse(BaseModel):
@@ -121,7 +134,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
     @router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
     async def chat(payload: ChatRequest) -> ChatResponse:
         """Run the full AI pipeline and return the structured response."""
-        result = pipeline.run(payload.session_id, payload.message)
+        result = await pipeline.run(payload.session_id, payload.message)
 
         reply = result.reply
         download_card: DownloadCardData | None = None
@@ -147,6 +160,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
                 clarification_question=None,
                 download_card=None,
                 session_id=payload.session_id,
+                used_llm=False,
             )
 
         if result.clarification_needed:
@@ -159,6 +173,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
                 clarification_question=result.clarification_question,
                 download_card=None,
                 session_id=payload.session_id,
+                used_llm=False,
             )
 
         if action.action_type == ActionType.START_DOWNLOAD:
@@ -332,7 +347,55 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
             clarification_question=None,
             download_card=download_card,
             session_id=payload.session_id,
+            used_llm=result.used_llm,
+            used_fallback=result.used_fallback,
         )
+
+    @router.get("/llm/status", response_model=LLMStatusResponse)
+    async def llm_status() -> LLMStatusResponse:
+        """Return the current state of the local LLM provider."""
+        llm = getattr(pipeline, "_llm", None)
+        if llm is None:
+            return LLMStatusResponse(
+                status="disabled",
+                model="none",
+                ready=False,
+                download_progress=0.0,
+                error=None,
+                groq_available=False,
+            )
+        info = llm.status_info()
+        return LLMStatusResponse(
+            status=str(info["status"]),
+            model=str(info["model"]),
+            ready=bool(info["ready"]),
+            download_progress=float(str(info["download_progress"])),
+            error=info["error"] if info["error"] else None,
+            groq_available=bool(info["groq_available"]),
+        )
+
+    @router.post("/llm/init")
+    async def init_llm() -> dict[str, str]:
+        """Trigger the LLM download and load in the background."""
+        llm = getattr(pipeline, "_llm", None)
+        if llm is None:
+            return {"status": "disabled", "message": "LLM provider not configured"}
+        await llm.ensure_ready()
+        return {"status": "triggered", "message": "LLM initialisation started in background"}
+
+    @router.get("/training/stats")
+    async def training_stats() -> dict[str, object]:
+        """Return stats on collected training samples from dataset fallbacks."""
+        tl = getattr(pipeline, "_training_logger", None)
+        count = tl.count() if tl is not None else 0
+        return {
+            "samples_collected": count,
+            "note": (
+                "Every time the dataset fallback handles a message, the exchange "
+                "is logged here. Use these samples to retrain the classifier or "
+                "fine-tune the LLM for better Atlas-specific accuracy."
+            ),
+        }
 
     @router.get("/sessions/{session_id}", response_model=SessionResponse)
     async def get_session(session_id: str) -> SessionResponse:

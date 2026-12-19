@@ -59,6 +59,7 @@ class ServiceSettings(BaseSettings):
     enable_tray: bool = True
     open_window_on_start: bool = True
     migrations_directory: Path | None = None
+    groq_api_key: str | None = None
 
     @property
     def database_url(self) -> str:
