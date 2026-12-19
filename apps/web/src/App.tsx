@@ -4,6 +4,8 @@ import StatusPage from './pages/StatusPage'
 import DownloadsPage from './pages/DownloadsPage'
 import SettingsPage from './pages/SettingsPage'
 import MediaLibraryPage from './pages/MediaLibraryPage'
+import AnalyticsPage from './pages/AnalyticsPage'
+import SearchPage from './pages/SearchPage'
 
 export default function App() {
   return (
@@ -12,6 +14,8 @@ export default function App() {
         <Route index element={<Navigate to="/downloads" replace />} />
         <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/media" element={<MediaLibraryPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/status" element={<StatusPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>

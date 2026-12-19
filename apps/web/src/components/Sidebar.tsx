@@ -17,7 +17,8 @@ interface SidebarProps {
 const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.ReactNode }[] = [
   { to: '/downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
   { to: '/media', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
-  { to: '/status', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
+  { to: '/analytics', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
+  { to: '/search', label: 'Search', icon: (a) => <SearchNavIcon active={a} /> },
 ]
 
 const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?: string }[] = [
@@ -492,6 +493,15 @@ function SettingsIcon({ active }: { active: boolean }) {
         strokeWidth="1.5"
         strokeLinecap="round"
       />
+    </svg>
+  )
+}
+
+function SearchNavIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="7" cy="7" r="4.5" stroke={active ? '#f59e0b' : '#475569'} strokeWidth="1.5" />
+      <path d="M10.5 10.5l3 3" stroke={active ? '#f59e0b' : '#475569'} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }
