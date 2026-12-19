@@ -15,9 +15,9 @@ interface SidebarProps {
 }
 
 const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.ReactNode }[] = [
-  { to: 'downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
-  { to: 'media', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
-  { to: 'status', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
+  { to: '/downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
+  { to: '/media', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
+  { to: '/status', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
 ]
 
 const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?: string }[] = [
@@ -208,7 +208,7 @@ export default function Sidebar({
         </div>
         <nav className="px-2 space-y-0.5 mt-1">
           {SYSTEM_NAV.map(({ label, icon, badge }) => {
-            const to = label === 'Settings' ? 'settings' : 'status'
+            const to = label === 'Settings' ? '/settings' : '/status'
             return (
               <NavLink
                 key={label}

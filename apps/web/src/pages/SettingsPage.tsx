@@ -148,11 +148,36 @@ export default function SettingsPage() {
       <form onSubmit={handleSave} className="space-y-6 w-full">
         <Section title="Downloads">
           <Field label="Download directory">
-            <AtlasInput
-              type="text"
-              value={downloadDir}
-              onChange={(e) => setDownloadDir(e.target.value)}
-            />
+            <div className="flex gap-2">
+              <AtlasInput
+                type="text"
+                value={downloadDir}
+                onChange={(e) => setDownloadDir(e.target.value)}
+                placeholder={settings.download_directory}
+              />
+              <button
+                type="button"
+                onClick={() => setDownloadDir(settings.download_directory)}
+                title="Reset to default Downloads folder"
+                style={{
+                  flexShrink: 0,
+                  padding: '0 12px',
+                  borderRadius: 8,
+                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#f8fafc',
+                  color: '#64748b',
+                  fontSize: 11,
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Reset to default
+              </button>
+            </div>
+            <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>
+              Default: <span style={{ fontFamily: 'monospace' }}>{settings.download_directory}</span>. Files are saved here (sub-folders per category when auto-organise is on).
+            </p>
           </Field>
 
           <Field label="Max concurrent downloads">
