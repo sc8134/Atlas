@@ -18,6 +18,10 @@ from atlas_agents.system_agent import SystemAgent
 from atlas_agents.verification_agent import VerificationAgent
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 from atlas_ai.pipeline import AIPipeline
+from atlas_media.application.library_service import MediaLibraryService
+from atlas_media.conversion.queue import ConversionQueue
+from atlas_media.infrastructure.repository import MediaRepository
+from atlas_media.thumbnail.service import ThumbnailService
 
 from atlas_service.api.auth import ServiceTokenGuard
 from atlas_service.application.download_service import DownloadService
@@ -67,6 +71,9 @@ class ServiceContainer:
     ai_pipeline: AIPipeline
     bus: MessageBus
     agent_registry: AgentRegistry
+    media_library: MediaLibraryService
+    thumbnail_service: ThumbnailService
+    conversion_queue: ConversionQueue
 
 
 def build_container(
@@ -108,6 +115,17 @@ def build_container(
         memory_db_path=memory_db_path,
     )
 
+    # --- Media package ---
+    media_session_factory = create_session_factory(settings.database_url)
+    media_repo = MediaRepository(media_session_factory)
+    media_library = MediaLibraryService(media_repo)
+    thumbnail_dir = settings.data_directory / "thumbnails"
+    thumbnail_service = ThumbnailService(thumbnail_dir)
+    conversion_queue = ConversionQueue(
+        repository=media_repo,
+        library_service=media_library,
+    )
+
     # --- Agent framework ---
     dlq_db_path = settings.data_directory / "dlq.db"
     bus = MessageBus(dlq_db_path=dlq_db_path)
@@ -117,7 +135,12 @@ def build_container(
 
     download_agent = DownloadAgent(bus=bus, download_service=downloads)
     search_agent = SearchAgent(bus=bus, download_service=downloads)
-    media_agent = MediaAgent(bus=bus)
+    media_agent = MediaAgent(
+        bus=bus,
+        library_service=media_library,
+        thumbnail_service=thumbnail_service,
+        conversion_queue=conversion_queue,
+    )
     browser_agent = BrowserAgent(bus=bus)
     system_agent = SystemAgent(
         bus=bus,
@@ -153,4 +176,7 @@ def build_container(
         ai_pipeline=ai_pipeline,
         bus=bus,
         agent_registry=registry,
+        media_library=media_library,
+        thumbnail_service=thumbnail_service,
+        conversion_queue=conversion_queue,
     )

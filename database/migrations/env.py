@@ -5,11 +5,14 @@ from __future__ import annotations
 import os
 
 from alembic import context
+from atlas_media.infrastructure.models import MediaBase
 from atlas_service.infrastructure.models import Base
 from sqlalchemy import engine_from_config, pool
 
 config = context.config
-target_metadata = Base.metadata
+# Combine metadata from the core service and the media package so that a
+# single migration run covers all tables.
+target_metadata = [Base.metadata, MediaBase.metadata]
 
 DATABASE_URL_ENV = "ATLAS_DATABASE_URL"
 

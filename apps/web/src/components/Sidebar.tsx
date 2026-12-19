@@ -16,7 +16,7 @@ interface SidebarProps {
 
 const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.ReactNode }[] = [
   { to: 'downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
-  { to: 'status', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
+  { to: 'media', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
   { to: 'status', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
 ]
 
@@ -374,7 +374,7 @@ export default function Sidebar({
                 marginTop: 2,
               }}
             >
-              Phase 4 Atlas RC
+              Phase 5 Atlas 1.0
             </p>
           </div>
         </div>
@@ -421,7 +421,7 @@ export default function Sidebar({
               letterSpacing: '1px',
             }}
           >
-            P4
+            P5
           </span>
         </div>
       </div>

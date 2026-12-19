@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import StatusPage from './pages/StatusPage'
 import DownloadsPage from './pages/DownloadsPage'
 import SettingsPage from './pages/SettingsPage'
+import MediaLibraryPage from './pages/MediaLibraryPage'
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
       <Route path="/" element={<Layout />}>
         <Route index element={<Navigate to="downloads" replace />} />
         <Route path="downloads" element={<DownloadsPage />} />
+        <Route path="media" element={<MediaLibraryPage />} />
         <Route path="status" element={<StatusPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

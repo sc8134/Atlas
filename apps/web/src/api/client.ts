@@ -226,6 +226,99 @@ export function updateSettings(patch: SettingsUpdate): Promise<Settings> {
   })
 }
 
+// --- Media library --------------------------------------------------------
+
+export interface MediaItem {
+  id: string
+  file_path: string
+  filename: string
+  media_type: 'video' | 'audio' | 'image' | 'document' | 'archive' | 'other'
+  file_size_bytes: number
+  created_at: string
+  download_id: string | null
+  duration_seconds: number | null
+  codec: string | null
+  resolution: string | null
+  bitrate_kbps: number | null
+  thumbnail_path: string | null
+}
+
+export interface ConversionJobStatus {
+  id: string
+  media_item_id: string
+  target_format: string
+  target_resolution: string | null
+  target_bitrate: number | null
+  status: 'pending' | 'running' | 'completed' | 'failed'
+  progress_percent: number
+  output_path: string | null
+  error: string | null
+  created_at: string
+}
+
+export interface MediaAnalytics {
+  total_media_items: number
+  media_by_type: Record<string, number>
+  total_media_size_bytes: number
+  conversion_count: number
+}
+
+export function listMedia(params?: {
+  type?: string
+  search?: string
+  limit?: number
+  offset?: number
+}): Promise<MediaItem[]> {
+  const q = new URLSearchParams()
+  if (params?.type) q.set('type', params.type)
+  if (params?.search) q.set('search', params.search)
+  if (params?.limit != null) q.set('limit', String(params.limit))
+  if (params?.offset != null) q.set('offset', String(params.offset))
+  const qs = q.toString()
+  return request<MediaItem[]>(`/api/v1/media${qs ? `?${qs}` : ''}`)
+}
+
+export function getMediaItem(id: string): Promise<MediaItem> {
+  return request<MediaItem>(`/api/v1/media/${id}`)
+}
+
+export function deleteMediaItem(id: string): Promise<void> {
+  return request<void>(`/api/v1/media/${id}`, { method: 'DELETE' })
+}
+
+export function requestConversion(
+  id: string,
+  payload: { target_format: string; target_resolution?: string; target_bitrate_kbps?: number },
+): Promise<{ job_id: string; status: string }> {
+  return request<{ job_id: string; status: string }>(`/api/v1/media/${id}/convert`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function getConversionJob(jobId: string): Promise<ConversionJobStatus> {
+  return request<ConversionJobStatus>(`/api/v1/media/convert/${jobId}`)
+}
+
+export function scanMedia(directory?: string): Promise<{ scanned: number; directory: string }> {
+  return request<{ scanned: number; directory: string }>('/api/v1/media/scan', {
+    method: 'POST',
+    body: JSON.stringify({ directory: directory ?? null }),
+  })
+}
+
+export function getMediaAnalytics(): Promise<MediaAnalytics> {
+  return request<MediaAnalytics>('/api/v1/analytics/media')
+}
+
+export function mediaStreamUrl(id: string): string {
+  return `${window.location.origin}/api/v1/media/${id}/stream`
+}
+
+export function mediaThumbnailUrl(id: string): string {
+  return `${window.location.origin}/api/v1/media/${id}/thumbnail`
+}
+
 // --- Agents ---------------------------------------------------------------
 
 export interface AgentHealthInfo {

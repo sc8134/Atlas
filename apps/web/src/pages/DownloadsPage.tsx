@@ -179,8 +179,8 @@ const ROADMAP_PHASES: PhaseCardProps[] = [
   { phase: 'Phase 1', title: 'Core Engine', status: 'done', state: 'done' },
   { phase: 'Phase 2', title: 'AI Agents', status: 'done', state: 'done' },
   { phase: 'Phase 3', title: 'Atlas Beta', status: 'done', state: 'done' },
-  { phase: 'Phase 4', title: 'Atlas RC', status: 'active', state: 'active' },
-  { phase: 'Phase 5', title: 'Production', status: 'planned', state: 'planned' },
+  { phase: 'Phase 4', title: 'Atlas RC', status: 'done', state: 'done' },
+  { phase: 'Phase 5', title: 'Atlas 1.0', status: 'active', state: 'active' },
   { phase: 'Phase 6', title: 'Atlas Cloud', status: 'planned', state: 'planned' },
 ]
 

@@ -37,6 +37,7 @@ where = [
     "packages/my-engine",
     "packages/my-dl",
     "packages/agents",
+    "packages/media",
 ]
 
 [tool.pytest.ini_options]

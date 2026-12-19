@@ -35,6 +35,7 @@ class Topics:
     EVT_VERIFICATION_FAILED = "event.verification.failed"
     EVT_MEDIA_THUMBNAIL_READY = "event.media.thumbnail.ready"
     EVT_MEDIA_CONVERT_COMPLETED = "event.media.convert.completed"
+    EVT_MEDIA_LIBRARY_UPDATED = "event.media.library.updated"
     EVT_SEARCH_COMPLETED = "event.search.completed"
     EVT_AGENT_HEALTH = "event.agent.health"
     EVT_AGENT_TASK_STARTED = "event.agent.task_started"
