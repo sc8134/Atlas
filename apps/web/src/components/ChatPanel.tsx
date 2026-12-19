@@ -25,11 +25,11 @@ const SUGGESTED_PROMPTS = [
   'Pause all downloads',
 ]
 
-const PRIORITY_COLORS: Record<string, string> = {
-  critical: '#ef4444',
-  high: '#f59e0b',
-  normal: '#06b6d4',
-  low: '#475569',
+const PRIORITY_COLORS: Record<string, { bg: string; border: string; text: string }> = {
+  critical: { bg: '#fff5f5', border: '#fecaca', text: '#991b1b' },
+  high: { bg: '#fef3c7', border: '#f59e0b', text: '#b45309' },
+  normal: { bg: '#f1f5f9', border: '#e2e8f0', text: '#64748b' },
+  low: { bg: '#f8fafc', border: '#e2e8f0', text: '#94a3b8' },
 }
 
 function formatTime(date: Date): string {
@@ -61,17 +61,29 @@ function saveHistory(messages: Message[]): void {
 function TypingIndicator() {
   return (
     <div
-      className="flex items-center gap-1 px-3 py-2 rounded-lg w-fit"
-      style={{ backgroundColor: '#0d1f3c' }}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        padding: '12px 14px',
+        borderRadius: '4px 16px 16px 16px',
+        backgroundColor: '#ffffff',
+        border: '1px solid #f1f5f9',
+        boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+        width: 'fit-content',
+      }}
       aria-label="Atlas is thinking"
     >
-      <span className="text-[10px] mr-1" style={{ color: '#475569' }}>thinking</span>
+      <span style={{ fontSize: 11, color: '#94a3b8', marginRight: 2 }}>Thinking...</span>
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="w-1.5 h-1.5 rounded-full"
           style={{
-            backgroundColor: '#475569',
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            backgroundColor: '#94a3b8',
+            display: 'inline-block',
             animation: `typing-dot 1.2s ${i * 0.2}s ease-in-out infinite`,
           }}
         />
@@ -86,21 +98,40 @@ function TypingIndicator() {
   )
 }
 
-function MessageStateIcon({ state }: { state?: Message['state'] }) {
+function MessageStateBadge({ state }: { state?: Message['state'] }) {
   if (!state || state === 'normal') return null
-  if (state === 'clarifying') return (
-    <span className="ml-1 text-xs" style={{ color: '#f59e0b' }} title="Clarifying">?</span>
+
+  const styles: Record<string, { bg: string; color: string; label: string }> = {
+    clarifying: { bg: '#fffbf0', color: '#b45309', label: '?' },
+    executing: { bg: '#ecfeff', color: '#0891b2', label: '...' },
+    success: { bg: '#f0fdf4', color: '#166534', label: '\u2713' },
+    failure: { bg: '#fff5f5', color: '#991b1b', label: '\u2715' },
+  }
+
+  const s = styles[state]
+  if (!s) return null
+
+  return (
+    <span
+      title={state}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 18,
+        height: 18,
+        borderRadius: '50%',
+        backgroundColor: s.bg,
+        color: s.color,
+        fontSize: 10,
+        fontWeight: 700,
+        flexShrink: 0,
+        marginLeft: 4,
+      }}
+    >
+      {s.label}
+    </span>
   )
-  if (state === 'executing') return (
-    <span className="ml-1 text-xs" style={{ color: '#06b6d4' }} title="Executing">...</span>
-  )
-  if (state === 'success') return (
-    <span className="ml-1 text-xs" style={{ color: '#10b981' }} title="Success">&#10003;</span>
-  )
-  if (state === 'failure') return (
-    <span className="ml-1 text-xs" style={{ color: '#ef4444' }} title="Failed">&#10007;</span>
-  )
-  return null
 }
 
 function DownloadCardBubble({
@@ -110,34 +141,81 @@ function DownloadCardBubble({
   card: NonNullable<ChatResponse['download_card']>
   onView?: () => void
 }) {
+  const pc = PRIORITY_COLORS[card.priority] ?? PRIORITY_COLORS.normal
   return (
     <div
-      className="mt-2 rounded-md px-3 py-2 text-xs border"
-      style={{ backgroundColor: '#070d1a', borderColor: '#1e3a5f' }}
+      style={{
+        marginTop: 8,
+        backgroundColor: '#fffbf0',
+        border: '1px solid #fde68a',
+        borderRadius: 8,
+        padding: '10px 12px',
+      }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span style={{ color: '#94a3b8', fontFamily: '"JetBrains Mono", monospace' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span
+          style={{
+            color: '#1e293b',
+            fontWeight: 600,
+            fontSize: 12,
+            fontFamily: '"JetBrains Mono", monospace',
+          }}
+        >
           {card.filename}
         </span>
         <span
-          className="px-1.5 py-0.5 rounded text-[10px] font-semibold"
           style={{
-            backgroundColor: `${PRIORITY_COLORS[card.priority] ?? '#475569'}22`,
-            color: PRIORITY_COLORS[card.priority] ?? '#475569',
-            border: `1px solid ${PRIORITY_COLORS[card.priority] ?? '#475569'}44`,
+            padding: '2px 8px',
+            borderRadius: 4,
+            fontSize: 10,
+            fontWeight: 600,
+            backgroundColor: pc.bg,
+            color: pc.text,
+            border: `1px solid ${pc.border}`,
           }}
         >
           {card.priority}
         </span>
       </div>
       {card.engine && (
-        <div className="mt-1" style={{ color: '#475569' }}>engine: {card.engine}</div>
+        <div
+          style={{
+            marginTop: 4,
+            display: 'inline-block',
+            backgroundColor: '#f1f5f9',
+            color: '#64748b',
+            fontSize: 10,
+            padding: '1px 6px',
+            borderRadius: 4,
+          }}
+        >
+          {card.engine}
+        </div>
       )}
-      <div className="mt-1" style={{ color: '#475569', fontFamily: '"JetBrains Mono", monospace' }}>
-        id: {card.download_id.slice(0, 8)}
+      <div
+        style={{
+          marginTop: 4,
+          color: '#94a3b8',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: 10,
+        }}
+      >
+        {card.download_id.slice(0, 8)}
       </div>
       {onView && (
-        <button onClick={onView} className="mt-2 text-[10px] underline" style={{ color: '#f59e0b' }}>
+        <button
+          onClick={onView}
+          style={{
+            marginTop: 6,
+            fontSize: 11,
+            color: '#f59e0b',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 0,
+            textDecoration: 'underline',
+          }}
+        >
           View in Downloads
         </button>
       )}
@@ -154,7 +232,7 @@ const CURSOR_BLINK_CSS = `
     display: inline-block;
     width: 2px;
     height: 1em;
-    background: #94a3b8;
+    background: #f59e0b;
     margin-left: 2px;
     vertical-align: text-bottom;
     animation: cursor-blink 530ms step-end infinite;
@@ -193,7 +271,6 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Persist chat history to sessionStorage whenever messages change
   useEffect(() => {
     saveHistory(messages)
   }, [messages])
@@ -230,11 +307,18 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
         msgState = 'clarifying'
       } else if (response.download_card) {
         msgState = 'success'
-      } else if (response.action_type === 'StartDownload' || response.action_type === 'PauseDownload' ||
-                 response.action_type === 'ResumeDownload' || response.action_type === 'CancelDownload' ||
-                 response.action_type === 'RetryDownload') {
-        msgState = response.reply.toLowerCase().includes('could not') ||
-                   response.reply.toLowerCase().includes('failed') ? 'failure' : 'success'
+      } else if (
+        response.action_type === 'StartDownload' ||
+        response.action_type === 'PauseDownload' ||
+        response.action_type === 'ResumeDownload' ||
+        response.action_type === 'CancelDownload' ||
+        response.action_type === 'RetryDownload'
+      ) {
+        msgState =
+          response.reply.toLowerCase().includes('could not') ||
+          response.reply.toLowerCase().includes('failed')
+            ? 'failure'
+            : 'success'
       }
 
       const reply =
@@ -272,65 +356,151 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
     }
   }
 
+  const isEmpty = messages.length === 0 && !loading
+
   return (
     <div
       data-testid="chat-panel"
-      className="fixed top-0 right-0 h-screen flex flex-col z-50 shadow-2xl"
+      className="fixed top-0 right-0 h-screen flex flex-col z-50"
       style={{
-        width: 'min(400px, 100vw)',
-        backgroundColor: '#070d1a',
-        borderLeft: '1px solid #1e3a5f',
+        width: 'min(420px, 100vw)',
+        backgroundColor: '#ffffff',
+        borderLeft: '1px solid #e2e8f0',
+        boxShadow: '-8px 0 32px rgba(0,0,0,0.08)',
       }}
     >
       {/* Header */}
       <div
-        className="flex items-center justify-between px-4 py-3 shrink-0 border-b"
-        style={{ borderColor: '#1e3a5f' }}
+        style={{
+          height: 64,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 16px',
+          flexShrink: 0,
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #f1f5f9',
+        }}
       >
-        <div className="flex items-center gap-2">
-          <ChatIcon />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <AtlasIcon />
           <span
-            className="text-sm font-semibold tracking-wide"
-            style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
+            style={{
+              color: '#0f172a',
+              fontWeight: 700,
+              fontSize: 15,
+              fontFamily: '"Inter", sans-serif',
+            }}
           >
             AI Chat
           </span>
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              backgroundColor: '#10b981',
+              display: 'inline-block',
+              animation: 'statusPulse 2s ease-in-out infinite',
+            }}
+            title="Online"
+          />
         </div>
         <button
           onClick={onClose}
           aria-label="Close chat panel"
-          className="w-7 h-7 flex items-center justify-center rounded transition-colors"
-          style={{ color: '#475569' }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#f1f5f9')}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#475569')}
+          style={{
+            width: 32,
+            height: 32,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6,
+            border: 'none',
+            background: 'none',
+            cursor: 'pointer',
+            color: '#94a3b8',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = '#0f172a' }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8' }}
         >
           <CloseIcon />
         </button>
       </div>
 
       {/* Message area */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        {messages.length === 0 && !loading && (
-          <div className="space-y-3">
-            <p className="text-xs text-center" style={{ color: '#475569' }}>
-              Atlas AI is ready. Try one of these:
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: 16,
+          backgroundColor: '#fafafa',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
+        {isEmpty && (
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingTop: 40,
+            }}
+          >
+            <AtlasIconLarge />
+            <p
+              style={{
+                color: '#0f172a',
+                fontWeight: 600,
+                fontSize: 15,
+                margin: '8px 0 0 0',
+              }}
+            >
+              Atlas AI is ready.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <p style={{ color: '#94a3b8', fontSize: 13, margin: '2px 0 16px 0' }}>
+              Ask me to download anything.
+            </p>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 8,
+                width: '100%',
+              }}
+            >
               {SUGGESTED_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   onClick={() => handleSend(prompt)}
-                  className="px-2 py-2 rounded text-xs text-left transition-colors border"
-                  style={{ backgroundColor: '#0d1f3c', borderColor: '#1e3a5f', color: '#94a3b8' }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    textAlign: 'left',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    color: '#475569',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                    lineHeight: 1.4,
+                  }}
                   onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLButtonElement
-                    el.style.borderColor = '#f59e0b44'
-                    el.style.color = '#f1f5f9'
+                    const el = e.currentTarget
+                    el.style.borderColor = '#f59e0b'
+                    el.style.color = '#b45309'
+                    el.style.backgroundColor = '#fffbf0'
                   }}
                   onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLButtonElement
-                    el.style.borderColor = '#1e3a5f'
-                    el.style.color = '#94a3b8'
+                    const el = e.currentTarget
+                    el.style.borderColor = '#e2e8f0'
+                    el.style.color = '#475569'
+                    el.style.backgroundColor = '#ffffff'
                   }}
                 >
                   {prompt}
@@ -341,53 +511,70 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
         )}
 
         {messages.map((msg, idx) => {
-          const isClarifying = msg.state === 'clarifying'
-          const assistantBg = isClarifying
-            ? 'rgba(245,158,11,0.08)'
-            : '#0d1f3c'
-          const assistantBorder = isClarifying
-            ? 'rgba(245,158,11,0.3)'
-            : '#1e3a5f'
-          const isLastAssistant =
-            msg.role === 'assistant' &&
-            idx === messages.length - 1
+          const isLastAssistant = msg.role === 'assistant' && idx === messages.length - 1
+
+          if (msg.role === 'user') {
+            return (
+              <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                <div
+                  style={{
+                    maxWidth: '80%',
+                    padding: '10px 14px',
+                    borderRadius: '16px 16px 4px 16px',
+                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    color: '#ffffff',
+                    fontSize: 13,
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {msg.content}
+                </div>
+                <span
+                  style={{
+                    fontSize: 10,
+                    color: '#94a3b8',
+                    marginTop: 3,
+                    paddingRight: 2,
+                    fontFamily: '"JetBrains Mono", monospace',
+                  }}
+                >
+                  {formatTime(msg.timestamp)}
+                </span>
+              </div>
+            )
+          }
 
           return (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-            >
+            <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
               <div
-                className="max-w-[85%] px-3 py-2 rounded-lg text-sm"
-                style={
-                  msg.role === 'user'
-                    ? {
-                        backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                        border: '1px solid rgba(245, 158, 11, 0.25)',
-                        color: '#f1f5f9',
-                      }
-                    : {
-                        backgroundColor: assistantBg,
-                        border: `1px solid ${assistantBorder}`,
-                        color: '#f1f5f9',
-                      }
-                }
+                style={{
+                  maxWidth: '85%',
+                  padding: '12px 14px',
+                  borderRadius: '4px 16px 16px 16px',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #f1f5f9',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+                  color: '#1e293b',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                }}
               >
-                <div className="flex items-start gap-1">
-                  {msg.role === 'assistant' ? (
-                    <TypewriterMessage content={msg.content} isLatest={isLastAssistant} />
-                  ) : (
-                    <span className="flex-1" style={{ wordBreak: 'break-word' }}>{msg.content}</span>
-                  )}
-                  <MessageStateIcon state={msg.state} />
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+                  <TypewriterMessage content={msg.content} isLatest={isLastAssistant} />
+                  <MessageStateBadge state={msg.state} />
                 </div>
                 {msg.downloadCard && (
                   <DownloadCardBubble card={msg.downloadCard} onView={onViewDownloads} />
                 )}
               </div>
               <span
-                className="text-[10px] mt-0.5 px-1"
-                style={{ color: '#334155', fontFamily: '"JetBrains Mono", monospace' }}
+                style={{
+                  fontSize: 10,
+                  color: '#94a3b8',
+                  marginTop: 3,
+                  paddingLeft: 2,
+                  fontFamily: '"JetBrains Mono", monospace',
+                }}
               >
                 {formatTime(msg.timestamp)}
               </span>
@@ -396,7 +583,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
         })}
 
         {loading && (
-          <div className="flex flex-col items-start">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <TypingIndicator />
           </div>
         )}
@@ -405,48 +592,98 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
       </div>
 
       {/* Input bar */}
-      <div className="shrink-0 px-3 py-3 border-t" style={{ borderColor: '#1e3a5f' }}>
-        <div
-          className="flex items-center gap-2 rounded-lg px-3 py-2 border"
-          style={{ backgroundColor: '#0d1f3c', borderColor: '#1e3a5f' }}
+      <div
+        style={{
+          height: 60,
+          flexShrink: 0,
+          padding: '0 12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          backgroundColor: '#ffffff',
+          borderTop: '1px solid #e2e8f0',
+        }}
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Ask Atlas AI..."
+          disabled={loading}
+          aria-label="Chat message input"
+          style={{
+            flex: 1,
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: 24,
+            padding: '10px 16px',
+            fontSize: 13,
+            color: '#0f172a',
+            outline: 'none',
+            transition: 'border-color 0.15s, background-color 0.15s',
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.borderColor = '#f59e0b'
+            e.currentTarget.style.backgroundColor = '#fffbf0'
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.borderColor = '#e2e8f0'
+            e.currentTarget.style.backgroundColor = '#f8fafc'
+          }}
+        />
+        <button
+          onClick={() => handleSend(input)}
+          disabled={loading || !input.trim()}
+          aria-label="Send message"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: '50%',
+            border: 'none',
+            cursor: loading || !input.trim() ? 'not-allowed' : 'pointer',
+            backgroundColor: loading || !input.trim() ? '#e2e8f0' : '#f59e0b',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            transition: 'background-color 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            if (!loading && input.trim()) {
+              e.currentTarget.style.backgroundColor = '#d97706'
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!loading && input.trim()) {
+              e.currentTarget.style.backgroundColor = '#f59e0b'
+            }
+          }}
         >
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask Atlas AI..."
-            disabled={loading}
-            className="flex-1 bg-transparent text-sm outline-none"
-            style={{ color: '#f1f5f9' }}
-            aria-label="Chat message input"
-          />
-          <button
-            onClick={() => handleSend(input)}
-            disabled={loading || !input.trim()}
-            aria-label="Send message"
-            className="w-7 h-7 flex items-center justify-center rounded transition-opacity"
-            style={{
-              backgroundColor: '#f59e0b',
-              opacity: loading || !input.trim() ? 0.4 : 1,
-            }}
-          >
-            <SendIcon />
-          </button>
-        </div>
+          <SendIcon disabled={loading || !input.trim()} />
+        </button>
       </div>
     </div>
   )
 }
 
-function ChatIcon() {
+function AtlasIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3 2v-2H3a1 1 0 0 1-1-1V3Z"
-        stroke="#f59e0b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
-      />
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="10" cy="10" r="8.5" stroke="#f59e0b" strokeWidth="1.5" />
+      <ellipse cx="10" cy="10" rx="4" ry="8.5" stroke="#f59e0b" strokeWidth="1.2" />
+      <line x1="1.5" y1="10" x2="18.5" y2="10" stroke="#f59e0b" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+function AtlasIconLarge() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" stroke="#f59e0b" strokeWidth="2" />
+      <ellipse cx="20" cy="20" rx="8" ry="17" stroke="#f59e0b" strokeWidth="1.5" />
+      <line x1="3" y1="20" x2="37" y2="20" stroke="#f59e0b" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -459,10 +696,16 @@ function CloseIcon() {
   )
 }
 
-function SendIcon() {
+function SendIcon({ disabled }: { disabled: boolean }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M1 6h10M6 1l5 5-5 5" stroke="#070d1a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M2 7h10M7 2l5 5-5 5"
+        stroke={disabled ? '#94a3b8' : '#ffffff'}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

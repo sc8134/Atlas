@@ -35,17 +35,52 @@ function isMediaUrl(url: string): boolean {
   }
 }
 
-function priorityColor(p: Priority, selected: boolean): React.CSSProperties {
+function priorityStyle(p: Priority, selected: boolean): React.CSSProperties {
   if (!selected) {
-    return { backgroundColor: '#0d1f3c', color: '#475569', border: '1px solid #1e3a5f' }
+    return {
+      backgroundColor: '#f8fafc',
+      color: '#94a3b8',
+      border: '1px solid #e2e8f0',
+    }
   }
   const map: Record<Priority, React.CSSProperties> = {
-    low: { backgroundColor: 'rgba(51,65,85,0.5)', color: '#94a3b8', border: '1px solid #475569' },
-    normal: { backgroundColor: 'rgba(6,182,212,0.15)', color: '#06b6d4', border: '1px solid #06b6d4' },
-    high: { backgroundColor: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid #f59e0b' },
-    critical: { backgroundColor: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid #ef4444' },
+    low: {
+      backgroundColor: '#f1f5f9',
+      color: '#64748b',
+      border: '1px solid #94a3b8',
+    },
+    normal: {
+      backgroundColor: '#fffbf0',
+      color: '#b45309',
+      border: '1px solid #fde68a',
+    },
+    high: {
+      backgroundColor: '#fef3c7',
+      color: '#b45309',
+      border: '1px solid #f59e0b',
+      fontWeight: 700,
+    },
+    critical: {
+      backgroundColor: '#fff5f5',
+      color: '#991b1b',
+      border: '1px solid #fecaca',
+      fontWeight: 700,
+    },
   }
   return map[p]
+}
+
+const inputStyle: React.CSSProperties = {
+  backgroundColor: '#f8fafc',
+  border: '1px solid #e2e8f0',
+  color: '#0f172a',
+  borderRadius: 8,
+  padding: '10px 14px',
+  width: '100%',
+  fontSize: 14,
+  outline: 'none',
+  transition: 'border-color 0.15s',
+  fontFamily: 'inherit',
 }
 
 export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModalProps) {
@@ -78,42 +113,67 @@ export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModal
   }
 
   return (
-    /* Backdrop */
     <div
       className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in"
-      style={{ backgroundColor: 'rgba(7,13,26,0.8)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(8px)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       {/* Modal panel */}
       <div
-        className="w-full max-w-md mx-4 rounded-xl border p-6 animate-fade-slide-up"
-        style={{ backgroundColor: '#0f172a', borderColor: '#1e3a5f' }}
+        className="w-full animate-fade-slide-up"
+        style={{
+          maxWidth: 460,
+          margin: '0 16px',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 16,
+          boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+          padding: 28,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-5">
-          <h2
-            className="text-lg font-bold"
-            style={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}
-          >
-            New Download
-          </h2>
+        {/* Header */}
+        <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
+          <div className="flex items-center gap-2">
+            <DownloadArrowIcon />
+            <h2
+              style={{
+                fontSize: 18,
+                fontWeight: 800,
+                color: '#0f172a',
+                fontFamily: '"Inter", sans-serif',
+                margin: 0,
+              }}
+            >
+              New Download
+            </h2>
+          </div>
           <button
             onClick={onClose}
-            className="text-sm transition-colors"
-            style={{ color: '#475569' }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#f1f5f9' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = '#475569' }}
+            style={{ color: '#94a3b8', fontSize: 14, background: 'none', border: 'none', cursor: 'pointer' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = '#64748b' }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8' }}
           >
             Cancel
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit}>
           {/* URL input */}
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: '#94a3b8' }}>
+          <div style={{ marginBottom: 16 }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: 11,
+                fontWeight: 500,
+                color: '#64748b',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
+            >
               URL
             </label>
             <input
@@ -123,30 +183,42 @@ export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModal
               placeholder="https://..."
               required
               autoFocus
-              className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
-              style={{
-                backgroundColor: '#0d1f3c',
-                border: '1px solid #1e3a5f',
-                color: '#f1f5f9',
-              }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = '#06b6d4' }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = '#1e3a5f' }}
+              style={inputStyle}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#f59e0b' }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0' }}
             />
           </div>
 
           {/* Priority pills */}
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: '#94a3b8' }}>
+          <div style={{ marginBottom: 16 }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: 11,
+                fontWeight: 500,
+                color: '#64748b',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
+            >
               Priority
             </label>
-            <div className="flex gap-2">
+            <div style={{ display: 'flex', gap: 8 }}>
               {PRIORITIES.map((p) => (
                 <button
                   key={p.value}
                   type="button"
                   onClick={() => setPriority(p.value)}
-                  className="flex-1 py-1 rounded text-xs font-medium transition-all"
-                  style={priorityColor(p.value, priority === p.value)}
+                  style={{
+                    flex: 1,
+                    padding: '6px 12px',
+                    borderRadius: 6,
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                    ...priorityStyle(p.value, priority === p.value),
+                  }}
                 >
                   {p.label}
                 </button>
@@ -156,21 +228,47 @@ export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModal
 
           {/* Format pills - only shown for media URLs */}
           {showFormats && (
-            <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: '#94a3b8' }}>
+            <div style={{ marginBottom: 16 }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: 11,
+                  fontWeight: 500,
+                  color: '#64748b',
+                  letterSpacing: '0.5px',
+                  textTransform: 'uppercase',
+                  marginBottom: 6,
+                }}
+              >
                 Format
               </label>
-              <div className="flex gap-2 flex-wrap">
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {FORMATS.map((f) => (
                   <button
                     key={f.value}
                     type="button"
                     onClick={() => setFormat(f.value)}
-                    className="px-2.5 py-1 rounded text-xs font-medium transition-all"
                     style={
                       format === f.value
-                        ? { backgroundColor: 'rgba(6,182,212,0.15)', color: '#06b6d4', border: '1px solid #06b6d4' }
-                        : { backgroundColor: '#0d1f3c', color: '#475569', border: '1px solid #1e3a5f' }
+                        ? {
+                            padding: '6px 12px',
+                            borderRadius: 6,
+                            fontSize: 12,
+                            cursor: 'pointer',
+                            backgroundColor: '#fffbf0',
+                            color: '#b45309',
+                            border: '1px solid #f59e0b',
+                            fontWeight: 600,
+                          }
+                        : {
+                            padding: '6px 12px',
+                            borderRadius: 6,
+                            fontSize: 12,
+                            cursor: 'pointer',
+                            backgroundColor: '#f8fafc',
+                            color: '#94a3b8',
+                            border: '1px solid #e2e8f0',
+                          }
                     }
                   >
                     {f.label}
@@ -181,46 +279,73 @@ export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModal
           )}
 
           {/* Optional filename */}
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: '#94a3b8' }}>
-              Filename override <span style={{ color: '#334155' }}>(optional)</span>
+          <div style={{ marginBottom: 16 }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: 11,
+                fontWeight: 500,
+                color: '#64748b',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+                marginBottom: 6,
+              }}
+            >
+              Filename override{' '}
+              <span style={{ color: '#94a3b8', textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
             </label>
             <input
               type="text"
               value={filename}
               onChange={(e) => setFilename(e.target.value)}
               placeholder="Leave blank to auto-detect"
-              className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
-              style={{
-                backgroundColor: '#0d1f3c',
-                border: '1px solid #1e3a5f',
-                color: '#f1f5f9',
-              }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = '#06b6d4' }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = '#1e3a5f' }}
+              style={inputStyle}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#f59e0b' }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0' }}
             />
           </div>
 
           {error && (
-            <p className="text-xs" style={{ color: '#ef4444' }}>{error}</p>
+            <p style={{ color: '#ef4444', fontSize: 12, marginBottom: 12 }}>{error}</p>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-1">
+          {/* Divider */}
+          <div style={{ borderTop: '1px solid #f1f5f9', marginBottom: 16 }} />
+
+          {/* Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }}>
             <button
               type="button"
               onClick={onClose}
-              className="text-sm transition-colors"
-              style={{ color: '#475569' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#94a3b8' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#475569' }}
+              style={{
+                color: '#94a3b8',
+                fontSize: 14,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = '#64748b' }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8' }}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !url.trim()}
-              className="px-5 py-2 rounded-lg text-sm font-semibold btn-amber-glow transition-all disabled:opacity-50"
-              style={{ backgroundColor: '#f59e0b', color: '#0a0f1e' }}
+              className="btn-amber-glow"
+              style={{
+                padding: '10px 24px',
+                borderRadius: 8,
+                fontSize: 14,
+                fontWeight: 700,
+                color: '#ffffff',
+                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                border: 'none',
+                cursor: submitting || !url.trim() ? 'not-allowed' : 'pointer',
+                opacity: submitting || !url.trim() ? 0.5 : 1,
+                boxShadow: '0 4px 14px rgba(245,158,11,0.35)',
+                transition: 'all 0.15s',
+              }}
             >
               {submitting ? 'Adding...' : 'Download'}
             </button>
@@ -228,5 +353,14 @@ export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModal
         </form>
       </div>
     </div>
+  )
+}
+
+function DownloadArrowIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="10" cy="10" r="9" stroke="#f59e0b" strokeWidth="1.5" />
+      <path d="M10 6v6m0 0l-2.5-2.5M10 12l2.5-2.5" stroke="#f59e0b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
