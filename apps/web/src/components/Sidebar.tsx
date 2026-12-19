@@ -27,9 +27,9 @@ const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?
 ]
 
 const STATIC_ENGINES: { name: string; color: string }[] = [
-  { name: 'yt-dlp', color: '#10b981' },
-  { name: 'aria2', color: '#10b981' },
-  { name: 'ffmpeg', color: '#f59e0b' },
+  { name: 'yt-dlp', color: '#475569' },
+  { name: 'aria2', color: '#475569' },
+  { name: 'ffmpeg', color: '#475569' },
   { name: 'my-dl', color: '#475569' },
 ]
 
@@ -74,14 +74,11 @@ export default function Sidebar({
   const engineMap = new Map(engines.map((e) => [e.name, e.available]))
   const displayEngines = STATIC_ENGINES.map((e) => ({
     ...e,
-    color:
-      engineMap.has(e.name)
-        ? engineMap.get(e.name)
-          ? e.name === 'ffmpeg'
-            ? '#f59e0b'
-            : '#10b981'
-          : '#475569'
-        : e.color,
+    color: engineMap.has(e.name)
+      ? engineMap.get(e.name)
+        ? '#10b981'   // available -> green
+        : '#475569'   // registered but unavailable -> grey
+      : '#475569',    // not in live data yet -> grey
   }))
 
   return (
