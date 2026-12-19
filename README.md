@@ -2,9 +2,9 @@
 
 <img src="docs/images/logo.svg" width="120" height="120" alt="Atlas Logo" />
 
-# Atlas
+# Atlas AI
 
-**AI-Powered Universal Download Platform**
+**AI-Powered Universal Download & Media Intelligence Platform**
 
 Built by Sagar Roka Chhetri
 
@@ -12,211 +12,195 @@ Built by Sagar Roka Chhetri
 [![Python](https://img.shields.io/badge/Python-3.12%2B-06b6d4?labelColor=0a0f1e&style=flat-square)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-10b981?labelColor=0a0f1e&style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows-475569?labelColor=0a0f1e&style=flat-square)](https://github.com/sc8134/Atlas/releases)
+[![Tests](https://img.shields.io/badge/Tests-349%20passing-10b981?labelColor=0a0f1e&style=flat-square)](tests/)
 
 </div>
 
 ---
 
+## Install
+
+**One click. No setup. No dependencies.**
+
+Download `Atlas-Setup.exe` from [Releases](https://github.com/sc8134/Atlas/releases/latest), run it, click Next, done.
+
+Atlas installs to `%PROGRAMFILES%\Atlas AI\` and puts a shortcut on your desktop. Everything it needs — engines, AI model, database — is handled automatically on first launch.
+
+**Requirements:** Windows 10 or later with WebView2 (included in Windows 11 and any machine with Edge installed).
+
+---
+
 ## What is Atlas
 
-Atlas is a download platform that combines a smart download engine, a multi-engine architecture, and a clean desktop interface into a single packaged application. The name comes from the Greek Titan who carries the world, and from the atlas book, a structured collection of everything mapped and known. That is exactly what Atlas does for your downloads: it carries the load and keeps everything organized.
+Atlas is a local desktop app that combines an intelligent download manager, a media library, and an AI assistant into a single executable. You tell it what you want in plain English. It figures out the best way to get it.
 
-You paste a URL. Atlas figures out the best way to get it, picks the right engine, manages the connection, handles retries, verifies the file, and puts it where it belongs.
+```
+Download the latest Ubuntu ISO
+Grab the highest quality version of this YouTube video
+Convert my video to mp3
+What is currently downloading?
+```
 
----
-
-## What's New in v0.6.0
-
-**Complete UI redesign.** The interface has been rebuilt from scratch with a new design language:
-
-- **Sidebar** — 280px pure black panel with a gold gradient border, engine status pills, live speed sparkline, Phase 4 build badge, and a user block showing your initials.
-- **Download rows** — each row is fully color-coded by status. Downloading rows are amber-tinted, completed rows are green, failed rows are red, queued rows are slate. Every row has a thumbnail slot, left-edge status strip, engine pill, priority badge, and JetBrains Mono numeric data.
-- **Stat cards** — five summary cards (Total, Bandwidth, Success, Speed, Agents) displayed above the download list in a single row.
-- **Roadmap section** — six phase cards (Phase 1 through 6) below the list, color-coded done/active/planned.
-- **Status bar** — white bottom bar with five live stats, an AI health dot, and a build badge.
-- **Top bar** — white gradient header with Inter 800 title, warm search input, and an amber New Download button.
-- **Settings page** — centered two-column layout with white cards, amber toggles, and light inputs.
-- **Status page** — white card system matching the new light design.
+Atlas understands intent and acts. No buttons, no settings to configure, no engines to install.
 
 ---
 
-## Interface
+## What's New in v0.7.0
 
-The interface runs on a warm-grey background (`#f0f2f5`) with white card surfaces that lift cleanly off the page. The sidebar remains pure black with a gold gradient border — a premium dark panel anchoring the left edge. Amber (`#f59e0b`) is used for active state, controls, and downloading status. Green (`#10b981`) for completed. Red (`#ef4444`) for failed. Cyan (`#06b6d4`) for live speed data. JetBrains Mono is used exclusively for all numeric readouts.
+### Phase 5 — Media Ecosystem
 
-The app runs as a native desktop window powered by WebView2, with a system tray icon that keeps it alive after the window is closed.
+**Media Library.** Every completed download is automatically scanned and indexed. The Media Library page shows a responsive card grid with thumbnails, duration badges, codec and resolution info, and a built-in HTML5 player for video and audio files.
+
+**FFmpeg integration.** Video and audio conversion built in. Convert to MP4, MKV, WebM, MP3, AAC, FLAC, WAV, OGG. Change resolution (720p, 1080p, 4K). Extract audio from video. Thumbnail extraction at any timestamp.
+
+**Conversion queue.** Queue multiple conversion jobs. Progress tracked per job. Output files automatically indexed into the Media Library.
+
+**Analytics page.** Live stats dashboard: service health, download breakdown by status, media library metrics, bar charts, data received, success rate.
+
+**Search page.** Search your download history by filename or URL. Paste any URL to queue it as a direct download.
+
+**Local AI model.** The AI Chat panel now uses Phi-4 Mini (Microsoft) running entirely on your machine via llama-cpp-python. No internet, no API key, no Ollama required. The 2.3 GB model downloads silently in the background after installation and loads automatically.
+
+**Auto-provisioned engines.** aria2c is bundled inside the installer. FFmpeg downloads itself silently on first launch. Users never need to install anything manually.
+
+**Windows installer.** `Atlas-Setup.exe` installs the app, creates shortcuts, registers with Windows Add/Remove Programs, and silently downloads the AI model in the background. The user just runs one file.
 
 ---
 
-## Core Features
+## Pages
 
-**Smart engine selection.** Atlas looks at your URL and picks the right tool automatically. YouTube and media sites go through yt-dlp. Large HTTP files and torrents go through aria2 with up to 16 parallel connections. General HTTP downloads use the built-in streaming engine. Custom sources route through MY-DL.
-
-**Parallel chunk downloads.** Large files are split into chunks and downloaded simultaneously. If the connection drops, Atlas resumes from the last verified chunk.
-
-**Automatic retry.** Failed connections retry with exponential backoff and jitter. Atlas tracks retry history per download.
-
-**File verification.** Every completed download is verified by SHA-256 and MD5 checksum and file size.
-
-**Bandwidth control.** Set global or per-download speed limits. The sidebar shows live total bandwidth at all times.
-
-**Smart storage.** Downloads are organized into category folders automatically: Videos, Music, Documents, Software, Images, Archives, Torrents.
-
-**Priority queue.** Four priority levels (Low, Normal, High, Critical) with configurable concurrency. The queue persists across service restarts.
-
-**AI Chat.** Ask Atlas to queue downloads, check status, pause or resume, or answer questions about your library. The AI Chat panel slides in from the right.
+| Page | Description |
+|---|---|
+| Downloads | Queue management, live progress, SSE streaming, filter by status |
+| Media Library | Card grid of indexed media, HTML5 player, convert, filter by type |
+| Analytics | Live stats: service, downloads, media library, queue |
+| Search | Search history or paste URL to queue a download |
+| Status | Agent health, engine availability, message bus stats |
+| Settings | Download directory, speed limits, engine preference, concurrency |
+| AI Chat | Natural language chat powered by local Phi-4 Mini LLM |
 
 ---
 
 ## Download Engines
 
-| Engine | Purpose | Status |
-|--------|---------|--------|
-| yt-dlp | Video and audio from 1000+ sites | Bundled |
-| aria2 | Multi-connection HTTP and torrents | Requires aria2c on PATH |
-| HTTP | General HTTP and HTTPS downloads | Built-in |
-| MY-DL | Custom and unsupported sources | Requires MY-DL CLI |
+| Engine | Purpose | Availability |
+|---|---|---|
+| yt-dlp | 1000+ streaming sites, quality selection, audio extraction | Bundled (Python package) |
+| aria2 | Multi-connection HTTP, large files, torrents | Bundled (extracted on first run) |
+| FFmpeg | Media conversion, thumbnail extraction | Auto-downloaded on first launch |
+| HTTP | General HTTP/HTTPS direct downloads | Built-in |
+| MY-DL | Custom and unsupported sources | Optional (configure path in Settings) |
+
+---
+
+## AI Architecture
+
+```
+User message
+     |
+     v
+NLP Classifier (sklearn, intent + slot extraction -- always runs)
+     |
+     |-- LLM ready --> Phi-4 Mini (PRIMARY)
+     |                 Runs locally, no internet, grounded in Atlas
+     |                 knowledge dataset (engines, sites, commands)
+     |
+     +-- LLM unavailable --> Rule-based router (FALLBACK)
+                             Uses NLP dataset, structured replies
+                             Every exchange logged as training sample
+                             Dataset improves continuously
+```
+
+Groq cloud API (Option B): set `ATLAS_GROQ_API_KEY` env var for instant Llama 70B via free Groq API while the local model downloads.
 
 ---
 
 ## Architecture
 
-Atlas is a single PyInstaller packaged executable that runs three things together:
+Atlas ships as a single executable. Everything runs in one process:
 
 ```
-atlas-service.exe
-  FastAPI service (127.0.0.1, dynamic port, session cookie auth)
-  React frontend (served at /ui, bundled inside the exe)
-  pystray tray (system tray icon, keeps service alive)
-  pywebview window (native desktop window via WebView2)
+Atlas-Setup.exe  (Windows installer, 33 MB)
+  |
+  installs
+  |
+  v
+atlas-service.exe  (94 MB, PyInstaller bundle)
+  |-- FastAPI service  (127.0.0.1, dynamic port, session cookie auth)
+  |-- React frontend   (served at /ui, bundled inside exe)
+  |-- pystray tray     (keeps service alive after window close)
+  |-- pywebview window (native desktop window via WebView2)
 ```
 
-The service follows Clean Architecture with four strict layers: Domain, Application, Infrastructure, and API. No business logic lives in the API layer.
+Layered Clean Architecture: Domain → Application → Infrastructure → API. No business logic in the API layer.
 
-The frontend is React 18 with TypeScript, Vite, and Tailwind CSS. All fonts (Space Grotesk, Inter, JetBrains Mono) are bundled so the UI works fully offline inside the WebView2 window.
+```
+apps/
+  api/        atlas_service: FastAPI, container, routes, migrations
+  web/        React 18, TypeScript, Vite, Tailwind CSS
 
-For a full architecture description see `docs/architecture.md`.
+packages/
+  ai-core/    atlas_ai: NLP, pipeline, LLM provider, training logger
+  my-engine/  Download engine contracts, registry, HTTP + yt-dlp + aria2
+  my-dl/      MY-DL CLI adapter
+  agents/     atlas_agents: message bus, 6 agents (Download, Search, Media,
+              Browser, System, Verification)
+  media/      atlas_media: FFmpeg probe/convert/thumbnail, media library,
+              thumbnail service, conversion queue
+
+database/     Alembic migrations (5 revisions, SQLite)
+vendor/       Bundled binaries (aria2c.exe)
+installer/    NSIS installer script
+scripts/      PyInstaller spec, build-installer.ps1, train_nlp.py, validate.ps1
+tests/        349 pytest tests
+```
 
 ---
 
-## Getting Started
+## Build from Source
 
-### Run from the release
-
-1. Download `Atlas-AI-v0.6.0-windows-x64.zip` from the [Releases](https://github.com/sc8134/Atlas/releases) page.
-2. Extract `atlas-service.exe` to any folder.
-3. Run `atlas-service.exe`.
-
-The Atlas window opens automatically. The tray icon appears in your system tray.
-
-**Requirements:** Windows 10 or later. WebView2 runtime is included in Windows 11 and in any machine with Microsoft Edge installed.
-
----
-
-### Build from source
-
-**Step 1. Clone and set up Python**
+**Prerequisites:** Python 3.12+, Node 18+, .venv, NSIS 3.x (for installer)
 
 ```powershell
 git clone https://github.com/sc8134/Atlas.git
 cd Atlas
+
+# Python setup
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e .[dev]
-```
+.venv\Scripts\python -m pip install -e .[dev]
 
-**Step 2. Build the frontend**
+# Frontend
+cd apps\web && npm install && cd ..\..
 
-```powershell
-cd apps\web
-npm install
-npm run build
-cd ..\..
-```
+# Train NLP classifier
+.venv\Scripts\python scripts\train_nlp.py
 
-**Step 3. Train the NLP classifier**
+# Run from source (no build needed)
+.venv\Scripts\python -m atlas_service
 
-```powershell
-.venv\Scripts\python.exe scripts\train_nlp.py
-```
-
-**Step 4. Package the exe**
-
-```powershell
-.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --workpath build\pyinstaller --distpath build\service scripts\atlas-service.spec
-```
-
-**Step 5. Run**
-
-```powershell
-build\service\atlas-service.exe
-```
-
-Start the service directly from the venv without packaging:
-
-```powershell
-.venv\Scripts\python.exe -m atlas_service
-```
-
----
-
-## Project Layout
-
-```
-apps/
-  api/              FastAPI service (atlas_service Python package)
-  web/              React frontend (Vite, TypeScript, Tailwind)
-
-packages/
-  ai-core/          AI Core (atlas_ai): NLP, conversation, memory, knowledge, routing
-  my-engine/        Download engine contracts, registry, and HTTP engine
-  my-dl/            Adapter for the MY-DL command line tool
-
-database/
-  migrations/       Alembic migration revisions
-
-datasets/
-  greetings.json
-  download_commands.json
-  media_commands.json
-  search_commands.json
-  system_commands.json
-  troubleshooting_commands.json
-
-docs/
-  architecture.md
-  open-points.md
-  validation/       Per-phase validation reports
-  images/           Logo and screenshots
-
-scripts/
-  atlas-service.spec    PyInstaller build spec
-  train_nlp.py          Trains the intent classifier
-  smoke_service.py      Socket-level smoke check
-  validate.ps1          Full validation loop
-
-tests/              Python unit and integration tests
+# Build installer (frontend + exe + NSIS in one command)
+.\scripts\build-installer.ps1
+# Output: installer\Atlas-Setup.exe
 ```
 
 ---
 
 ## Validation
 
-Run the full validation loop from the repo root:
-
 ```powershell
+# Full suite
 .\scripts\validate.ps1
-```
 
-This runs Alembic migrations, pytest, mypy, ruff, the service smoke check, and the frontend typecheck, lint, Vitest, and production build.
+# Python only
+.venv\Scripts\python -m pytest          # 349 tests
+.venv\Scripts\python -m mypy .          # type check
+.venv\Scripts\python -m ruff check .    # lint
 
-Frontend only:
-
-```powershell
+# Frontend only
 cd apps\web
-npx tsc --noEmit       # TypeScript
-npm run build          # Vite production build
-npx eslint src --ext ts,tsx --max-warnings 0
-npx vitest run         # 46 tests
+npx tsc --noEmit
+npm run lint
+npm test                                # 55 tests
 ```
 
 ---
@@ -224,13 +208,13 @@ npx vitest run         # 46 tests
 ## Roadmap
 
 | Phase | Scope | Status |
-|-------|-------|--------|
-| 1 | Foundation: FastAPI service, SQLite, pywebview window, pystray tray, React UI | Done |
-| 2 | MY-Engine download core: queue, chunks, retries, verification, bandwidth, storage, yt-dlp, aria2 | Done |
-| 3 | AI Core: NLP engine, intent classifier, knowledge base, memory layer, conversation layer, AI Chat panel | Done |
-| 4 | Atlas RC: Agent Framework, approved UI redesign, status-driven row colors, stat cards, roadmap section | Active |
-| 5 | Media Ecosystem: FFmpeg integration, media library, player, thumbnails, metadata | Planned |
-| 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard, team features | Planned |
+|---|---|---|
+| 1 | FastAPI service, SQLite, pywebview, pystray, React UI | Done |
+| 2 | MY-Engine: queue, chunks, retries, verification, bandwidth, storage, yt-dlp, aria2 | Done |
+| 3 | AI Core: NLP, intent classifier, knowledge base, memory, conversation | Done |
+| 4 | Agent framework, UI redesign, status-driven colors, stat cards | Done |
+| 5 | Media Ecosystem: FFmpeg, media library, player, thumbnails, conversion, local LLM, installer | **Active** |
+| 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard | Planned |
 
 ---
 
