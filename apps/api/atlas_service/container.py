@@ -31,6 +31,7 @@ from atlas_service.application.ui_access import UiAccess
 from atlas_service.config import ServiceSettings
 from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
 from atlas_service.infrastructure.database import create_session_factory
+from atlas_service.infrastructure.dependency_bootstrap import DependencyPaths
 from atlas_service.infrastructure.engines import SettingsDrivenEngines
 from atlas_service.infrastructure.repositories import (
     SqlDownloadRepository,
@@ -80,6 +81,7 @@ def build_container(
     settings: ServiceSettings,
     token: str,
     shutdown: ShutdownSignal,
+    dep_paths: DependencyPaths | None = None,
 ) -> ServiceContainer:
     """Build the container from settings, repositories, and use cases."""
     session_factory: sessionmaker[Session] = create_session_factory(settings.database_url)
@@ -96,7 +98,7 @@ def build_container(
         organize_by_category=app_settings.organize_by_category,
     )
     verification_manager = VerificationManager()
-    engines = SettingsDrivenEngines(settings_service)
+    engines = SettingsDrivenEngines(settings_service, dep_paths=dep_paths)
     downloads = DownloadService(
         SqlDownloadRepository(session_factory),
         engines,

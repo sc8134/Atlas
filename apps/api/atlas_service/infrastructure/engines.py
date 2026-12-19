@@ -15,6 +15,7 @@ from atlas_service.domain.settings import AppSettings
 
 if TYPE_CHECKING:
     from atlas_service.application.settings_service import SettingsService
+    from atlas_service.infrastructure.dependency_bootstrap import DependencyPaths
 
 ENGINE_NAMES = ("yt-dlp", "aria2", "my-dl", "http")
 
@@ -26,23 +27,37 @@ class SettingsDrivenEngines:
     the current settings instead of a snapshot taken at process start.
     """
 
-    def __init__(self, settings_service: SettingsService) -> None:
+    def __init__(
+        self,
+        settings_service: SettingsService,
+        dep_paths: DependencyPaths | None = None,
+    ) -> None:
         self._settings_service = settings_service
+        self._dep_paths = dep_paths
 
     def select(self, preference: str, url: str = "") -> DownloadEngine:
-        return _registry_from(self._settings_service.current()).select(preference, url)
+        return _registry_from(
+            self._settings_service.current(), self._dep_paths
+        ).select(preference, url)
 
     def names(self) -> list[str]:
         return list(ENGINE_NAMES)
 
     def describe(self) -> list[tuple[str, bool]]:
-        return _registry_from(self._settings_service.current()).describe()
+        return _registry_from(
+            self._settings_service.current(), self._dep_paths
+        ).describe()
 
 
-def _registry_from(settings: AppSettings) -> EngineRegistry:
+def _registry_from(
+    settings: AppSettings,
+    dep_paths: DependencyPaths | None = None,
+) -> EngineRegistry:
     registry = EngineRegistry(selection_order=("my-dl", "http"))
     registry.register(YtDlpEngine())
-    registry.register(Aria2Engine())
+    # Use bootstrapped aria2c path when available, otherwise fall back to PATH
+    aria2c_exe = dep_paths.aria2c if dep_paths else None
+    registry.register(Aria2Engine(executable=aria2c_exe))
     registry.register(MyDlCliEngine(settings.my_dl_executable))
     registry.register(HttpEngine())
     return registry

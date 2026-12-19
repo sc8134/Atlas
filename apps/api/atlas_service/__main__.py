@@ -15,6 +15,7 @@ from atlas_service.application.shutdown import ShutdownSignal
 from atlas_service.config import ServiceSettings
 from atlas_service.container import build_container
 from atlas_service.domain.clock import to_iso, utc_now
+from atlas_service.infrastructure.dependency_bootstrap import bootstrap
 from atlas_service.infrastructure.descriptor import (
     ServiceDescriptor,
     check_descriptor_version,
@@ -100,6 +101,9 @@ def main() -> int:
     settings.ensure_directories()
     configure_logging(settings.log_directory, settings.log_level)
 
+    # Provision missing engine binaries (aria2c bundled, ffmpeg downloaded once)
+    dep_paths = bootstrap(settings.data_directory)
+
     check_descriptor_version(settings.descriptor_path)
 
     try:
@@ -110,7 +114,7 @@ def main() -> int:
 
     token = settings.auth_token
     shutdown = ShutdownSignal()
-    container = build_container(settings, token, shutdown)
+    container = build_container(settings, token, shutdown, dep_paths=dep_paths)
 
     try:
         port = _find_free_port(settings.port)

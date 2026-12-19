@@ -31,6 +31,15 @@ knowledge_data = (
     repository_root / "packages" / "ai-core" / "atlas_ai" / "knowledge" / "data"
 )
 
+vendor_aria2c = repository_root / "vendor" / "aria2" / "aria2c.exe"
+if not vendor_aria2c.is_file():
+    raise SystemExit(
+        "vendor/aria2/aria2c.exe is missing. Run:\n"
+        "  curl -L -o vendor/aria2/aria2.zip https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip\n"
+        "  Expand-Archive vendor/aria2/aria2.zip vendor/aria2 -Force\n"
+        "then copy aria2c.exe to vendor/aria2/aria2c.exe"
+    )
+
 entry = str(repository_root / "apps" / "api" / "service_entry.py")
 pathex = [
     str(repository_root / "apps" / "api"),
@@ -56,6 +65,10 @@ datas = [
     (
         str(knowledge_data),
         "atlas_ai/knowledge/data",
+    ),
+    (
+        str(vendor_aria2c),
+        "vendor",
     ),
 ]
 
@@ -120,6 +133,7 @@ hiddenimports = [
     "atlas_media.thumbnail.service",
     "atlas_media.conversion",
     "atlas_media.conversion.queue",
+    "atlas_service.infrastructure.dependency_bootstrap",
     "sklearn",
     "sklearn.svm",
     "sklearn.calibration",
