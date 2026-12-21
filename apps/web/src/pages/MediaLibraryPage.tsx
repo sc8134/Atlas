@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   AtlasApiError,
   MediaItem,
@@ -22,8 +22,6 @@ const FILTER_TABS: { label: string; value: MediaFilter }[] = [
   { label: 'Documents', value: 'document' },
   { label: 'Archives', value: 'archive' },
 ]
-
-const CONVERT_FORMATS = ['mp4', 'mkv', 'webm', 'mp3', 'aac', 'flac', 'wav', 'ogg']
 
 function formatFileSize(bytes: number): string {
   if (bytes >= 1_073_741_824) return `${(bytes / 1_073_741_824).toFixed(1)} GB`
@@ -88,97 +86,201 @@ function PlaceholderIcon({ type, size = 40 }: PlaceholderIconProps) {
   )
 }
 
-interface ConvertDropdownProps {
-  itemId: string
+const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
+const AUDIO_FORMATS = ['mp3', 'aac', 'flac', 'wav']
+const VIDEO_RESOLUTIONS = ['720p', '1080p', '4k']
+
+interface ConvertModalProps {
+  item: MediaItem
   onDone: (jobId: string) => void
   onClose: () => void
 }
 
-function ConvertDropdown({ itemId, onDone, onClose }: ConvertDropdownProps) {
-  const [format, setFormat] = useState('mp4')
+function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
+  const isVideo = item.media_type === 'video'
+  const formats = isVideo ? [...VIDEO_FORMATS, ...AUDIO_FORMATS] : AUDIO_FORMATS
+  const [format, setFormat] = useState(isVideo ? 'mp4' : 'mp3')
+  const [resolution, setResolution] = useState('1080p')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [onClose])
+  const [jobProgress, setJobProgress] = useState<number | null>(null)
 
   async function handleConvert() {
     setLoading(true)
     setError(null)
+    setJobProgress(0)
     try {
-      const res = await requestConversion(itemId, { target_format: format })
-      onDone(res.job_id)
-      onClose()
+      const payload: { target_format: string; target_resolution?: string } = { target_format: format }
+      if (isVideo && VIDEO_FORMATS.includes(format)) {
+        payload.target_resolution = resolution
+      }
+      const res = await requestConversion(item.id, payload)
+      setJobProgress(100)
+      setTimeout(() => { onDone(res.job_id); onClose() }, 600)
     } catch (err) {
       setError(err instanceof AtlasApiError ? err.message : 'Conversion request failed')
       setLoading(false)
+      setJobProgress(null)
     }
   }
 
   return (
     <div
-      ref={ref}
-      style={{
-        position: 'absolute',
-        bottom: 36,
-        right: 0,
-        zIndex: 50,
-        backgroundColor: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderRadius: 8,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-        padding: 12,
-        minWidth: 160,
-      }}
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(8px)' }}
+      onClick={onClose}
     >
-      <p style={{ color: '#64748b', fontSize: 10, letterSpacing: '1px', fontWeight: 600, marginBottom: 8, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
-        Convert to
-      </p>
-      <select
-        value={format}
-        onChange={(e) => setFormat(e.target.value)}
+      <div
         style={{
-          width: '100%',
-          padding: '4px 8px',
-          borderRadius: 6,
+          backgroundColor: '#ffffff',
           border: '1px solid #e2e8f0',
-          fontSize: 12,
-          color: '#0f172a',
-          backgroundColor: '#f8fafc',
-          marginBottom: 8,
-          outline: 'none',
-        }}
-      >
-        {CONVERT_FORMATS.map((f) => (
-          <option key={f} value={f}>{f.toUpperCase()}</option>
-        ))}
-      </select>
-      {error && <p style={{ color: '#dc2626', fontSize: 10, marginBottom: 6 }}>{error}</p>}
-      <button
-        onClick={handleConvert}
-        disabled={loading}
-        style={{
+          borderRadius: 16,
+          boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+          padding: 28,
           width: '100%',
-          padding: '5px 0',
-          backgroundColor: '#f59e0b',
-          color: '#ffffff',
-          border: 'none',
-          borderRadius: 6,
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: loading ? 'not-allowed' : 'pointer',
-          opacity: loading ? 0.7 : 1,
-          fontFamily: 'Inter, sans-serif',
+          maxWidth: 420,
+          margin: '0 16px',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
-        {loading ? 'Queuing...' : 'Convert'}
-      </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <h2 style={{ color: '#0f172a', fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: 17, margin: 0 }}>
+            Convert File
+          </h2>
+          <button
+            onClick={onClose}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 20, lineHeight: 1, padding: '0 4px' }}
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p style={{ color: '#94a3b8', fontSize: 12, marginBottom: 20, fontFamily: 'Inter, sans-serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {item.filename}
+        </p>
+
+        <div style={{ marginBottom: 18 }}>
+          <p style={{ color: '#64748b', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
+            Format
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {formats.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFormat(f)}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 20,
+                  fontSize: 12,
+                  fontFamily: 'Inter, sans-serif',
+                  fontWeight: format === f ? 700 : 400,
+                  border: `1px solid ${format === f ? '#f59e0b' : '#e2e8f0'}`,
+                  backgroundColor: format === f ? 'rgba(245,158,11,0.1)' : '#f8fafc',
+                  color: format === f ? '#b45309' : '#64748b',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                }}
+              >
+                {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isVideo && VIDEO_FORMATS.includes(format) && (
+          <div style={{ marginBottom: 18 }}>
+            <p style={{ color: '#64748b', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
+              Resolution
+            </p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {VIDEO_RESOLUTIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setResolution(r)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 20,
+                    fontSize: 12,
+                    fontFamily: 'Inter, sans-serif',
+                    fontWeight: resolution === r ? 700 : 400,
+                    border: `1px solid ${resolution === r ? '#f59e0b' : '#e2e8f0'}`,
+                    backgroundColor: resolution === r ? 'rgba(245,158,11,0.1)' : '#f8fafc',
+                    color: resolution === r ? '#b45309' : '#64748b',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                  }}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {jobProgress !== null && (
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ height: 4, borderRadius: 2, backgroundColor: '#f1f5f9', overflow: 'hidden' }}>
+              <div
+                style={{
+                  height: '100%',
+                  borderRadius: 2,
+                  backgroundColor: '#f59e0b',
+                  width: `${jobProgress}%`,
+                  transition: 'width 0.4s ease',
+                }}
+              />
+            </div>
+            <p style={{ color: '#94a3b8', fontSize: 10, marginTop: 4, fontFamily: 'Inter, sans-serif' }}>
+              {jobProgress < 100 ? 'Queuing...' : 'Queued!'}
+            </p>
+          </div>
+        )}
+
+        {error && (
+          <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>{error}</p>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              padding: '8px 18px',
+              borderRadius: 8,
+              border: '1px solid #e2e8f0',
+              backgroundColor: '#f8fafc',
+              color: '#64748b',
+              fontSize: 13,
+              fontFamily: 'Inter, sans-serif',
+              cursor: 'pointer',
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConvert}
+            disabled={loading}
+            style={{
+              padding: '8px 20px',
+              borderRadius: 8,
+              border: 'none',
+              backgroundColor: loading ? '#fde68a' : '#f59e0b',
+              color: '#ffffff',
+              fontSize: 13,
+              fontWeight: 700,
+              fontFamily: 'Inter, sans-serif',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.8 : 1,
+            }}
+          >
+            {loading ? 'Converting...' : 'Convert'}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -258,6 +360,7 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
             <video
               controls
               autoPlay
+              crossOrigin="anonymous"
               style={{ width: '100%', maxHeight: '70vh', display: 'block' }}
               src={mediaStreamUrl(item.id)}
             >
@@ -348,7 +451,6 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
   const [hovered, setHovered] = useState(false)
   const [showConvert, setShowConvert] = useState(false)
   const [imgError, setImgError] = useState(false)
-
   return (
     <div
       style={{
@@ -561,8 +663,8 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
             </svg>
           </button>
           {showConvert && (
-            <ConvertDropdown
-              itemId={item.id}
+            <ConvertModal
+              item={item}
               onDone={onConvertDone}
               onClose={() => setShowConvert(false)}
             />

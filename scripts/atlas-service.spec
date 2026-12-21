@@ -76,6 +76,11 @@ datas = [
     ),
 ]
 
+# Atlas .ico for the tray and Windows taskbar
+atlas_ico = repository_root / "installer" / "atlas.ico"
+if atlas_ico.is_file():
+    datas.append((str(atlas_ico), "."))
+
 hiddenimports = [
     "uvicorn.logging",
     "uvicorn.loops.auto",
@@ -133,6 +138,7 @@ hiddenimports = [
     "atlas_media.infrastructure.repository",
     "atlas_media.application",
     "atlas_media.application.library_service",
+    "atlas_media.library",
     "atlas_media.thumbnail",
     "atlas_media.thumbnail.service",
     "atlas_media.conversion",
@@ -187,4 +193,5 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    icon=str(atlas_ico) if atlas_ico.is_file() else None,
 )

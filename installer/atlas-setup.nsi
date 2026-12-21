@@ -36,6 +36,8 @@ ShowInstDetails hide
 !include "WinMessages.nsh"
 
 !define MUI_ABORTWARNING
+!define MUI_ICON '..\installer\atlas.ico'
+!define MUI_UNICON '..\installer\atlas.ico'
 !define MUI_WELCOMEPAGE_TITLE "Welcome to Atlas AI ${APP_VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Atlas AI is your intelligent download manager.$\r$\n$\r$\nThis setup will install Atlas AI on your computer.$\r$\n$\r$\nThe AI model (2.3 GB) will download silently in the background after installation so Atlas starts immediately.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
@@ -69,6 +71,9 @@ Section "Atlas AI (required)" SecMain
 
     ; Copy the main executable
     File "..\dist\${APP_EXE}"
+
+    ; Copy atlas icon
+    File "..\installer\atlas.ico"
 
     ; Copy aria2c for background downloads
     File "..\vendor\aria2\aria2c.exe"
@@ -105,10 +110,14 @@ Section "Atlas AI (required)" SecMain
     ; Write uninstaller
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    ; The AI model is downloaded by the service itself on first launch
-    ; (LocalLLMProvider.ensure_ready), which reports progress through
-    ; /api/v1/ai/llm/status. Keeping a single download owner avoids two
-    ; concurrent 2.3 GB transfers racing on the same destination file.
+    ; The AI model is downloaded on first launch by LocalLLMProvider.ensure_ready.
+    ; If the user wants to pre-download the model at install time, the script
+    ; below uses the bundled aria2c for a resumable, checksummed download.
+    ;
+    ; Uncomment to enable background model download during install:
+    ;
+    ; DetailPrint "Downloading AI model in background (2.3 GB)..."
+    ; nsExec::ExecToLog '"$INSTDIR\aria2c.exe" --dir="${MODELS_DIR}" --out="${MODEL_FILE}" --max-connection-per-server=4 --split=4 --continue=true "${MODEL_URL}"'
     DetailPrint "AI model will download on first launch of Atlas."
 
 SectionEnd
@@ -124,6 +133,7 @@ Section "Uninstall"
 
     ; Remove files
     Delete "$INSTDIR\${APP_EXE}"
+    Delete "$INSTDIR\atlas.ico"
     Delete "$INSTDIR\aria2c.exe"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir  "$INSTDIR"

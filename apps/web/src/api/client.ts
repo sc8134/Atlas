@@ -226,6 +226,10 @@ export function updateSettings(patch: SettingsUpdate): Promise<Settings> {
   })
 }
 
+export function browseFolder(): Promise<{ path: string }> {
+  return request<{ path: string }>('/api/v1/settings/browse-folder', { method: 'POST' })
+}
+
 // --- Media library --------------------------------------------------------
 
 export interface MediaItem {
@@ -328,6 +332,9 @@ export interface AgentSearchResult {
   url: string
   snippet: string
   source: string
+  thumbnail?: string
+  duration?: string
+  view_count?: number
 }
 
 export interface AgentSearchResponse {
@@ -335,8 +342,8 @@ export interface AgentSearchResponse {
   results: AgentSearchResult[]
 }
 
-export function searchContent(query: string): Promise<AgentSearchResponse> {
-  const qs = new URLSearchParams({ q: query })
+export function searchContent(query: string, source: string = 'all'): Promise<AgentSearchResponse> {
+  const qs = new URLSearchParams({ q: query, source })
   return request<AgentSearchResponse>(`/api/v1/search?${qs.toString()}`)
 }
 

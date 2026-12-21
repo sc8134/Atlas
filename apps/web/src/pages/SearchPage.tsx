@@ -1,6 +1,8 @@
 import { FormEvent, useState } from 'react'
-import { AtlasApiError, createDownload, listDownloads, searchContent, DownloadItem } from '../api/client'
-import StatusBar from '../components/StatusBar'
+import { AtlasApiError, createDownload, searchContent } from '../api/client'
+import NewDownloadModal from '../components/NewDownloadModal'
+
+type Platform = 'all' | 'youtube' | 'web'
 
 type SearchResult = {
   id: string
@@ -8,32 +10,15 @@ type SearchResult = {
   url: string
   source: string
   snippet: string
+  thumbnail?: string
+  duration?: string
+  view_count?: number
 }
 
-/** Build results from local downloads that match the query. */
-function matchDownloads(downloads: DownloadItem[], query: string): SearchResult[] {
-  if (!query.trim()) return []
-  const q = query.toLowerCase()
-  return downloads
-    .filter(
-      (d) =>
-        d.filename.toLowerCase().includes(q) ||
-        d.url.toLowerCase().includes(q),
-    )
-    .map((d) => ({
-      id: d.download_id,
-      title: d.filename,
-      url: d.url,
-      source: 'Downloads',
-      snippet: `Status: ${d.status} · ${formatBytes(d.received_bytes)} received`,
-    }))
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes >= 1_073_741_824) return `${(bytes / 1_073_741_824).toFixed(1)} GB`
-  if (bytes >= 1_048_576) return `${(bytes / 1_048_576).toFixed(1)} MB`
-  if (bytes >= 1_024) return `${(bytes / 1_024).toFixed(1)} KB`
-  return `${bytes} B`
+function formatViews(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M views`
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K views`
+  return `${n} views`
 }
 
 function isValidUrl(s: string): boolean {
@@ -45,17 +30,29 @@ function isValidUrl(s: string): boolean {
   }
 }
 
+const PLATFORMS: { value: Platform; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'youtube', label: 'YouTube' },
+  { value: 'web', label: 'Web' },
+]
+
+const SOURCE_API_MAP: Record<Platform, string> = {
+  all: 'all',
+  youtube: 'youtube',
+  web: 'duckduckgo',
+}
+
 export default function SearchPage() {
   const [query, setQuery] = useState('')
   const [submitted, setSubmitted] = useState('')
-  const [downloads, setDownloads] = useState<DownloadItem[]>([])
-  const [agentResults, setAgentResults] = useState<SearchResult[]>([])
-  const [loadedDownloads, setLoadedDownloads] = useState(false)
-  const [downloading, setDownloading] = useState<string | null>(null)
+  const [platform, setPlatform] = useState<Platform>('all')
+  const [results, setResults] = useState<SearchResult[]>([])
+  const downloading: string | null = null
   const [downloadDone, setDownloadDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
   const [searching, setSearching] = useState(false)
+  const [prefillUrl, setPrefillUrl] = useState<string | null>(null)
 
   async function handleSearch(e: FormEvent) {
     e.preventDefault()
@@ -64,64 +61,31 @@ export default function SearchPage() {
     const q = query.trim()
     setSubmitted(q)
     setSearching(true)
+    setResults([])
 
-    // Always load local downloads (cheap, cached after first call).
-    if (!loadedDownloads) {
-      try {
-        const dl = await listDownloads()
-        setDownloads(dl)
-        setLoadedDownloads(true)
-      } catch {
-        setDownloads([])
-        setLoadedDownloads(true)
-      }
-    }
-
-    // Agent-backed search (DuckDuckGo + local index via SearchAgent).
     try {
-      const resp = await searchContent(q)
-      setAgentResults(
+      const resp = await searchContent(q, SOURCE_API_MAP[platform])
+      setResults(
         resp.results.map((r, i) => ({
-          id: `agent-${i}`,
+          id: `result-${i}`,
           title: String(r.title ?? r.url ?? ''),
           url: String(r.url ?? ''),
           source: String(r.source ?? 'web'),
           snippet: String(r.snippet ?? ''),
+          thumbnail: r.thumbnail ?? '',
+          duration: r.duration ?? '',
+          view_count: r.view_count ?? 0,
         })),
       )
-    } catch {
-      // Non-fatal: local results still shown.
-      setAgentResults([])
+    } catch (err) {
+      setError(err instanceof AtlasApiError ? err.message : 'Search failed')
+      setResults([])
     } finally {
       setSearching(false)
     }
   }
 
-  async function handleDownload(url: string) {
-    setDownloading(url)
-    setError(null)
-    try {
-      await createDownload({ url, priority: 'normal' })
-      setDownloadDone(url)
-      setTimeout(() => setDownloadDone(null), 3000)
-    } catch (err) {
-      setError(err instanceof AtlasApiError ? err.message : 'Download failed')
-    } finally {
-      setDownloading(null)
-    }
-  }
-
-  const localResults = matchDownloads(downloads, submitted)
   const isUrl = isValidUrl(submitted)
-  // Merge: local downloads first, then agent results, deduplicating by URL.
-  const seenUrls = new Set<string>()
-  const results: SearchResult[] = []
-  for (const r of [...localResults, ...agentResults]) {
-    if (!seenUrls.has(r.url)) {
-      seenUrls.add(r.url)
-      results.push(r)
-    }
-  }
   const hasResults = results.length > 0 || isUrl
 
   return (
@@ -155,10 +119,35 @@ export default function SearchPage() {
           Search
         </h1>
 
+        {/* Platform toggle */}
+        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+          {PLATFORMS.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => setPlatform(p.value)}
+              style={{
+                padding: '4px 12px',
+                borderRadius: 20,
+                fontSize: 12,
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: platform === p.value ? 600 : 400,
+                border: `1px solid ${platform === p.value ? '#f59e0b' : '#e2e8f0'}`,
+                backgroundColor: platform === p.value ? 'rgba(245,158,11,0.1)' : '#f8fafc',
+                color: platform === p.value ? '#b45309' : '#64748b',
+                cursor: 'pointer',
+                transition: 'all 0.15s',
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
         {/* Main search form */}
         <form
           onSubmit={handleSearch}
-          style={{ flex: 1, maxWidth: 560, display: 'flex', gap: 8 }}
+          style={{ flex: 1, maxWidth: 500, display: 'flex', gap: 8 }}
         >
           <div
             style={{
@@ -183,7 +172,11 @@ export default function SearchPage() {
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="Search downloads or paste a URL to download…"
+              placeholder={
+                platform === 'youtube'
+                  ? 'Search YouTube...'
+                  : 'Search or paste a URL to download...'
+              }
               style={{
                 flex: 1,
                 background: 'none',
@@ -197,7 +190,7 @@ export default function SearchPage() {
             {query && (
               <button
                 type="button"
-                onClick={() => { setQuery(''); setSubmitted('') }}
+                onClick={() => { setQuery(''); setSubmitted(''); setResults([]) }}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -229,7 +222,7 @@ export default function SearchPage() {
               transition: 'background-color 0.15s',
             }}
           >
-            {searching ? 'Searching…' : 'Search'}
+            {searching ? 'Searching...' : 'Search'}
           </button>
         </form>
       </header>
@@ -284,7 +277,7 @@ export default function SearchPage() {
           </div>
         )}
 
-        {/* Empty state before first search */}
+        {/* Empty state */}
         {!submitted && (
           <div
             style={{
@@ -308,20 +301,20 @@ export default function SearchPage() {
                 marginBottom: 8,
               }}
             >
-              Search your downloads &amp; the web
+              {platform === 'youtube' ? 'Search YouTube' : 'Search downloads and the web'}
             </p>
             <p style={{ color: '#94a3b8', fontSize: 14, maxWidth: 400 }}>
-              Type a filename or keyword to find past downloads and web results, or paste any URL to queue it for download.
+              {platform === 'youtube'
+                ? 'Find YouTube videos by title, channel, or topic. Click Download to queue any result.'
+                : 'Type a filename or keyword to find past downloads and web results, or paste any URL to queue it for download.'}
             </p>
           </div>
         )}
 
-        {/* Searching spinner */}
         {submitted && searching && (
-          <div style={{ paddingTop: 20, color: '#94a3b8', fontSize: 13 }}>Searching…</div>
+          <div style={{ paddingTop: 20, color: '#94a3b8', fontSize: 13 }}>Searching...</div>
         )}
 
-        {/* No results */}
         {submitted && !searching && !hasResults && (
           <div style={{ paddingTop: 40, textAlign: 'center' }}>
             <p style={{ color: '#94a3b8', fontSize: 14 }}>
@@ -352,7 +345,7 @@ export default function SearchPage() {
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {/* Direct URL download card */}
+              {/* Direct URL card */}
               {isUrl && (
                 <div
                   style={{
@@ -366,168 +359,315 @@ export default function SearchPage() {
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p
-                      style={{
-                        color: '#b45309',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        fontFamily: 'Inter, sans-serif',
-                        letterSpacing: '1px',
-                        textTransform: 'uppercase',
-                        marginBottom: 4,
-                      }}
-                    >
+                    <p style={{ color: '#b45309', fontSize: 11, fontWeight: 600, fontFamily: 'Inter, sans-serif', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>
                       Direct Download
                     </p>
-                    <p
-                      style={{
-                        color: '#0f172a',
-                        fontSize: 13,
-                        fontFamily: '"JetBrains Mono", monospace',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                      title={submitted}
-                    >
+                    <p style={{ color: '#0f172a', fontSize: 13, fontFamily: '"JetBrains Mono", monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={submitted}>
                       {submitted}
                     </p>
                   </div>
                   <button
-                    onClick={() => handleDownload(submitted)}
-                    disabled={downloading === submitted || downloadDone === submitted}
+                    onClick={() => setPrefillUrl(submitted)}
                     style={{
                       padding: '7px 16px',
-                      backgroundColor: downloading === submitted ? '#fde68a' : '#f59e0b',
+                      backgroundColor: '#f59e0b',
                       color: '#ffffff',
                       border: 'none',
                       borderRadius: 7,
                       fontSize: 12,
                       fontWeight: 600,
                       fontFamily: 'Inter, sans-serif',
-                      cursor: downloading === submitted ? 'not-allowed' : 'pointer',
+                      cursor: 'pointer',
                       flexShrink: 0,
-                      transition: 'background-color 0.15s',
                     }}
                   >
-                    {downloading === submitted ? 'Queuing…' : downloadDone === submitted ? 'Queued' : 'Download'}
+                    Download
                   </button>
                 </div>
               )}
 
-              {/* Search results */}
-              {results.map((r) => (
-                <div
+              {/* Result cards - YouTube gets thumbnail grid, others get list */}
+              {platform === 'youtube' || results.some((r) => r.source === 'youtube') ? (
+                <YouTubeGrid
+                  results={results.filter((r) => r.source === 'youtube')}
+                  downloading={downloading}
+                  onDownload={(url) => setPrefillUrl(url)}
+                />
+              ) : null}
+
+              {results.filter((r) => r.source !== 'youtube').map((r) => (
+                <WebResultCard
                   key={r.id}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 10,
-                    padding: '14px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+                  result={r}
+                  downloading={downloading}
+                  onDownload={(url) => {
+                    if (isValidUrl(url)) setPrefillUrl(url)
                   }}
-                >
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      backgroundColor: r.source === 'local' ? '#f0fdf4' : '#f1f5f9',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {r.source === 'local' ? (
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M8 1v9M4 7l4 4 4-4M2 13h12" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    ) : (
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="7" cy="7" r="4.5" stroke="#94a3b8" strokeWidth="1.5" />
-                        <path d="M10.5 10.5l3 3" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" />
-                      </svg>
-                    )}
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p
-                      style={{
-                        color: '#0f172a',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        fontFamily: 'Inter, sans-serif',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        marginBottom: 2,
-                      }}
-                      title={r.title}
-                    >
-                      {r.title}
-                    </p>
-                    {r.snippet && (
-                      <p style={{ color: '#94a3b8', fontSize: 11, marginBottom: 2 }}>{r.snippet}</p>
-                    )}
-                    <p
-                      style={{
-                        color: '#cbd5e1',
-                        fontSize: 10,
-                        fontFamily: '"JetBrains Mono", monospace',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                      title={r.url}
-                    >
-                      {r.url}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
-                    <span
-                      style={{
-                        fontSize: 10,
-                        fontFamily: 'Inter, sans-serif',
-                        fontWeight: 600,
-                        padding: '2px 8px',
-                        borderRadius: 20,
-                        backgroundColor: r.source === 'local' ? 'rgba(16,185,129,0.1)' : '#f1f5f9',
-                        color: r.source === 'local' ? '#166534' : '#475569',
-                      }}
-                    >
-                      {r.source}
-                    </span>
-                    {isValidUrl(r.url) && r.source !== 'Downloads' && (
-                      <button
-                        onClick={() => handleDownload(r.url)}
-                        disabled={downloading === r.url}
-                        style={{
-                          padding: '3px 10px',
-                          backgroundColor: '#f59e0b',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: 6,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          cursor: downloading === r.url ? 'not-allowed' : 'pointer',
-                          opacity: downloading === r.url ? 0.6 : 1,
-                        }}
-                      >
-                        {downloading === r.url ? '…' : 'Download'}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                />
               ))}
             </div>
           </div>
         )}
       </main>
 
-      <StatusBar downloads={[]} version="" />
+      {prefillUrl && (
+        <NewDownloadModal
+          initialUrl={prefillUrl}
+          onSubmit={async (payload) => {
+            await createDownload(payload)
+            setDownloadDone(payload.url)
+            setTimeout(() => setDownloadDone(null), 3000)
+          }}
+          onClose={() => setPrefillUrl(null)}
+        />
+      )}
     </>
+  )
+}
+
+interface YouTubeGridProps {
+  results: SearchResult[]
+  downloading: string | null
+  onDownload: (url: string) => void
+}
+
+function YouTubeGrid({ results, downloading, onDownload }: YouTubeGridProps) {
+  if (results.length === 0) return null
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+        gap: 16,
+        marginBottom: 8,
+      }}
+    >
+      {results.map((r) => (
+        <YouTubeCard key={r.id} result={r} downloading={downloading} onDownload={onDownload} />
+      ))}
+    </div>
+  )
+}
+
+function YouTubeCard({
+  result,
+  downloading,
+  onDownload,
+}: {
+  result: SearchResult
+  downloading: string | null
+  onDownload: (url: string) => void
+}) {
+  const [imgErr, setImgErr] = useState(false)
+
+  return (
+    <div
+      style={{
+        backgroundColor: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: 10,
+        overflow: 'hidden',
+        boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+      }}
+    >
+      {/* Thumbnail */}
+      <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', backgroundColor: '#f1f5f9' }}>
+        {result.thumbnail && !imgErr ? (
+          <img
+            src={result.thumbnail}
+            alt={result.title}
+            onError={() => setImgErr(true)}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" stroke="#e2e8f0" strokeWidth="1.5" />
+              <path d="M9.75 15.02l5.75-3.02-5.75-3.02v6.04z" fill="#e2e8f0" />
+            </svg>
+          </div>
+        )}
+        {/* Platform badge */}
+        <span
+          style={{
+            position: 'absolute',
+            top: 6,
+            left: 6,
+            backgroundColor: 'rgba(220,38,38,0.9)',
+            color: '#ffffff',
+            fontSize: 9,
+            fontWeight: 700,
+            fontFamily: 'Inter, sans-serif',
+            padding: '2px 6px',
+            borderRadius: 4,
+            letterSpacing: '0.5px',
+          }}
+        >
+          YT
+        </span>
+        {/* Duration badge */}
+        {result.duration && (
+          <span
+            style={{
+              position: 'absolute',
+              bottom: 6,
+              right: 6,
+              backgroundColor: 'rgba(0,0,0,0.75)',
+              color: '#ffffff',
+              fontSize: 10,
+              fontFamily: '"JetBrains Mono", monospace',
+              fontWeight: 600,
+              padding: '2px 6px',
+              borderRadius: 4,
+            }}
+          >
+            {result.duration}
+          </span>
+        )}
+      </div>
+
+      {/* Card body */}
+      <div style={{ padding: '10px 12px' }}>
+        <p
+          style={{
+            color: '#0f172a',
+            fontFamily: 'Inter, sans-serif',
+            fontWeight: 600,
+            fontSize: 12,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            marginBottom: 6,
+            lineHeight: 1.4,
+          }}
+          title={result.title}
+        >
+          {result.title}
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          {result.view_count ? (
+            <span style={{ color: '#94a3b8', fontSize: 10, fontFamily: 'Inter, sans-serif' }}>
+              {formatViews(result.view_count)}
+            </span>
+          ) : <span />}
+          <button
+            onClick={() => onDownload(result.url)}
+            disabled={downloading === result.url}
+            style={{
+              padding: '4px 12px',
+              backgroundColor: '#f59e0b',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: 6,
+              fontSize: 11,
+              fontWeight: 600,
+              fontFamily: 'Inter, sans-serif',
+              cursor: downloading === result.url ? 'not-allowed' : 'pointer',
+              opacity: downloading === result.url ? 0.6 : 1,
+              flexShrink: 0,
+            }}
+          >
+            {downloading === result.url ? '...' : 'Download'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function WebResultCard({
+  result,
+  downloading,
+  onDownload,
+}: {
+  result: SearchResult
+  downloading: string | null
+  onDownload: (url: string) => void
+}) {
+  const isLocal = result.source === 'local' || result.source === 'Downloads'
+  return (
+    <div
+      style={{
+        backgroundColor: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: 10,
+        padding: '14px 16px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+      }}
+    >
+      <div
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 8,
+          backgroundColor: isLocal ? '#f0fdf4' : '#f1f5f9',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        {isLocal ? (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1v9M4 7l4 4 4-4M2 13h12" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.5" stroke="#94a3b8" strokeWidth="1.5" />
+            <path d="M10.5 10.5l3 3" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        )}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ color: '#0f172a', fontSize: 13, fontWeight: 600, fontFamily: 'Inter, sans-serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 2 }} title={result.title}>
+          {result.title}
+        </p>
+        {result.snippet && (
+          <p style={{ color: '#94a3b8', fontSize: 11, marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{result.snippet}</p>
+        )}
+        <p style={{ color: '#cbd5e1', fontSize: 10, fontFamily: '"JetBrains Mono", monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={result.url}>
+          {result.url}
+        </p>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+        <span
+          style={{
+            fontSize: 10,
+            fontFamily: 'Inter, sans-serif',
+            fontWeight: 600,
+            padding: '2px 8px',
+            borderRadius: 20,
+            backgroundColor: isLocal ? 'rgba(16,185,129,0.1)' : '#f1f5f9',
+            color: isLocal ? '#166534' : '#475569',
+          }}
+        >
+          {result.source}
+        </span>
+        {isValidUrl(result.url) && !isLocal && (
+          <button
+            onClick={() => onDownload(result.url)}
+            disabled={downloading === result.url}
+            style={{
+              padding: '3px 10px',
+              backgroundColor: '#f59e0b',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: 6,
+              fontSize: 10,
+              fontWeight: 600,
+              cursor: downloading === result.url ? 'not-allowed' : 'pointer',
+              opacity: downloading === result.url ? 0.6 : 1,
+            }}
+          >
+            {downloading === result.url ? '...' : 'Download'}
+          </button>
+        )}
+      </div>
+    </div>
   )
 }

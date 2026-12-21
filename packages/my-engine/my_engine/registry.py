@@ -9,7 +9,8 @@ from my_engine.engine import DownloadEngine
 
 TORRENT_EXTENSIONS: frozenset[str] = frozenset({".torrent"})
 LARGE_FILE_EXTENSIONS: frozenset[str] = frozenset(
-    {".zip", ".tar", ".gz", ".7z", ".rar", ".iso", ".exe", ".msi", ".dmg", ".pkg"}
+    {".zip", ".tar", ".gz", ".7z", ".rar", ".iso", ".exe", ".msi", ".dmg", ".pkg",
+     ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx"}
 )
 
 MEDIA_HOSTNAMES: frozenset[str] = frozenset(

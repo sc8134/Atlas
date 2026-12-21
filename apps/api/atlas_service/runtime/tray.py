@@ -142,8 +142,45 @@ class ServiceTray:
         self._on_quit()
 
 
+def _ico_path() -> Path:
+    """Locate atlas.ico relative to the frozen bundle or the source tree."""
+    # Frozen PyInstaller bundle: the ico is in the same dir as the exe.
+    frozen_base = getattr(__import__("sys"), "_MEIPASS", None)
+    if frozen_base is not None:
+        candidate = Path(frozen_base) / "atlas.ico"
+        if candidate.is_file():
+            return candidate
+    # Source checkout: installer/atlas.ico one level up from apps/.
+    here = Path(__file__).resolve()
+    for _ in range(6):
+        candidate = here / "installer" / "atlas.ico"
+        if candidate.is_file():
+            return candidate
+        here = here.parent
+    return Path()
+
+
 def build_tray_icon_image() -> Image.Image:
-    """Render the tray glyph, an up arrow inside a rounded plate."""
+    """Return the Atlas tray icon.
+
+    Loads installer/atlas.ico when present; falls back to the programmatically
+    drawn arrow glyph so the tray always shows something even during development
+    before the ICO has been generated.
+    """
+    ico = _ico_path()
+    if ico.is_file():
+        try:
+            loaded = Image.open(ico)
+            # Pick the 32x32 frame if the ICO carries multiple sizes.
+            try:
+                _ = loaded.size
+                img = loaded.convert("RGBA").resize((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
+                return img
+            except Exception:
+                pass
+        except Exception:
+            pass
+    # Fallback: draw the arrow glyph.
     image = Image.new("RGBA", (ICON_SIZE, ICON_SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle(

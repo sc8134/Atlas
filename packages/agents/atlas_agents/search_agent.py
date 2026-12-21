@@ -1,8 +1,9 @@
 """Search agent: owns command.search.query and publishes event.search.completed.
 
-Implements two backends:
+Implements three backends:
   1. DuckDuckGo HTML scrape (no API key, rate limited).
   2. Local index over completed download filenames/metadata.
+  3. YouTube search via yt-dlp (no API key required).
 
 Topic ownership:
   Consumes: command.search.query
@@ -15,7 +16,7 @@ import asyncio
 import html
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from atlas_agents.base import AgentHealth, BaseAgent
@@ -49,13 +50,19 @@ class SearchResult:
     url: str
     snippet: str
     source: str
+    thumbnail: str = field(default="")
+    duration: str = field(default="")
+    view_count: int = field(default=0)
 
 
 class SearchAgent(BaseAgent):
     """Agent that processes command.search.query messages."""
 
     def __init__(self, bus: MessageBus, download_service: Any) -> None:
-        super().__init__(name="search", description="Content search via DuckDuckGo and local index")
+        super().__init__(
+            name="search",
+            description="Content search via DuckDuckGo, YouTube, and local index",
+        )
         self._bus = bus
         self._attach_bus(bus)
         self._download_service = download_service
@@ -84,7 +91,9 @@ class SearchAgent(BaseAgent):
             self._record_error()
             return
 
-        self._logger.info("search query: %r corr=%s", query, correlation_id)
+        self._logger.info(
+            "search query: %r corr=%s source=%s", query, correlation_id, source_filter
+        )
         await self._emit_task_started("search", correlation_id)
 
         results: list[SearchResult] = []
@@ -94,9 +103,13 @@ class SearchAgent(BaseAgent):
             local = await asyncio.to_thread(self._search_local, query)
             results.extend(local)
 
-        if source_filter in ("all", "duckduckgo"):
+        if source_filter in ("all", "duckduckgo", "web"):
             ddg = await self._search_duckduckgo(query)
             results.extend(ddg)
+
+        if source_filter in ("all", "youtube"):
+            yt = await asyncio.to_thread(self._youtube_search, query)
+            results.extend(yt)
 
         duration = time.monotonic() - t0
         self._record_duration(duration)
@@ -107,7 +120,15 @@ class SearchAgent(BaseAgent):
             {
                 "query": query,
                 "results": [
-                    {"title": r.title, "url": r.url, "snippet": r.snippet, "source": r.source}
+                    {
+                        "title": r.title,
+                        "url": r.url,
+                        "snippet": r.snippet,
+                        "source": r.source,
+                        "thumbnail": r.thumbnail,
+                        "duration": r.duration,
+                        "view_count": r.view_count,
+                    }
                     for r in results
                 ],
                 "correlation_id": correlation_id,
@@ -187,3 +208,68 @@ class SearchAgent(BaseAgent):
                     source="duckduckgo",
                 ))
         return results[:10]
+
+    def youtube_search(self, query: str, max_results: int = 8) -> list[SearchResult]:
+        """Search YouTube using yt-dlp and return structured results.
+
+        Uses ``ytsearch{n}:query`` to retrieve video metadata without
+        downloading any content.
+        """
+        try:
+            import yt_dlp  # noqa: PLC0415
+
+            ydl_opts = {
+                "quiet": True,
+                "no_warnings": True,
+                "extract_flat": True,
+                "skip_download": True,
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(
+                    f"ytsearch{max_results}:{query}",
+                    download=False,
+                )
+            entries = info.get("entries", []) if info else []
+            results: list[SearchResult] = []
+            for entry in entries:
+                if not entry:
+                    continue
+                video_id = entry.get("id", "")
+                url = entry.get("url") or entry.get("webpage_url") or (
+                    f"https://www.youtube.com/watch?v={video_id}" if video_id else ""
+                )
+                if not url:
+                    continue
+                thumbnails = entry.get("thumbnails") or []
+                thumbnail = ""
+                if thumbnails:
+                    thumbnail = str(thumbnails[-1].get("url", ""))
+                elif video_id:
+                    thumbnail = f"https://img.youtube.com/vi/{video_id}/mqdefault.jpg"
+                duration_secs = entry.get("duration") or 0
+                duration_str = ""
+                if duration_secs:
+                    h = int(duration_secs) // 3600
+                    m = (int(duration_secs) % 3600) // 60
+                    s = int(duration_secs) % 60
+                    duration_str = (
+                        f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+                    )
+                view_count = int(entry.get("view_count") or 0)
+                results.append(SearchResult(
+                    title=str(entry.get("title") or ""),
+                    url=url,
+                    snippet=str(entry.get("description") or "")[:200],
+                    source="youtube",
+                    thumbnail=thumbnail,
+                    duration=duration_str,
+                    view_count=view_count,
+                ))
+            return results
+        except Exception as exc:
+            self._logger.warning("YouTube search failed: %s", exc)
+            return []
+
+    def _youtube_search(self, query: str, max_results: int = 8) -> list[SearchResult]:
+        """Thread-safe wrapper for youtube_search."""
+        return self.youtube_search(query, max_results=max_results)

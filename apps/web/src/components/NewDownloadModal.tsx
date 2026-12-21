@@ -4,6 +4,7 @@ import { CreateDownloadPayload, DownloadPriority } from '../api/client'
 interface NewDownloadModalProps {
   onSubmit: (payload: CreateDownloadPayload) => Promise<void>
   onClose: () => void
+  initialUrl?: string
 }
 
 type Priority = DownloadPriority
@@ -25,11 +26,18 @@ const FORMATS: { value: FormatOption; label: string }[] = [
 ]
 
 const MEDIA_HOSTS = ['youtube.com', 'youtu.be', 'vimeo.com', 'twitch.tv', 'dailymotion.com', 'tiktok.com']
+const MEDIA_EXTENSIONS = new Set([
+  '.mp4', '.mkv', '.webm', '.mov', '.avi', '.flv', '.wmv', '.m4v',
+  '.mp3', '.flac', '.aac', '.wav', '.ogg', '.m4a', '.opus',
+])
 
 function isMediaUrl(url: string): boolean {
   try {
-    const host = new URL(url).hostname.replace(/^www\./, '')
-    return MEDIA_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
+    const parsed = new URL(url)
+    const host = parsed.hostname.replace(/^www\./, '')
+    if (MEDIA_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) return true
+    const path = parsed.pathname.toLowerCase()
+    return Array.from(MEDIA_EXTENSIONS).some((ext) => path.endsWith(ext))
   } catch {
     return false
   }
@@ -83,8 +91,8 @@ const inputStyle: React.CSSProperties = {
   fontFamily: 'inherit',
 }
 
-export default function NewDownloadModal({ onSubmit, onClose }: NewDownloadModalProps) {
-  const [url, setUrl] = useState('')
+export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }: NewDownloadModalProps) {
+  const [url, setUrl] = useState(initialUrl)
   const [priority, setPriority] = useState<Priority>('normal')
   const [format, setFormat] = useState<FormatOption>('best')
   const [filename, setFilename] = useState('')

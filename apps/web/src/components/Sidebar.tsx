@@ -1,39 +1,24 @@
 import { NavLink } from 'react-router-dom'
 import Logo from './Logo'
 
-interface EngineInfo {
-  name: string
-  available: boolean
-}
-
 interface SidebarProps {
-  engines: EngineInfo[]
   agentsCount: number
   storageUsedBytes: number
   storageTotalBytes: number
   bandwidthBytesPerSec: number
-  version: string
   onOpenChat?: () => void
 }
 
-const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.ReactNode }[] = [
-  { to: '/downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
+const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.ReactNode }[] = [  { to: '/downloads', label: 'Downloads', icon: (a) => <DownloadIcon active={a} /> },
   { to: '/media', label: 'Media Library', icon: (a) => <MediaIcon active={a} /> },
   { to: '/analytics', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
   { to: '/search', label: 'Search', icon: (a) => <SearchNavIcon active={a} /> },
 ]
 
-const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?: string }[] = [
-  { label: 'Status', icon: (a) => <StatusIcon active={a} /> },
+const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?: string }[] = [  { label: 'Status', icon: (a) => <StatusIcon active={a} /> },
   { label: 'Settings', icon: (a) => <SettingsIcon active={a} /> },
 ]
 
-const STATIC_ENGINES: { name: string; color: string }[] = [
-  { name: 'yt-dlp', color: '#475569' },
-  { name: 'aria2', color: '#475569' },
-  { name: 'ffmpeg', color: '#475569' },
-  { name: 'my-dl', color: '#475569' },
-]
 
 function formatSpeed(bps: number): string {
   if (bps >= 1_000_000) return (bps / 1_000_000).toFixed(1)
@@ -61,29 +46,16 @@ const SECTION_LABEL_STYLE: React.CSSProperties = {
 }
 
 export default function Sidebar({
-  engines,
   agentsCount,
   storageUsedBytes,
   storageTotalBytes,
   bandwidthBytesPerSec,
-  version,
   onOpenChat,
 }: SidebarProps) {
   const storagePercent =
     storageTotalBytes > 0
       ? Math.min(100, Math.round((storageUsedBytes / storageTotalBytes) * 100))
       : 0
-
-  /* Merge live engine data with the static list for availability dots */
-  const engineMap = new Map(engines.map((e) => [e.name, e.available]))
-  const displayEngines = STATIC_ENGINES.map((e) => ({
-    ...e,
-    color: engineMap.has(e.name)
-      ? engineMap.get(e.name)
-        ? '#10b981'   // available -> green
-        : '#475569'   // registered but unavailable -> grey
-      : '#475569',    // not in live data yet -> grey
-  }))
 
   return (
     <aside
@@ -245,34 +217,7 @@ export default function Sidebar({
         {/* 7. Divider */}
         <div className="mx-4 my-3 h-px" style={{ backgroundColor: '#1e293b' }} />
 
-        {/* 8. ENGINES section */}
-        <div className="px-4 pb-1">
-          <p style={SECTION_LABEL_STYLE}>ENGINES</p>
-        </div>
-        <div className="px-3 mt-1 space-y-1.5">
-          {displayEngines.map((eng) => (
-            <div
-              key={eng.name}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-full"
-              style={{ backgroundColor: '#0d0d0d', border: '1px solid #1e293b' }}
-            >
-              <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: eng.color }}
-              />
-              <span
-                style={{
-                  color: '#94a3b8',
-                  fontSize: 11,
-                  fontFamily: 'Inter, system-ui, sans-serif',
-                }}
-              >
-                {eng.name}
-              </span>
-            </div>
-          ))}
-        </div>
-
+        {/* STORAGE - directly after system nav */}
         {/* 10. Divider */}
         <div className="mx-4 my-3 h-px" style={{ backgroundColor: '#1e293b' }} />
 
@@ -334,38 +279,6 @@ export default function Sidebar({
                 }}
               />
             ))}
-          </div>
-        </div>
-
-        {/* 13. Phase badge */}
-        <div className="px-3 mt-3">
-          <div
-            className="rounded-lg px-3 py-2"
-            style={{ backgroundColor: '#0d0d0d', border: '1px solid #1e293b' }}
-          >
-            <p
-              style={{
-                color: '#475569',
-                fontSize: 9,
-                letterSpacing: '1.5px',
-                fontFamily: 'Inter, system-ui, sans-serif',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-              }}
-            >
-              CURRENT BUILD
-            </p>
-            <p
-              style={{
-                color: '#f59e0b',
-                fontSize: 11,
-                fontFamily: 'Inter, system-ui, sans-serif',
-                fontWeight: 600,
-                marginTop: 2,
-              }}
-            >
-              Phase 5 Atlas 1.0 · v{version || '0.7.0'}
-            </p>
           </div>
         </div>
 

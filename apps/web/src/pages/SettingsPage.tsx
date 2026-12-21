@@ -1,5 +1,5 @@
 import { useEffect, useState, FormEvent } from 'react'
-import { fetchSettings, updateSettings, Settings, AtlasApiError } from '../api/client'
+import { fetchSettings, updateSettings, browseFolder, Settings, AtlasApiError } from '../api/client'
 
 function formatLimit(bytes: number): string {
   if (bytes === 0) return 'Unlimited'
@@ -14,6 +14,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [browsing, setBrowsing] = useState(false)
 
   const [downloadDir, setDownloadDir] = useState('')
   const [maxConcurrent, setMaxConcurrent] = useState(3)
@@ -48,8 +49,19 @@ export default function SettingsPage() {
       })
   }, [])
 
-  async function handleSave(e: FormEvent) {
-    e.preventDefault()
+  async function handleBrowse() {
+    setBrowsing(true)
+    try {
+      const result = await browseFolder()
+      if (result.path) setDownloadDir(result.path)
+    } catch {
+      // user cancelled or platform unsupported; ignore silently
+    } finally {
+      setBrowsing(false)
+    }
+  }
+
+  async function handleSave(e: FormEvent) {    e.preventDefault()
     setSaving(true)
     setError(null)
     setSaved(false)
@@ -155,6 +167,27 @@ export default function SettingsPage() {
                 onChange={(e) => setDownloadDir(e.target.value)}
                 placeholder={settings.download_directory}
               />
+              <button
+                type="button"
+                onClick={handleBrowse}
+                disabled={browsing}
+                title="Browse for folder"
+                style={{
+                  flexShrink: 0,
+                  padding: '0 12px',
+                  borderRadius: 8,
+                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#f8fafc',
+                  color: '#64748b',
+                  fontSize: 11,
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: browsing ? 'not-allowed' : 'pointer',
+                  whiteSpace: 'nowrap',
+                  opacity: browsing ? 0.6 : 1,
+                }}
+              >
+                {browsing ? '...' : 'Browse'}
+              </button>
               <button
                 type="button"
                 onClick={() => setDownloadDir(settings.download_directory)}
