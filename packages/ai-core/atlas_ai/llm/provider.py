@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import threading
 from enum import StrEnum
 from pathlib import Path
@@ -43,6 +44,11 @@ MODEL_DOWNLOAD_URL = (
     "https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/"
     "Phi-4-mini-instruct-Q4_K_M.gguf"
 )
+
+# The retired "llama3-70b-8192" id must not be hardcoded; allow overriding the
+# Groq model through the environment so the free cloud fallback keeps working
+# as Groq rotates its catalog.
+GROQ_MODEL = os.environ.get("ATLAS_GROQ_MODEL", "llama-3.3-70b-versatile")
 
 _BASE_SYSTEM_PROMPT = """\
 You are Atlas AI, the intelligent assistant built into the Atlas download manager.
@@ -90,7 +96,7 @@ def _build_system_prompt(knowledge: KnowledgeStore | None) -> str:
     sections: list[str] = []
 
     engine_entries = [
-        e for e in knowledge._entries  # noqa: SLF001
+        e for e in knowledge.entries  # noqa: SLF001
         if "engine_rules" in e.get("_source_file", "")
     ]
     if engine_entries:
@@ -102,7 +108,7 @@ def _build_system_prompt(knowledge: KnowledgeStore | None) -> str:
         sections.append("\n".join(lines))
 
     site_entries = [
-        e for e in knowledge._entries  # noqa: SLF001
+        e for e in knowledge.entries  # noqa: SLF001
         if "site_rules" in e.get("_source_file", "")
     ]
     if site_entries:
@@ -114,7 +120,7 @@ def _build_system_prompt(knowledge: KnowledgeStore | None) -> str:
         sections.append("\n".join(lines))
 
     error_entries = [
-        e for e in knowledge._entries  # noqa: SLF001
+        e for e in knowledge.entries  # noqa: SLF001
         if "error_solutions" in e.get("_source_file", "")
     ]
     if error_entries:
@@ -127,7 +133,7 @@ def _build_system_prompt(knowledge: KnowledgeStore | None) -> str:
         sections.append("\n".join(lines))
 
     opt_entries = [
-        e for e in knowledge._entries  # noqa: SLF001
+        e for e in knowledge.entries  # noqa: SLF001
         if "optimization" in e.get("_source_file", "")
     ]
     if opt_entries:
@@ -202,6 +208,11 @@ class LocalLLMProvider:
 
     async def ensure_ready(self) -> None:
         """Trigger download + load in background. Idempotent."""
+        if os.environ.get("ATLAS_DISABLE_LLM_DOWNLOAD"):
+            with self._lock:
+                if self._status is LLMStatus.NOT_DOWNLOADED:
+                    self._status = LLMStatus.DISABLED
+            return
         with self._lock:
             if self._status in (
                 LLMStatus.READY, LLMStatus.DOWNLOADING, LLMStatus.LOADING
@@ -386,7 +397,7 @@ class LocalLLMProvider:
                 full_messages.append(m)
 
         payload = json.dumps({
-            "model": "llama3-70b-8192",
+            "model": GROQ_MODEL,
             "messages": full_messages,
             "max_tokens": max_tokens,
             "temperature": temperature,

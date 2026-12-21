@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from atlas_media.domain.entities import ConversionJob, ConversionStatus, MediaItem, MediaType
 from atlas_media.domain.errors import ConversionJobNotFoundError, MediaItemNotFoundError
@@ -104,17 +104,19 @@ class MediaRepository:
     def count_by_type(self) -> dict[str, int]:
         """Return a mapping of media_type -> count for all items."""
         with self._factory() as session:
-            rows = session.execute(select(MediaItemRow)).scalars().all()
-            counts: dict[str, int] = {}
-            for row in rows:
-                counts[row.media_type] = counts.get(row.media_type, 0) + 1
-            return counts
+            rows = session.execute(
+                select(MediaItemRow.media_type, func.count())
+                .group_by(MediaItemRow.media_type)
+            ).all()
+            return {str(media_type): int(count) for media_type, count in rows}
 
     def total_size_bytes(self) -> int:
         """Return the sum of file_size_bytes across all items."""
         with self._factory() as session:
-            rows = session.execute(select(MediaItemRow)).scalars().all()
-            return sum(r.file_size_bytes for r in rows)
+            value = session.execute(
+                select(func.coalesce(func.sum(MediaItemRow.file_size_bytes), 0))
+            ).scalar_one()
+            return int(value)
 
     # ------------------------------------------------------------------
     # ConversionJob

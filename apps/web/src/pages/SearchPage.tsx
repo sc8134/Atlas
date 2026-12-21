@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { AtlasApiError, createDownload, listDownloads, DownloadItem } from '../api/client'
+import { AtlasApiError, createDownload, listDownloads, searchContent, DownloadItem } from '../api/client'
 import StatusBar from '../components/StatusBar'
 
 type SearchResult = {
@@ -10,8 +10,7 @@ type SearchResult = {
   snippet: string
 }
 
-// Derive search results from real downloads that match the query,
-// plus an option to download any URL the user typed.
+/** Build results from local downloads that match the query. */
 function matchDownloads(downloads: DownloadItem[], query: string): SearchResult[] {
   if (!query.trim()) return []
   const q = query.toLowerCase()
@@ -50,18 +49,23 @@ export default function SearchPage() {
   const [query, setQuery] = useState('')
   const [submitted, setSubmitted] = useState('')
   const [downloads, setDownloads] = useState<DownloadItem[]>([])
+  const [agentResults, setAgentResults] = useState<SearchResult[]>([])
   const [loadedDownloads, setLoadedDownloads] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
   const [downloadDone, setDownloadDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
+  const [searching, setSearching] = useState(false)
 
   async function handleSearch(e: FormEvent) {
     e.preventDefault()
     if (!query.trim()) return
     setError(null)
-    setSubmitted(query.trim())
+    const q = query.trim()
+    setSubmitted(q)
+    setSearching(true)
 
+    // Always load local downloads (cheap, cached after first call).
     if (!loadedDownloads) {
       try {
         const dl = await listDownloads()
@@ -71,6 +75,25 @@ export default function SearchPage() {
         setDownloads([])
         setLoadedDownloads(true)
       }
+    }
+
+    // Agent-backed search (DuckDuckGo + local index via SearchAgent).
+    try {
+      const resp = await searchContent(q)
+      setAgentResults(
+        resp.results.map((r, i) => ({
+          id: `agent-${i}`,
+          title: String(r.title ?? r.url ?? ''),
+          url: String(r.url ?? ''),
+          source: String(r.source ?? 'web'),
+          snippet: String(r.snippet ?? ''),
+        })),
+      )
+    } catch {
+      // Non-fatal: local results still shown.
+      setAgentResults([])
+    } finally {
+      setSearching(false)
     }
   }
 
@@ -88,8 +111,17 @@ export default function SearchPage() {
     }
   }
 
-  const results = matchDownloads(downloads, submitted)
+  const localResults = matchDownloads(downloads, submitted)
   const isUrl = isValidUrl(submitted)
+  // Merge: local downloads first, then agent results, deduplicating by URL.
+  const seenUrls = new Set<string>()
+  const results: SearchResult[] = []
+  for (const r of [...localResults, ...agentResults]) {
+    if (!seenUrls.has(r.url)) {
+      seenUrls.add(r.url)
+      results.push(r)
+    }
+  }
   const hasResults = results.length > 0 || isUrl
 
   return (
@@ -151,7 +183,7 @@ export default function SearchPage() {
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="Search downloads or paste a URL to download..."
+              placeholder="Search downloads or paste a URL to download…"
               style={{
                 flex: 1,
                 background: 'none',
@@ -182,20 +214,22 @@ export default function SearchPage() {
           </div>
           <button
             type="submit"
+            disabled={searching}
             style={{
               padding: '0 18px',
-              backgroundColor: '#f59e0b',
+              backgroundColor: searching ? '#fde68a' : '#f59e0b',
               color: '#ffffff',
               border: 'none',
               borderRadius: 8,
               fontSize: 13,
               fontWeight: 600,
               fontFamily: 'Inter, sans-serif',
-              cursor: 'pointer',
+              cursor: searching ? 'not-allowed' : 'pointer',
               flexShrink: 0,
+              transition: 'background-color 0.15s',
             }}
           >
-            Search
+            {searching ? 'Searching…' : 'Search'}
           </button>
         </form>
       </header>
@@ -274,19 +308,24 @@ export default function SearchPage() {
                 marginBottom: 8,
               }}
             >
-              Search your downloads
+              Search your downloads &amp; the web
             </p>
-            <p style={{ color: '#94a3b8', fontSize: 14, maxWidth: 360 }}>
-              Type a filename or keyword to find past downloads, or paste any URL to queue it for download.
+            <p style={{ color: '#94a3b8', fontSize: 14, maxWidth: 400 }}>
+              Type a filename or keyword to find past downloads and web results, or paste any URL to queue it for download.
             </p>
           </div>
         )}
 
-        {/* Results */}
-        {submitted && !hasResults && (
+        {/* Searching spinner */}
+        {submitted && searching && (
+          <div style={{ paddingTop: 20, color: '#94a3b8', fontSize: 13 }}>Searching…</div>
+        )}
+
+        {/* No results */}
+        {submitted && !searching && !hasResults && (
           <div style={{ paddingTop: 40, textAlign: 'center' }}>
             <p style={{ color: '#94a3b8', fontSize: 14 }}>
-              No downloads match <strong style={{ color: '#64748b' }}>&ldquo;{submitted}&rdquo;</strong>.
+              No results for <strong style={{ color: '#64748b' }}>&ldquo;{submitted}&rdquo;</strong>.
             </p>
             {!isUrl && (
               <p style={{ color: '#94a3b8', fontSize: 13, marginTop: 6 }}>
@@ -296,7 +335,7 @@ export default function SearchPage() {
           </div>
         )}
 
-        {submitted && hasResults && (
+        {submitted && !searching && hasResults && (
           <div>
             <p
               style={{
@@ -371,12 +410,12 @@ export default function SearchPage() {
                       transition: 'background-color 0.15s',
                     }}
                   >
-                    {downloading === submitted ? 'Queuing...' : downloadDone === submitted ? 'Queued' : 'Download'}
+                    {downloading === submitted ? 'Queuing…' : downloadDone === submitted ? 'Queued' : 'Download'}
                   </button>
                 </div>
               )}
 
-              {/* Matching download history */}
+              {/* Search results */}
               {results.map((r) => (
                 <div
                   key={r.id}
@@ -396,16 +435,23 @@ export default function SearchPage() {
                       width: 36,
                       height: 36,
                       borderRadius: 8,
-                      backgroundColor: '#f1f5f9',
+                      backgroundColor: r.source === 'local' ? '#f0fdf4' : '#f1f5f9',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
                     }}
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M8 1v9M4 7l4 4 4-4M2 13h12" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    {r.source === 'local' ? (
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 1v9M4 7l4 4 4-4M2 13h12" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="7" cy="7" r="4.5" stroke="#94a3b8" strokeWidth="1.5" />
+                        <path d="M10.5 10.5l3 3" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    )}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p
@@ -423,7 +469,9 @@ export default function SearchPage() {
                     >
                       {r.title}
                     </p>
-                    <p style={{ color: '#94a3b8', fontSize: 11 }}>{r.snippet}</p>
+                    {r.snippet && (
+                      <p style={{ color: '#94a3b8', fontSize: 11, marginBottom: 2 }}>{r.snippet}</p>
+                    )}
                     <p
                       style={{
                         color: '#cbd5e1',
@@ -432,27 +480,46 @@ export default function SearchPage() {
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
-                        marginTop: 2,
                       }}
                       title={r.url}
                     >
                       {r.url}
                     </p>
                   </div>
-                  <span
-                    style={{
-                      flexShrink: 0,
-                      fontSize: 10,
-                      fontFamily: 'Inter, sans-serif',
-                      fontWeight: 600,
-                      padding: '2px 8px',
-                      borderRadius: 20,
-                      backgroundColor: '#f1f5f9',
-                      color: '#475569',
-                    }}
-                  >
-                    {r.source}
-                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontFamily: 'Inter, sans-serif',
+                        fontWeight: 600,
+                        padding: '2px 8px',
+                        borderRadius: 20,
+                        backgroundColor: r.source === 'local' ? 'rgba(16,185,129,0.1)' : '#f1f5f9',
+                        color: r.source === 'local' ? '#166534' : '#475569',
+                      }}
+                    >
+                      {r.source}
+                    </span>
+                    {isValidUrl(r.url) && r.source !== 'Downloads' && (
+                      <button
+                        onClick={() => handleDownload(r.url)}
+                        disabled={downloading === r.url}
+                        style={{
+                          padding: '3px 10px',
+                          backgroundColor: '#f59e0b',
+                          color: '#ffffff',
+                          border: 'none',
+                          borderRadius: 6,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          cursor: downloading === r.url ? 'not-allowed' : 'pointer',
+                          opacity: downloading === r.url ? 0.6 : 1,
+                        }}
+                      >
+                        {downloading === r.url ? '…' : 'Download'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

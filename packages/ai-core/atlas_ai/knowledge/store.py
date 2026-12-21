@@ -163,3 +163,17 @@ class KnowledgeStore:
                 if entry.get("extension") == extension.lower().lstrip("."):
                     return entry
         return None
+
+    @property
+    def entries(self) -> list[dict[str, Any]]:
+        """All loaded knowledge entries (read-only view of the list)."""
+        return list(self._entries)
+
+    def reload(self) -> int:
+        """Clear and reload every knowledge file; returns the entry count."""
+        self._entries.clear()
+        self._entry_texts.clear()
+        self._idf.clear()
+        self._load()
+        self._build_idf()
+        return len(self._entries)

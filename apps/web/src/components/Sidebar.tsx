@@ -8,9 +8,11 @@ interface EngineInfo {
 
 interface SidebarProps {
   engines: EngineInfo[]
+  agentsCount: number
   storageUsedBytes: number
   storageTotalBytes: number
   bandwidthBytesPerSec: number
+  version: string
   onOpenChat?: () => void
 }
 
@@ -22,7 +24,7 @@ const WORKSPACE_NAV: { to: string; label: string; icon: (a: boolean) => React.Re
 ]
 
 const SYSTEM_NAV: { label: string; icon: (a: boolean) => React.ReactNode; badge?: string }[] = [
-  { label: 'Status', icon: (a) => <StatusIcon active={a} />, badge: '6' },
+  { label: 'Status', icon: (a) => <StatusIcon active={a} /> },
   { label: 'Settings', icon: (a) => <SettingsIcon active={a} /> },
 ]
 
@@ -60,9 +62,11 @@ const SECTION_LABEL_STYLE: React.CSSProperties = {
 
 export default function Sidebar({
   engines,
+  agentsCount,
   storageUsedBytes,
   storageTotalBytes,
   bandwidthBytesPerSec,
+  version,
   onOpenChat,
 }: SidebarProps) {
   const storagePercent =
@@ -190,7 +194,7 @@ export default function Sidebar({
           <p style={SECTION_LABEL_STYLE}>SYSTEM</p>
         </div>
         <nav className="px-2 space-y-0.5 mt-1">
-          {SYSTEM_NAV.map(({ label, icon, badge }) => {
+          {SYSTEM_NAV.map(({ label, icon }) => {
             const to = label === 'Settings' ? '/settings' : '/status'
             return (
               <NavLink
@@ -219,12 +223,16 @@ export default function Sidebar({
                     <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: isActive ? 600 : 400 }}>
                       {label}
                     </span>
-                    {badge && (
+                    {label === 'Status' && (
                       <span
                         className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full"
-                        style={{ backgroundColor: '#10b981', color: '#ffffff' }}
+                        style={{
+                          backgroundColor: agentsCount > 0 ? '#10b981' : '#475569',
+                          color: '#ffffff',
+                        }}
+                        title={`${agentsCount} agents online`}
                       >
-                        {badge}
+                        {agentsCount}
                       </span>
                     )}
                   </>
@@ -294,13 +302,13 @@ export default function Sidebar({
         </div>
 
         {/* 12. LIVE SPEED section */}
-        <div className="px-4 mt-3 pb-1">
+        <div className="px-3 mt-3 pb-1">
           <p style={SECTION_LABEL_STYLE}>LIVE SPEED</p>
         </div>
         <div className="px-3 mt-1 flex items-end gap-2">
           <span
             style={{
-              color: '#06b6d4',
+              color: bandwidthBytesPerSec > 0 ? '#06b6d4' : '#475569',
               fontFamily: '"JetBrains Mono", monospace',
               fontWeight: 700,
               fontSize: 20,
@@ -312,8 +320,8 @@ export default function Sidebar({
           <span style={{ color: '#475569', fontSize: 10, marginBottom: 2 }}>
             {speedUnit(bandwidthBytesPerSec)}
           </span>
-          {/* Sparkline bars */}
-          <div className="ml-auto flex items-end gap-0.5" style={{ height: 16 }}>
+          {/* Decorative sparkline; the numeric value above is live data. */}
+          <div className="ml-auto flex items-end gap-0.5" style={{ height: 16, opacity: bandwidthBytesPerSec > 0 ? 0.7 : 0.25 }}>
             {[0.3, 0.6, 0.4, 0.8, 0.5, 1.0, 0.7].map((h, i) => (
               <div
                 key={i}
@@ -322,7 +330,6 @@ export default function Sidebar({
                   height: `${h * 16}px`,
                   backgroundColor: '#06b6d4',
                   borderRadius: 1,
-                  opacity: 0.7,
                   animation: `sparkle 1.5s ${i * 0.15}s ease-in-out infinite`,
                 }}
               />
@@ -357,7 +364,7 @@ export default function Sidebar({
                 marginTop: 2,
               }}
             >
-              Phase 5 Atlas 1.0
+              Phase 5 Atlas 1.0 · v{version || '0.7.0'}
             </p>
           </div>
         </div>
@@ -379,7 +386,7 @@ export default function Sidebar({
               border: '1px solid #334155',
             }}
           >
-            SC
+            AT
           </div>
           <div className="min-w-0 flex-1">
             <p
@@ -390,10 +397,10 @@ export default function Sidebar({
                 fontWeight: 500,
               }}
             >
-              Sagar
+              Atlas Local
             </p>
             <p style={{ color: '#475569', fontSize: 9, fontFamily: 'Inter, system-ui, sans-serif' }}>
-              Atlas AI
+              {agentsCount} agents · offline-first
             </p>
           </div>
           <span
@@ -501,5 +508,3 @@ function ChatBubbleIcon() {
     </svg>
   )
 }
-
-

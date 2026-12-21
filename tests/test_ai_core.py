@@ -580,13 +580,12 @@ def test_ai_chat_download_intent_auto_enqueued(
     )
     assert response.status_code == 200
     body = response.json()
-    assert "action_type" in body
-    assert "reply" in body
-    assert "clarification_needed" in body
-    # When auto-enqueued, download_card must be populated.
-    if body.get("action_type") == "StartDownload" and body.get("confidence", 0) >= 0.85:
-        assert body["download_card"] is not None
-        assert body["download_card"]["download_id"]
+    assert body["action_type"] == "StartDownload"
+    assert body["confidence"] >= 0.65
+    card = body["download_card"]
+    assert card is not None
+    assert card["download_id"]
+    assert card["filename"]
 
 
 def test_ai_chat_unknown_intent_handled_gracefully(

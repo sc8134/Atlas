@@ -8,7 +8,7 @@ import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from my_engine.engine import EngineRequest, ProgressReport, TransferStatus
 
@@ -20,12 +20,17 @@ from atlas_service.domain.downloads import (
 )
 from atlas_service.domain.errors import DownloadStateError
 from atlas_service.domain.storage import destination_in
+from atlas_service.infrastructure.chunk_manager import ChunkDownloadError
 from atlas_service.logging_setup import get_logger
 
 if TYPE_CHECKING:
+    from atlas_agents.bus.message_bus import MessageBus
+    from sqlalchemy.orm import Session, sessionmaker
+
     from atlas_service.application.settings_service import SettingsService
     from atlas_service.domain.ports import DownloadRepository, EngineGateway
     from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
+    from atlas_service.infrastructure.chunk_manager import ChunkManager
     from atlas_service.infrastructure.retry_manager import RetryManager
     from atlas_service.infrastructure.storage_manager import StorageManager
     from atlas_service.infrastructure.verification_manager import VerificationManager
@@ -53,7 +58,13 @@ class QueueMetrics:
 
 
 class DownloadService:
-    """Coordinates the download lifecycle on top of the repository and engines."""
+    """Coordinates the download lifecycle on top of the repository and engines.
+
+    The service is the single publisher of ``event.download.*`` bus messages so
+    that the Verification and Media agents observe every completed transfer,
+    regardless of whether it was created over HTTP, from the UI, or by the AI
+    chat pipeline.
+    """
 
     def __init__(
         self,
@@ -64,6 +75,9 @@ class DownloadService:
         retry_manager: RetryManager | None = None,
         storage_manager: StorageManager | None = None,
         verification_manager: VerificationManager | None = None,
+        bus: MessageBus | None = None,
+        chunk_manager: ChunkManager | None = None,
+        session_factory: sessionmaker[Session] | None = None,
     ) -> None:
         self._repository = repository
         self._engines = engines
@@ -72,12 +86,66 @@ class DownloadService:
         self._retry = retry_manager
         self._storage = storage_manager
         self._verification = verification_manager
+        self._bus = bus
+        self._chunks = chunk_manager
+        self._session_factory = session_factory
         self._pending: list[tuple[int, int, str]] = []
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._counter = 0
-        self._progress: dict[str, dict[str, object]] = {}
         self._enqueue_times: dict[str, float] = {}
         self._completed_wait_times: list[float] = []
+        self._correlations: dict[str, str] = {}
+        self._engine_hints: dict[str, str | None] = {}
+        self._cancelled: set[str] = set()
+
+    @property
+    def session_factory(self) -> sessionmaker[Session] | None:
+        """Session factory used for analytics/history persistence, when wired."""
+        return self._session_factory
+
+    # ------------------------------------------------------------------
+    # Bus event publishing
+    # ------------------------------------------------------------------
+
+    async def _publish(
+        self,
+        topic: str,
+        download: Download,
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        """Emit one lifecycle event; bus failures never break the transfer."""
+        if self._bus is None:
+            return
+        payload: dict[str, Any] = {
+            "download_id": download.download_id,
+            "url": download.url,
+            "filename": download.filename,
+            "destination": str(download.destination),
+            "engine": download.engine_name,
+            "correlation_id": self._correlations.get(
+                download.download_id, download.download_id
+            ),
+        }
+        if extra:
+            payload.update(extra)
+        try:
+
+            await self._bus.publish(
+                topic,
+                payload,
+                source_agent="download.service",
+                correlation_id=payload["correlation_id"],
+            )
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.warning("bus publish failed for %s: %s", download.download_id, exc)
+
+    def _remember_correlation(self, download_id: str, correlation_id: str | None) -> None:
+        if correlation_id:
+            self._correlations[download_id] = correlation_id
+
+    # ------------------------------------------------------------------
+    # Queue metrics and bulk controls
+    # ------------------------------------------------------------------
 
     def get_metrics(self) -> QueueMetrics:
         """Return a live snapshot of queue metrics."""
@@ -111,6 +179,20 @@ class DownloadService:
                     affected += 1
                 except DownloadStateError:
                     pass
+        return affected
+
+    def cancel_all(self) -> int:
+        """Cancel every download in a non-terminal state. Returns count affected."""
+        terminal = {DownloadStatus.COMPLETED, DownloadStatus.ARCHIVED}
+        affected = 0
+        for download in self._repository.list_all():
+            if download.status in terminal:
+                continue
+            try:
+                self.cancel(download.download_id)
+                affected += 1
+            except DownloadStateError:
+                pass
         return affected
 
     def clear_queue(self) -> int:
@@ -154,15 +236,23 @@ class DownloadService:
         url: str,
         priority: DownloadPriority = DownloadPriority.NORMAL,
         format_option: str | None = None,
+        correlation_id: str | None = None,
+        engine_hint: str | None = None,
     ) -> Download:
         """Register a new download and add it to the priority queue."""
         settings = self._settings.current()
         filename = suggested_filename(url)
         base_dir = settings.download_directory
         if settings.organize_by_category:
-            destination = destination_in(base_dir, filename)
+            candidate = destination_in(base_dir, filename)
         else:
-            destination = base_dir / filename
+            candidate = base_dir / filename
+        # Collision-safe: a second download of the same URL gets its own file
+        # instead of overwriting (or, on cancel, deleting) an earlier one.
+        if self._storage is not None:
+            destination = self._storage.resolve_unique(candidate)
+        else:
+            destination = candidate
 
         download = Download.create(
             download_id=uuid.uuid4().hex,
@@ -172,6 +262,8 @@ class DownloadService:
             format_option=format_option,
         )
         self._repository.add(download)
+        self._remember_correlation(download.download_id, correlation_id)
+        self._engine_hints[download.download_id] = engine_hint
         self._enqueue_id(download.download_id, priority)
         self._enqueue_times[download.download_id] = time.monotonic()
         if self._bandwidth is not None:
@@ -219,6 +311,7 @@ class DownloadService:
             )
         task = self._tasks.get(download_id)
         if task is not None:
+            self._cancelled.add(download_id)
             task.cancel()
         else:
             self._remove_from_queue(download_id)
@@ -228,6 +321,8 @@ class DownloadService:
             self._bandwidth.remove_download(download_id)
         if self._storage is not None:
             download_fresh = self._repository.get(download_id)
+            # The destination is unique per attempt (resolve_unique at enqueue),
+            # so removing it here can never delete an earlier completed file.
             self._storage.cleanup_partial(download_fresh.destination)
         return self._repository.get(download_id)
 
@@ -267,6 +362,9 @@ class DownloadService:
             except Exception:
                 pass
         self._repository.delete(download_id)
+        self._correlations.pop(download_id, None)
+        self._engine_hints.pop(download_id, None)
+        self._cancelled.discard(download_id)
         logger.info("download %s removed by user", download_id)
 
     def reorder(self, download_id: str, priority: DownloadPriority) -> Download:
@@ -318,6 +416,10 @@ class DownloadService:
 
             task.add_done_callback(forget)
 
+    # ------------------------------------------------------------------
+    # Execution
+    # ------------------------------------------------------------------
+
     async def _execute(self, download_id: str) -> None:
         """Run one download to a terminal state or a pause."""
         enqueue_time = self._enqueue_times.pop(download_id, None)
@@ -328,36 +430,25 @@ class DownloadService:
                 self._completed_wait_times = self._completed_wait_times[-1000:]
         download = self._repository.get(download_id)
         settings = self._settings.current()
+        preference = self._engine_hints.get(download_id) or settings.preferred_engine.value
         try:
-            engine = self._engines.select(settings.preferred_engine.value, download.url)
+            engine = self._engines.select(preference, download.url)
         except RuntimeError as error:
             download.mark_failed(str(error))
             self._repository.save(download)
             logger.warning("engine selection failed for %s: %s", download_id, error)
+            await self._publish(
+                "event.download.failed", download, {"error": str(error)}
+            )
             if self._bandwidth is not None:
                 self._bandwidth.remove_download(download_id)
             return
 
         download.mark_downloading(engine.name)
         self._repository.save(download)
+        self._cancelled.discard(download_id)
         logger.info("started %s with engine %s", download_id, engine.name)
-
-        # For media URLs resolve the real title now so the filename shown in
-        # the UI is human readable before the download completes.
-        if engine.name == "yt-dlp":
-            try:
-                import re as _re
-
-                from my_engine.ytdlp_engine import _extract_title
-                real_title = await asyncio.to_thread(_extract_title, download.url)
-                if real_title:
-                    safe = _re.sub(r'[\\/*?:"<>|]', "_", real_title)[:180]
-                    new_dest = download.destination.parent / safe
-                    download.destination = new_dest
-                    self._repository.save(download)
-                    logger.info("resolved title for %s: %s", download_id, real_title)
-            except Exception:
-                logger.debug("title extraction failed for %s, using URL name", download_id)
+        await self._publish("event.download.started", download)
 
         request = EngineRequest(
             download_id=download.download_id,
@@ -368,48 +459,51 @@ class DownloadService:
         last_write = time.monotonic()
         loop = asyncio.get_event_loop()
 
-        def report(progress: ProgressReport) -> None:
+        def apply_progress(received_bytes: int, total_bytes: int | None) -> None:
             nonlocal last_write
             speed = 0.0
             if self._bandwidth is not None:
-                self._bandwidth.record_sample(download_id, progress.received_bytes)
+                self._bandwidth.record_sample(download_id, received_bytes)
                 speed = self._bandwidth.current_speed(download_id)
-            download.apply_progress(progress.received_bytes, progress.total_bytes, speed)
+            download.apply_progress(received_bytes, total_bytes, speed)
             now = time.monotonic()
             if now - last_write >= PROGRESS_WRITE_INTERVAL_SECONDS:
                 last_write = now
-                # schedule the DB write back on the event loop so it runs on
-                # the correct thread and does not race with the SQLAlchemy session
                 loop.call_soon_threadsafe(self._repository.save, download)
 
-        try:
-            result = await engine.download(request, report)
-        except asyncio.CancelledError:
-            download.mark_paused()
-            self._repository.save(download)
-            if self._bandwidth is not None:
-                self._bandwidth.remove_download(download_id)
-            raise
-        except Exception as error:
-            error_str = str(error)
-            should_retry = (
-                self._retry is not None
-                and self._retry.should_retry(download_id, error_str)
-            )
-            if should_retry and self._retry is not None:
-                self._retry.record_failure(download_id, error_str)
-                download.mark_pending()
+        def report(progress: ProgressReport) -> None:
+            apply_progress(progress.received_bytes, progress.total_bytes)
+
+        result = None
+        if engine.name == "http" and self._chunks is not None:
+            result = await self._run_chunked(download, request, apply_progress)
+
+        if result is None:
+            try:
+                result = await engine.download(request, report)
+            except asyncio.CancelledError:
+                if download_id in self._cancelled:
+                    download.mark_failed("cancelled by user")
+                    self._repository.save(download)
+                    self._cancelled.discard(download_id)
+                    if self._storage is not None:
+                        self._storage.cleanup_partial(download.destination)
+                    if self._bandwidth is not None:
+                        self._bandwidth.remove_download(download_id)
+                    await self._publish(
+                        "event.download.failed",
+                        download,
+                        {"error": "cancelled by user"},
+                    )
+                    raise
+                download.mark_paused()
                 self._repository.save(download)
-                await self._retry.wait_before_retry(download_id)
-                self._enqueue_id(download_id, download.priority)
-                self._dispatch()
-            else:
-                download.mark_failed(error_str)
-                self._repository.save(download)
-                logger.exception("engine crashed while running %s", download_id)
-            if self._bandwidth is not None:
-                self._bandwidth.remove_download(download_id)
-            return
+                if self._bandwidth is not None:
+                    self._bandwidth.remove_download(download_id)
+                raise
+            except Exception as error:
+                await self._handle_engine_failure(download, str(error))
+                return
 
         if download.status is DownloadStatus.PAUSED:
             if self._bandwidth is not None:
@@ -436,6 +530,11 @@ class DownloadService:
                 except Exception as verr:
                     download.mark_failed(f"verification failed: {verr}")
                     self._repository.save(download)
+                    await self._publish(
+                        "event.download.failed",
+                        download,
+                        {"error": f"verification failed: {verr}"},
+                    )
                     if self._bandwidth is not None:
                         self._bandwidth.remove_download(download_id)
                     self._dispatch()
@@ -444,23 +543,116 @@ class DownloadService:
             download.mark_completed()
         else:
             error_str = result.error or "engine reported an unknown failure"
-            should_retry = (
-                self._retry is not None
-                and self._retry.should_retry(download_id, error_str)
-            )
-            if should_retry and self._retry is not None:
-                self._retry.record_failure(download_id, error_str)
-                download.mark_pending()
-                self._repository.save(download)
-                await self._retry.wait_before_retry(download_id)
-                self._enqueue_id(download_id, download.priority)
-                if self._bandwidth is not None:
-                    self._bandwidth.remove_download(download_id)
-                self._dispatch()
-                return
-            download.mark_failed(error_str)
+            retried = await self._maybe_retry(download, error_str)
+            if not retried:
+                download.mark_failed(error_str)
 
         self._repository.save(download)
+        self._persist_bandwidth_sample(download)
         if self._bandwidth is not None:
             self._bandwidth.remove_download(download_id)
+        if download.status is DownloadStatus.COMPLETED:
+            await self._publish(
+                "event.download.completed",
+                download,
+                {
+                    "received_bytes": download.received_bytes,
+                    "total_bytes": download.total_bytes,
+                },
+            )
+        elif download.status is DownloadStatus.FAILED:
+            await self._publish(
+                "event.download.failed", download, {"error": download.error or ""}
+            )
         self._dispatch()
+
+    async def _run_chunked(
+        self,
+        download: Download,
+        request: EngineRequest,
+        on_progress: Any,
+    ) -> Any:
+        """Run the parallel-chunk transfer path for plain HTTP downloads.
+
+        Falls back to the engine itself when chunking fails for any reason
+        (no range support, connection trouble, and so on).
+        """
+        assert self._chunks is not None
+        try:
+            received = await self._chunks.download(
+                download.download_id,
+                download.url,
+                download.destination,
+                on_progress=on_progress,
+            )
+        except ChunkDownloadError as exc:
+            logger.warning(
+                "chunked transfer failed for %s, falling back to the engine: %s",
+                download.download_id,
+                exc,
+            )
+            return None
+        from my_engine.engine import EngineResult
+        from my_engine.engine import TransferStatus as _TS
+
+        total = download.destination.stat().st_size if download.destination.exists() else received
+        return EngineResult(
+            status=_TS.COMPLETED,
+            received_bytes=received,
+            total_bytes=total or None,
+            destination=download.destination,
+        )
+
+    async def _handle_engine_failure(self, download: Download, error: str) -> None:
+        """Record an engine crash, retry when eligible, and publish the failure."""
+        download_id = download.download_id
+        retried = await self._maybe_retry(download, error)
+        if not retried:
+            download.mark_failed(error)
+        self._repository.save(download)
+        self._persist_bandwidth_sample(download)
+        if self._bandwidth is not None:
+            self._bandwidth.remove_download(download_id)
+        if download.status is DownloadStatus.FAILED:
+            logger.exception("engine crashed while running %s", download_id)
+            await self._publish(
+                "event.download.failed", download, {"error": download.error or ""}
+            )
+        self._dispatch()
+
+    async def _maybe_retry(self, download: Download, error: str) -> bool:
+        """Requeue the download when the failure qualifies for a retry."""
+        download_id = download.download_id
+        should_retry = (
+            self._retry is not None
+            and self._retry.should_retry(download_id, error)
+        )
+        if not (should_retry and self._retry is not None):
+            return False
+        self._retry.record_failure(download_id, error)
+        download.mark_pending()
+        self._repository.save(download)
+        await self._retry.wait_before_retry(download_id)
+        self._enqueue_id(download_id, download.priority)
+        self._dispatch()
+        return True
+
+    def _persist_bandwidth_sample(self, download: Download) -> None:
+        """Store one final bandwidth sample row for analytics history."""
+        if self._session_factory is None:
+            return
+        try:
+            from atlas_service.infrastructure.models import BandwidthSampleRow
+
+            with self._session_factory() as session:
+                session.add(
+                    BandwidthSampleRow(
+                        id=uuid.uuid4().hex,
+                        download_id=download.download_id,
+                        bytes_per_second=download.speed_bytes_per_second,
+                        sampled_at=download.updated_at,
+                    )
+                )
+                session.commit()
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.debug("bandwidth sample persist failed for %s: %s", download.download_id, exc)

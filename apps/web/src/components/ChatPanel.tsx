@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendChatMessage, type ChatResponse } from '../api/chat'
+import { getLLMStatus, initLLM, type LLMStatus } from '../api/client'
 import { useTypewriter } from '../hooks/useTypewriter'
+
+const LLM_STATUS_POLL_MS = 5_000
 
 interface Message {
   id: string
@@ -267,9 +270,29 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
   const [messages, setMessages] = useState<Message[]>(loadHistory)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null)
   const sessionId = useRef(`atlas-${Date.now()}-${Math.random().toString(36).slice(2)}`)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    // Load and poll LLM status to surface model download progress.
+    let cancelled = false
+    const poll = async () => {
+      try {
+        const s = await getLLMStatus()
+        if (!cancelled) setLlmStatus(s)
+      } catch {
+        // non-fatal
+      }
+    }
+    poll()
+    const timer = setInterval(poll, LLM_STATUS_POLL_MS)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [])
 
   useEffect(() => {
     saveHistory(messages)
@@ -394,17 +417,62 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           >
             AI Chat
           </span>
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              backgroundColor: '#10b981',
-              display: 'inline-block',
-              animation: 'statusPulse 2s ease-in-out infinite',
-            }}
-            title="Online"
-          />
+          {/* LLM status dot */}
+          {llmStatus && !llmStatus.ready && llmStatus.status !== 'disabled' ? (
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: '#f59e0b',
+                display: 'inline-block',
+              }}
+              title={
+                llmStatus.status === 'downloading'
+                  ? `Downloading AI model (${llmStatus.download_progress.toFixed(0)}%)…`
+                  : llmStatus.status === 'loading'
+                  ? 'Loading AI model…'
+                  : llmStatus.status === 'error'
+                  ? `AI model error: ${llmStatus.error ?? ''}`
+                  : 'AI model not downloaded'
+              }
+            />
+          ) : (
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: '#10b981',
+                display: 'inline-block',
+                animation: 'statusPulse 2s ease-in-out infinite',
+              }}
+              title="AI ready"
+            />
+          )}
+          {/* Trigger download when model not yet fetched */}
+          {llmStatus?.status === 'not_downloaded' && (
+            <button
+              onClick={() => initLLM().catch(() => {})}
+              style={{
+                fontSize: 10,
+                color: '#f59e0b',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+                textDecoration: 'underline',
+              }}
+              title="Download AI model (2.3 GB)"
+            >
+              Prepare AI
+            </button>
+          )}
+          {llmStatus?.status === 'downloading' && (
+            <span style={{ fontSize: 10, color: '#94a3b8' }}>
+              {llmStatus.download_progress.toFixed(0)}%
+            </span>
+          )}
         </div>
         <button
           onClick={onClose}

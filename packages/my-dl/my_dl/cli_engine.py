@@ -60,7 +60,9 @@ def locate_my_dl(executable: str | None) -> Path | None:
     Priority order:
     1. Explicit path supplied in settings.
     2. 'my-dl' on PATH.
-    3. The embedded cli.py script inside this package (always available).
+    3. The embedded cli.py script inside this package (always available;
+       inside a frozen build the script runs in-process, so the source file
+       does not need to exist on disk).
     """
     if executable:
         candidate = Path(executable).expanduser()
@@ -71,7 +73,7 @@ def locate_my_dl(executable: str | None) -> Path | None:
     if found:
         return Path(found)
     embedded = _embedded_cli_path()
-    if embedded.is_file():
+    if embedded.is_file() or getattr(sys, "frozen", False):
         return embedded
     return None
 
@@ -121,6 +123,12 @@ class MyDlCliEngine:
                 total_bytes=None,
                 error="MY-DL executable was not found; set its path in Atlas settings",
             )
+        # Inside a frozen build the embedded cli.py source file does not exist
+        # on disk and sys.executable is the service binary, so the subprocess
+        # contract cannot be honoured. Run the embedded downloader in-process
+        # instead, capturing its documented JSON progress lines from stdout.
+        if executable == _embedded_cli_path() and getattr(sys, "frozen", False):
+            return await self._run_embedded_inprocess(request, on_progress)
         destination = request.destination
         destination.parent.mkdir(parents=True, exist_ok=True)
         command = _build_command(executable, request)
@@ -151,6 +159,63 @@ class MyDlCliEngine:
             status=TransferStatus.COMPLETED,
             received_bytes=received,
             total_bytes=None,
+        )
+
+    async def _run_embedded_inprocess(
+        self,
+        request: EngineRequest,
+        on_progress: Callable[[ProgressReport], None] | None,
+    ) -> EngineResult:
+        """Run the embedded MY-DL CLI inside this process (frozen builds)."""
+        import io  # noqa: PLC0415
+        from contextlib import redirect_stdout  # noqa: PLC0415
+
+        from my_dl import cli as my_dl_cli  # noqa: PLC0415
+
+        buffer = io.StringIO()
+        request.destination.parent.mkdir(parents=True, exist_ok=True)
+
+        def _run() -> int:
+            argv = ["download", request.url, "--output", str(request.destination)]
+            if request.format_option:
+                argv += ["--format", request.format_option]
+            with redirect_stdout(buffer):
+                return int(my_dl_cli.main(argv))
+
+        exit_code = await asyncio.to_thread(_run)
+        output = buffer.getvalue()
+
+        if exit_code == 2:
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=None,
+                error="download was cancelled",
+            )
+        if exit_code != 0:
+            request.destination.unlink(missing_ok=True)
+            return EngineResult(
+                status=TransferStatus.FAILED,
+                received_bytes=0,
+                total_bytes=None,
+                error=_extract_error(output),
+            )
+
+        received = request.destination.stat().st_size if request.destination.is_file() else 0
+        total_bytes: int | None = None
+        for line in reversed(output.splitlines()):
+            event = _parse_progress_line(line)
+            if event and event.get("type") == "complete":
+                raw_total = event.get("total_bytes")
+                total_bytes = int(str(raw_total)) if raw_total is not None else None
+                break
+        if on_progress is not None:
+            on_progress(ProgressReport(received, total_bytes))
+        return EngineResult(
+            status=TransferStatus.COMPLETED,
+            received_bytes=received,
+            total_bytes=total_bytes,
+            destination=request.destination,
         )
 
     async def _run_command(self, command: Sequence[str]) -> CommandOutcome:

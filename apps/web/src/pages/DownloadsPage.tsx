@@ -9,6 +9,7 @@ import {
   deleteDownload,
   openFolder,
   fetchHealth,
+  getLLMStatus,
   DownloadItem,
   DownloadPriority,
   AtlasApiError,
@@ -195,6 +196,7 @@ export default function DownloadsPage() {
   const [showModal, setShowModal] = useState(false)
   const [sseConnected, setSseConnected] = useState(false)
   const [serviceVersion, setServiceVersion] = useState('...')
+  const [llmReady, setLlmReady] = useState(false)
 
   /* Legacy form state kept for test compatibility */
   const [addUrl, setAddUrl] = useState('')
@@ -221,6 +223,11 @@ export default function DownloadsPage() {
     fetchHealth()
       .then((h) => setServiceVersion(h.version))
       .catch(() => setServiceVersion('?'))
+
+    // Reflect actual LLM readiness in the status bar AI dot.
+    getLLMStatus()
+      .then((s) => setLlmReady(s.ready))
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -504,7 +511,7 @@ export default function DownloadsPage() {
         })}
       </main>
 
-      <StatusBar downloads={downloads} version={serviceVersion} />
+      <StatusBar downloads={downloads} version={serviceVersion} llmReady={llmReady} />
 
       {showModal && (
         <NewDownloadModal

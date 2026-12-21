@@ -170,7 +170,8 @@ def test_expired_handoff_token_rejected() -> None:
 
 def test_chunk_state_migration_exists() -> None:
     """The 0003_chunk_state migration file is present."""
-    migration = Path(__file__).resolve().parents[1] / "database" / "migrations" / "versions" / "0003_chunk_state.py"
+    root = Path(__file__).resolve().parents[1]
+    migration = root / "database" / "migrations" / "versions" / "0003_chunk_state.py"
     assert migration.is_file()
 
 

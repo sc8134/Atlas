@@ -35,6 +35,7 @@ MAX_RETRIES = 3
 BASE_BACKOFF_SECONDS = 0.5
 DEFAULT_TOPIC_MAX_DEPTH = 1000
 DRAIN_TIMEOUT_SECONDS = 10.0
+MAX_IN_MEMORY_DLQ = 100
 
 
 @dataclass
@@ -182,15 +183,17 @@ class MessageBus:
         self._total_published += 1
         stats = self._topic_stats[topic]
         stats.published += 1
-        stats.queue_depth += 1
-        if stats.oldest_enqueue_time is None:
-            stats.oldest_enqueue_time = time.monotonic()
 
         handlers = list(self._handlers.get(topic, []))
         if not handlers:
             logger.debug("no subscribers for topic %s", topic)
-            stats.queue_depth = max(0, stats.queue_depth - 1)
             return envelope
+
+        # One queue slot per dispatched handler task so the bounded depth
+        # matches the number of in-flight deliveries, not the publish count.
+        stats.queue_depth += len(handlers)
+        if stats.oldest_enqueue_time is None:
+            stats.oldest_enqueue_time = time.monotonic()
 
         for handler in handlers:
             task = asyncio.ensure_future(
@@ -263,6 +266,8 @@ class MessageBus:
                         "recorded_at": datetime.now(tz=UTC).isoformat(),
                     }
                     self._dlq_in_memory.append(dlq_entry)
+                    if len(self._dlq_in_memory) > MAX_IN_MEMORY_DLQ:
+                        self._dlq_in_memory = self._dlq_in_memory[-MAX_IN_MEMORY_DLQ:]
                     if self._dlq is not None:
                         try:
                             self._dlq.persist(

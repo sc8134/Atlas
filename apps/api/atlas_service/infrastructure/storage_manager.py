@@ -50,11 +50,23 @@ class StorageManager:
         return None
 
     def cleanup_partial(self, path: Path) -> None:
-        """Delete a partial or failed download file."""
+        """Delete the artifacts a cancelled or failed attempt left behind."""
         partial = path.with_name(f"{path.name}.part")
         if partial.exists():
             partial.unlink()
             logger.debug("removed partial file %s", partial)
+        chunks_dir = path.parent / f".{path.name}.chunks"
+        if chunks_dir.is_dir():
+            for entry in chunks_dir.iterdir():
+                try:
+                    entry.unlink()
+                except OSError:
+                    pass
+            try:
+                chunks_dir.rmdir()
+            except OSError:
+                pass
+            logger.debug("removed chunk directory %s", chunks_dir)
         if path.exists():
             path.unlink()
             logger.debug("removed failed file %s", path)

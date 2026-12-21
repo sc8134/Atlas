@@ -190,20 +190,17 @@ class FFmpegConverter:
 
     def _run_resolution(self, source: str, preset: str, dest: str, fmt: str) -> str:
         scale = preset.replace("x", ":")
-        if fmt == "mp4":
-            cmd = [
-                self._ffmpeg, "-y", "-i", source,
-                "-vf", f"scale={scale}",
-                "-c:v", "libx264", "-c:a", "aac",
-                dest,
-            ]
-        else:
-            cmd = [
-                self._ffmpeg, "-y", "-i", source,
-                "-vf", f"scale={scale}",
-                "-c:v", "copy", "-c:a", "copy",
-                dest,
-            ]
+        # Stream copy cannot be combined with a scale filter; always re-encode
+        # so non-mp4 containers also honour the requested resolution.
+        audio_codec = "aac" if fmt == "mp4" else "libvorbis"
+        video_codec = "libx264" if fmt == "mp4" else "libvpx-vp9"
+        cmd = [
+            self._ffmpeg, "-y", "-i", source,
+            "-vf", f"scale={scale}",
+            "-c:v", video_codec,
+            "-c:a", audio_codec,
+            dest,
+        ]
         self._execute(cmd, source)
         return dest
 

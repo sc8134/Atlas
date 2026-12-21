@@ -1,12 +1,14 @@
-"""Download agent: owns all command.download.* topics and publishes event.download.* events.
+"""Download agent: owns all command.download.* topics and tracks completion.
 
-Validates incoming download commands, selects an engine hint, delegates execution
-to DownloadService.enqueue(), and tracks completion. Maintains an independent
-agent-level retry budget separate from the engine-level retry.
+Validates incoming download commands, selects an engine hint, delegates
+execution to DownloadService.enqueue(), and tracks completion for agent-level
+telemetry and retry. Lifecycle events (event.download.started/completed/failed)
+are published by DownloadService itself so every download origin is observed by
+the remaining agents.
 
 Topic ownership:
   Consumes: command.download.start
-  Publishes: event.download.started, event.download.completed, event.download.failed
+  Observes: event.download.started, event.download.completed, event.download.failed
 """
 
 from __future__ import annotations
@@ -15,7 +17,6 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
@@ -125,7 +126,7 @@ class DownloadAgent(BaseAgent):
             engine_hint = "http"
         elif ext in {".zip", ".tar", ".gz", ".7z", ".rar"}:
             media_type = "archive"
-            engine_hint = "http"
+            engine_hint = "aria2"
         elif ext in {".pdf", ".epub"}:
             media_type = "document"
             engine_hint = "http"
@@ -148,9 +149,10 @@ class DownloadAgent(BaseAgent):
             return
 
         analysis = self.analyze_url(url)
+        engine_hint = str(payload.get("engine_hint", "")) or analysis.engine_hint
         self._logger.info(
             "download start: url=%s engine_hint=%s corr=%s",
-            url, analysis.engine_hint, correlation_id,
+            url, engine_hint, correlation_id,
         )
 
         t0 = time.monotonic()
@@ -162,6 +164,7 @@ class DownloadAgent(BaseAgent):
                 priority_str=str(payload.get("priority", "normal")),
                 format_option=str(payload.get("format_option", "")) or None,
                 correlation_id=correlation_id,
+                engine_hint=engine_hint,
                 analysis=analysis,
                 t0=t0,
             )
@@ -175,6 +178,7 @@ class DownloadAgent(BaseAgent):
         priority_str: str,
         format_option: str | None,
         correlation_id: str,
+        engine_hint: str | None,
         analysis: UrlAnalysis,
         t0: float,
     ) -> None:
@@ -185,53 +189,42 @@ class DownloadAgent(BaseAgent):
         except ValueError:
             priority = DownloadPriority.NORMAL
 
-        agent_retry = 0
-        while True:
-            try:
-                download = self._download_service.enqueue(url, priority, format_option)
-            except Exception as exc:
-                self._record_error()
-                self._logger.error("enqueue failed for %s: %s", url, exc)
-                await self._emit_task_failed("download", correlation_id, str(exc))
-                await self._bus.publish(
-                    Topics.EVT_DOWNLOAD_FAILED,
-                    {"url": url, "error": str(exc), "correlation_id": correlation_id,
-                     "timestamp": datetime.now(tz=UTC).isoformat()},
-                    source_agent=self.name,
-                    correlation_id=correlation_id,
-                )
-                return
-
-            await self._bus.publish(
-                Topics.EVT_DOWNLOAD_STARTED,
-                {
-                    "download_id": download.download_id,
-                    "url": url,
-                    "engine_hint": analysis.engine_hint,
-                    "correlation_id": correlation_id,
-                    "timestamp": datetime.now(tz=UTC).isoformat(),
-                },
-                source_agent=self.name,
+        download = None
+        try:
+            download = self._download_service.enqueue(
+                url,
+                priority,
+                format_option,
                 correlation_id=correlation_id,
+                engine_hint=engine_hint,
             )
+        except Exception as exc:
+            self._record_error()
+            self._logger.error("enqueue failed for %s: %s", url, exc)
+            await self._emit_task_failed("download", correlation_id, str(exc))
+            return
 
-            final_status = await self._wait_for_terminal(download.download_id)
+        agent_retry = 0
+        current_id = download.download_id
+        while True:
+            final_status = await self._wait_for_terminal(current_id)
 
             if final_status == "completed":
                 duration = time.monotonic() - t0
                 self._record_duration(duration)
                 await self._emit_task_completed("download", correlation_id, duration)
-                await self._bus.publish(
-                    Topics.EVT_DOWNLOAD_COMPLETED,
-                    {
-                        "download_id": download.download_id,
-                        "url": url,
-                        "destination": str(download.destination),
-                        "correlation_id": correlation_id,
-                        "timestamp": datetime.now(tz=UTC).isoformat(),
-                    },
-                    source_agent=self.name,
-                    correlation_id=correlation_id,
+                return
+
+            cancelled = False
+            try:
+                record = self._download_service.get(current_id)
+                cancelled = "cancelled" in str(record.error or "").lower()
+            except Exception:
+                cancelled = False
+            if cancelled:
+                self._logger.info("download %s cancelled by user", current_id)
+                await self._emit_task_failed(
+                    "download", correlation_id, "cancelled by user"
                 )
                 return
 
@@ -240,24 +233,22 @@ class DownloadAgent(BaseAgent):
                 self._record_retry()
                 self._logger.warning(
                     "download %s failed, agent retry %d/%d",
-                    download.download_id, agent_retry, AGENT_RETRY_BUDGET,
+                    current_id, agent_retry, AGENT_RETRY_BUDGET,
                 )
                 await asyncio.sleep(AGENT_RETRY_BACKOFF_SECONDS * agent_retry)
+                # Retry the same record instead of enqueueing a duplicate row.
+                try:
+                    retried = self._download_service.retry(current_id)
+                    current_id = retried.download_id
+                except Exception:
+                    # The record may already be pending or removed; fall back
+                    # to waiting for the in-flight attempt to finish.
+                    continue
                 continue
 
             self._record_error()
-            await self._emit_task_failed("download", correlation_id, "agent retry budget exhausted")
-            await self._bus.publish(
-                Topics.EVT_DOWNLOAD_FAILED,
-                {
-                    "download_id": download.download_id,
-                    "url": url,
-                    "error": "agent retry budget exhausted",
-                    "correlation_id": correlation_id,
-                    "timestamp": datetime.now(tz=UTC).isoformat(),
-                },
-                source_agent=self.name,
-                correlation_id=correlation_id,
+            await self._emit_task_failed(
+                "download", correlation_id, "agent retry budget exhausted"
             )
             return
 

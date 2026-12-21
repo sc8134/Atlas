@@ -10,8 +10,9 @@ from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel
 
 from atlas_service.api.schemas import (
     CreateDownloadRequest,
@@ -23,11 +24,28 @@ from atlas_service.domain.downloads import DownloadPriority
 from atlas_service.logging_setup import get_logger
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import Session, sessionmaker
+
     from atlas_service.application.download_service import DownloadService
 
 logger = get_logger("downloads.routes")
 
 SSE_INTERVAL_SECONDS = 0.5
+ACTIVE_STATUSES = {"downloading", "pending", "analyzing"}
+TERMINAL_STATUSES = {"completed", "failed", "paused", "archived"}
+
+
+class VerificationResponse(BaseModel):
+    """Latest integrity record for one download."""
+
+    download_id: str
+    passed: bool
+    sha256: str
+    md5: str
+    file_size: int
+    format_detected: str | None
+    error: str | None
+    checked_at: str
 
 
 def _open_folder_windows(file_path: Path) -> None:
@@ -36,7 +54,10 @@ def _open_folder_windows(file_path: Path) -> None:
     subprocess.Popen(["explorer", f"/select,{file_path}"])
 
 
-def downloads_router(downloads: DownloadService) -> APIRouter:
+def downloads_router(
+    downloads: DownloadService,
+    session_factory: sessionmaker[Session] | None = None,
+) -> APIRouter:
     """Build the download router around the queue use cases."""
 
     router = APIRouter(prefix="/downloads", tags=["downloads"])
@@ -61,15 +82,33 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
     # literal path wins over the parametric capture.
     @router.get("/stream")
     async def stream_progress() -> StreamingResponse:
-        """SSE endpoint streaming progress for all active downloads every 500ms.
+        """SSE endpoint streaming download progress every 500ms.
+
+        Active downloads are reported every tick. Whenever a tracked download
+        moves to a different status (including the terminal transition to
+        completed/failed/paused), one event with the new status is emitted so
+        connected clients refresh immediately instead of going stale.
 
         Each event carries a JSON object:
         {"download_id": ..., "percent": ..., "speed_bps": ...,
-         "eta_seconds": ..., "status": ...}
-
-        Connect with:  new EventSource('/api/v1/downloads/stream')
+         "eta_seconds": ..., "status": ..., "filename": ...}
         """
-        active_statuses = {"downloading", "pending", "analyzing"}
+        last_status: dict[str, str] = {}
+
+        def build_event(dl: object) -> dict[str, object]:
+            received = int(getattr(dl, "received_bytes", 0) or 0)
+            total = getattr(dl, "total_bytes", None)
+            pct = 0.0
+            if total:
+                pct = min(100.0, received / int(total) * 100.0)
+            return {
+                "download_id": str(getattr(dl, "download_id", "")),
+                "percent": round(pct, 1),
+                "speed_bps": float(getattr(dl, "speed_bytes_per_second", 0.0) or 0.0),
+                "eta_seconds": getattr(dl, "eta_seconds", None),
+                "status": str(getattr(getattr(dl, "status", ""), "value", "")),
+                "filename": str(getattr(dl, "filename", "")),
+            }
 
         async def event_generator() -> AsyncGenerator[str, None]:
             while True:
@@ -77,20 +116,25 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
                 # other coroutines (request handlers, download tasks) are not
                 # starved by this long-running generator.
                 await asyncio.sleep(0)
-                items = downloads.list_downloads()
-                active = [d for d in items if d.status.value in active_statuses]
-                for dl in active:
-                    pct = 0.0
-                    if dl.total_bytes and dl.total_bytes > 0:
-                        pct = min(100.0, dl.received_bytes / dl.total_bytes * 100.0)
-                    payload = {
-                        "download_id": dl.download_id,
-                        "percent": round(pct, 1),
-                        "speed_bps": dl.speed_bytes_per_second,
-                        "eta_seconds": dl.eta_seconds,
-                        "status": dl.status.value,
-                        "filename": dl.filename,
-                    }
+                items = list(downloads.list_downloads())
+                emit: list[dict[str, object]] = []
+                seen: set[str] = set()
+                for dl in items:
+                    event = build_event(dl)
+                    download_id = str(event["download_id"])
+                    current = str(event["status"])
+                    seen.add(download_id)
+                    previous = last_status.get(download_id)
+                    if current in ACTIVE_STATUSES:
+                        emit.append(event)
+                    elif previous is not None and previous != current:
+                        # Status transition (including the terminal one).
+                        emit.append(event)
+                    last_status[download_id] = current
+                for download_id in list(last_status):
+                    if download_id not in seen:
+                        last_status.pop(download_id, None)
+                for payload in emit:
                     yield f"data: {json.dumps(payload)}\n\n"
                 yield ": keep-alive\n\n"
                 await asyncio.sleep(SSE_INTERVAL_SECONDS)
@@ -124,6 +168,42 @@ def downloads_router(downloads: DownloadService) -> APIRouter:
                 float(str(progress["eta_seconds"])) if progress["eta_seconds"] is not None else None
             ),
         )
+
+    @router.get("/{download_id}/verification", response_model=VerificationResponse)
+    async def get_verification(download_id: str) -> VerificationResponse:
+        """Return the newest verification record for a download."""
+        if session_factory is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="verification history is not configured",
+            )
+        from atlas_service.infrastructure.models import VerificationResultRow
+
+        downloads.get(download_id)  # 404 when the download itself is unknown.
+        with session_factory() as session:
+            from sqlalchemy import select
+
+            row = session.scalars(
+                select(VerificationResultRow)
+                .where(VerificationResultRow.download_id == download_id)
+                .order_by(VerificationResultRow.checked_at.desc())
+                .limit(1)
+            ).first()
+            if row is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"No verification recorded for '{download_id}'",
+                )
+            return VerificationResponse(
+                download_id=download_id,
+                passed=bool(row.passed),
+                sha256=row.sha256,
+                md5=row.md5,
+                file_size=row.file_size,
+                format_detected=row.format_detected,
+                error=row.error,
+                checked_at=row.checked_at.isoformat(),
+            )
 
     @router.post("/{download_id}/pause", response_model=DownloadResponse)
     async def pause_download(download_id: str) -> DownloadResponse:

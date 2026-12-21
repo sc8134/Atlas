@@ -130,6 +130,33 @@ def main() -> int:
             return 1
         print(f"FROZEN settings: {authorized.json()}")
 
+        media_list = httpx.get(
+            f"{base_url}/api/v1/media", headers=headers, timeout=5.0
+        )
+        if media_list.status_code != 200:
+            print(
+                "FROZEN FAIL: media library route unavailable "
+                f"({media_list.status_code})"
+            )
+            return 1
+        print("FROZEN media: library route answered with a valid list")
+
+        engines_list = httpx.get(
+            f"{base_url}/api/v1/engines", headers=headers, timeout=5.0
+        )
+        if engines_list.status_code != 200:
+            print(
+                "FROZEN FAIL: engines route unavailable "
+                f"({engines_list.status_code})"
+            )
+            return 1
+        engines_body = engines_list.json()
+        engine_names = {entry.get("name") for entry in engines_body}
+        if "http" not in engine_names or "yt-dlp" not in engine_names:
+            print(f"FROZEN FAIL: expected engines missing: {engine_names}")
+            return 1
+        print(f"FROZEN engines: {sorted(engine_names)}")
+
         shutdown = httpx.post(
             f"{base_url}/api/v1/service/shutdown", headers=headers, timeout=2.0
         )

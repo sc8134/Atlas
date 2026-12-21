@@ -44,7 +44,6 @@ MAGIC_SIGNATURES: dict[str, list[bytes]] = {
     "7z": [b"7z\xbc\xaf\x27\x1c"],
     "rar": [b"Rar!\x1a\x07"],
     "exe": [b"MZ"],
-    "dmg": [b"\x78\x01\x73\x0d\x62\x62\x60"],
 }
 
 READ_CHUNK = 65536
@@ -271,4 +270,15 @@ class VerificationAgent(BaseAgent):
                 checked_at=datetime.now(tz=UTC),
             )
             session.add(row)
+            # Keep only the newest results per download so the table cannot
+            # grow without bound over years of use.
+            from sqlalchemy import select  # noqa: PLC0415
+
+            rows = session.scalars(
+                select(VerificationResultRow)
+                .where(VerificationResultRow.download_id == download_id)
+                .order_by(VerificationResultRow.checked_at.desc())
+            ).all()
+            for stale in rows[5:]:
+                session.delete(stale)
             session.commit()

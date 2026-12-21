@@ -1,9 +1,13 @@
-"""AI chat endpoints for the Atlas service API.
+"""AI chat and search endpoints for the Atlas service API.
 
 POST /api/v1/ai/chat   -- run the full AI pipeline on a user message
 GET  /api/v1/ai/sessions/{session_id}  -- return session history and slots
 DELETE /api/v1/ai/sessions/{session_id} -- clear the session
 POST /api/v1/ai/knowledge/reload  -- reload knowledge files from disk
+GET  /api/v1/ai/llm/status       -- local model state
+POST /api/v1/ai/llm/init        -- trigger model download/load
+GET  /api/v1/ai/training/stats   -- collected fallback training samples
+GET  /api/v1/search              -- agent-backed content search
 
 StartDownload and SearchContent actions are routed through the message bus
 rather than calling DownloadService directly. The endpoint waits up to 10 s
@@ -21,6 +25,7 @@ from atlas_ai.pipeline import AIPipeline
 from atlas_ai.routing.actions import (
     ActionType,
     CancelDownloadAction,
+    MediaConvertAction,
     PauseDownloadAction,
     QueueControlAction,
     ResumeDownloadAction,
@@ -28,7 +33,7 @@ from atlas_ai.routing.actions import (
     SearchContentAction,
     StartDownloadAction,
 )
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 
 from atlas_service.domain.downloads import DownloadPriority
@@ -36,13 +41,20 @@ from atlas_service.domain.errors import DownloadNotFoundError, DownloadStateErro
 
 if TYPE_CHECKING:
     from atlas_agents.bus.message_bus import MessageBus
+    from atlas_media.application.library_service import MediaLibraryService
+    from atlas_media.conversion.queue import ConversionQueue
 
     from atlas_service.application.download_service import DownloadService
 
 logger = logging.getLogger(__name__)
 
 CONFIDENCE_THRESHOLD: float = 0.65
-AUTO_ENQUEUE_CONFIDENCE_THRESHOLD: float = 0.85
+# Kept as documentation of the historical behaviour: downloads once needed
+# 0.85 classifier confidence; any action classified above CONFIDENCE_THRESHOLD
+# is now executed because the URL slot itself disambiguates the request.
+AUTO_ENQUEUE_CONFIDENCE_THRESHOLD: float = CONFIDENCE_THRESHOLD
+
+ACTION_WAIT_SECONDS: float = 10.0
 
 LOW_CONF_ACTIONS_LIST = (
     "StartDownload: download a file from a URL",
@@ -51,17 +63,24 @@ LOW_CONF_ACTIONS_LIST = (
     "CancelDownload: cancel a download",
     "RetryDownload: retry a failed download",
     "QueueControl: pause all, resume all, or clear queue",
+    "MediaConvert: convert an indexed media file",
     "SystemStatus: show queue and service status",
-)
-
-COMING_SOON_REPLY = (
-    "That feature is coming in a future phase. "
-    "Currently Atlas can download, pause, resume, cancel, and retry downloads."
 )
 
 UNKNOWN_REPLY = (
     "I'm not sure what you need. Here is what I can do:\n"
     + "\n".join(f"  {item}" for item in LOW_CONF_ACTIONS_LIST)
+)
+
+CONFIRM_DOWNLOAD_REPLY = (
+    "I found the link but want to be sure before I start: "
+    "should I download {url} now?"
+)
+
+NO_MEDIA_REPLY = (
+    "Your media library does not have an indexed file for that yet. "
+    "Open the Media Library page and use Scan Downloads, then ask me again "
+    "to convert it."
 )
 
 
@@ -126,7 +145,83 @@ class KnowledgeReloadResponse(BaseModel):
     message: str
 
 
-def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus) -> APIRouter:
+class SearchResponse(BaseModel):
+    """Results of one agent-backed search."""
+
+    query: str
+    results: list[dict[str, Any]]
+
+
+def _format_status_reply(
+    downloads: DownloadService,
+    health_status: str,
+) -> str:
+    """Build a real queue/system summary the chat can hand to the user."""
+    metrics = downloads.get_metrics()
+    items = list(downloads.list_downloads())
+    completed = sum(1 for d in items if d.status.value == "completed")
+    failed = sum(1 for d in items if d.status.value == "failed")
+    active = sum(1 for d in items if d.status.value == "downloading")
+    lines = [
+        f"Service status: {health_status}.",
+        f"Queue: {metrics.active_workers} active worker(s), "
+        f"{metrics.queued_items} queued.",
+        f"Downloads: {len(items)} total, {completed} completed, "
+        f"{active} downloading, {failed} failed.",
+    ]
+    if active:
+        names = [
+            d.filename
+            for d in items
+            if d.status.value == "downloading"
+        ][:3]
+        lines.append("Currently downloading: " + ", ".join(names))
+    else:
+        lines.append("Nothing is downloading right now.")
+    return "\n".join(lines)
+
+
+async def _await_bus_reply(
+    bus: MessageBus,
+    command_topic: str,
+    event_topic: str,
+    payload: dict[str, Any],
+    correlation_id: str,
+    timeout: float = ACTION_WAIT_SECONDS,
+) -> dict[str, Any] | None:
+    """Publish a command and wait for the correlated event payload."""
+    captured: dict[str, Any] = {}
+    reply_event = asyncio.Event()
+
+    async def _capture(env: Any) -> None:
+        if env.correlation_id == correlation_id:
+            captured.update(env.payload)
+            reply_event.set()
+
+    bus.subscribe(event_topic, _capture)
+    try:
+        await bus.publish(
+            command_topic,
+            payload,
+            source_agent="ai.chat",
+            correlation_id=correlation_id,
+        )
+        try:
+            await asyncio.wait_for(reply_event.wait(), timeout=timeout)
+        except TimeoutError:
+            return None
+        return captured
+    finally:
+        bus.unsubscribe(event_topic, _capture)
+
+
+def ai_router(
+    pipeline: AIPipeline,
+    downloads: DownloadService,
+    bus: MessageBus,
+    media_library: MediaLibraryService | None = None,
+    conversion_queue: ConversionQueue | None = None,
+) -> APIRouter:
     """Build the AI router around a fully initialized AIPipeline."""
 
     router = APIRouter(prefix="/ai", tags=["ai"])
@@ -140,27 +235,20 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
         download_card: DownloadCardData | None = None
         action = result.action
         action_type_str = action.action_type.value
+        used_llm = result.used_llm
 
-        if result.confidence < CONFIDENCE_THRESHOLD and not result.clarification_needed:
-            logger.info(
-                "low-confidence classification: session=%s intent=%s confidence=%.3f message=%r",
-                payload.session_id,
-                result.intent,
-                result.confidence,
-                payload.message,
-            )
-            reply = UNKNOWN_REPLY
-            action_type_str = ActionType.UNKNOWN.value
+        if result.clarification_needed:
             return ChatResponse(
                 intent=result.intent,
                 confidence=result.confidence,
                 action_type=action_type_str,
-                reply=reply,
-                clarification_needed=False,
-                clarification_question=None,
+                reply=result.reply,
+                clarification_needed=True,
+                clarification_question=result.clarification_question,
                 download_card=None,
                 session_id=payload.session_id,
-                used_llm=False,
+                used_llm=used_llm,
+                used_fallback=result.used_fallback,
             )
 
         if result.clarification_needed:
@@ -173,61 +261,106 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
                 clarification_question=result.clarification_question,
                 download_card=None,
                 session_id=payload.session_id,
-                used_llm=False,
+                used_llm=used_llm,
+                used_fallback=result.used_fallback,
+            )
+
+        # The classifier occasionally files a plain "download <url>" sentence
+        # under system_control; the filled URL slot is the authoritative signal
+        # that the user asked for a transfer, so reroute it to the download
+        # action instead of answering with a queue summary.
+        if (
+            action.action_type == ActionType.SYSTEM_STATUS
+            and result.session.slots.url
+            and "download" in payload.message.lower()
+        ):
+            action = StartDownloadAction(
+                url=str(result.session.slots.url),
+                engine_hint=result.session.slots.engine_hint,
+                format=result.session.slots.format,
+                priority=result.session.slots.priority or "normal",
+                filename=result.session.slots.filename,
+                quality=result.session.slots.quality,
+                reply=action.reply,
+            )
+            action_type_str = action.action_type.value
+
+        if result.confidence < CONFIDENCE_THRESHOLD:
+            logger.info(
+                "low-confidence classification: session=%s intent=%s confidence=%.3f message=%r",
+                payload.session_id,
+                result.intent,
+                result.confidence,
+                payload.message,
+            )
+            # A ready local LLM answer still beats the canned action list; only
+            # the dataset fallback reply is replaced in that situation.
+            if not used_llm:
+                reply = UNKNOWN_REPLY
+                action_type_str = ActionType.UNKNOWN.value
+            return ChatResponse(
+                intent=result.intent,
+                confidence=result.confidence,
+                action_type=action_type_str,
+                reply=reply,
+                clarification_needed=False,
+                clarification_question=None,
+                download_card=None,
+                session_id=payload.session_id,
+                used_llm=used_llm,
+                used_fallback=result.used_fallback,
             )
 
         if action.action_type == ActionType.START_DOWNLOAD:
             assert isinstance(action, StartDownloadAction)
-            if result.confidence >= AUTO_ENQUEUE_CONFIDENCE_THRESHOLD and action.url:
+            if not action.url:
+                reply = "What URL would you like me to download?"
+            elif result.confidence >= CONFIDENCE_THRESHOLD:
                 try:
                     priority = DownloadPriority(action.priority)
                 except ValueError:
                     priority = DownloadPriority.NORMAL
 
                 correlation_id = uuid.uuid4().hex
-
-                # Publish to the bus; DownloadAgent handles it from here
-                await bus.publish(
+                started = await _await_bus_reply(
+                    bus,
                     "command.download.start",
+                    "event.download.started",
                     {
                         "url": action.url,
                         "priority": priority.value,
                         "format_option": action.format,
                         "engine_hint": action.engine_hint,
                     },
-                    source_agent="ai.chat",
-                    correlation_id=correlation_id,
-                    idempotency_key=f"dl:{action.url}:{correlation_id}",
+                    correlation_id,
                 )
-
-                # Wait up to 10 s for event.download.started from the agent
-                started_payload: dict[str, Any] = {}
-                reply_event = asyncio.Event()
-
-                async def _capture(env: Any) -> None:
-                    if env.correlation_id == correlation_id:
-                        started_payload.update(env.payload)
-                        reply_event.set()
-
-                bus.subscribe("event.download.started", _capture)
-                try:
-                    await asyncio.wait_for(reply_event.wait(), timeout=10.0)
-                    download_id = started_payload.get("download_id", "")
-                    reply = (
-                        f"Download queued successfully. "
-                        f"ID: {download_id}, URL: {action.url}."
-                    )
-                    if action.engine_hint:
-                        pipeline._memory.record_successful_download(
-                            action.url, action.engine_hint, action.quality
-                        )
-                except TimeoutError:
+                if started is None:
                     reply = (
                         f"Download queued for {action.url} but could not confirm start "
                         "within 10 seconds. It may still be processing."
                     )
-                finally:
-                    bus.unsubscribe("event.download.started", _capture)
+                else:
+                    download_id = str(started.get("download_id", ""))
+                    reply = (
+                        f"Download queued successfully. "
+                        f"ID: {download_id}, URL: {action.url}."
+                    )
+                    download_card = DownloadCardData(
+                        download_id=download_id,
+                        filename=str(started.get("filename", "")),
+                        engine=(
+                            str(started.get("engine"))
+                            if started.get("engine")
+                            else action.engine_hint
+                        ),
+                        priority=priority.value,
+                    )
+                    pipeline.memory.record_successful_download(
+                        action.url, action.engine_hint or "", action.quality
+                    )
+            else:
+                # Not confident enough to act; ask instead of promising.
+                reply = CONFIRM_DOWNLOAD_REPLY.format(url=action.url)
 
         elif action.action_type == ActionType.PAUSE_DOWNLOAD:
             assert isinstance(action, PauseDownloadAction)
@@ -260,7 +393,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
         elif action.action_type == ActionType.CANCEL_DOWNLOAD:
             assert isinstance(action, CancelDownloadAction)
             if action.cancel_all:
-                count = downloads.pause_all()
+                count = downloads.cancel_all()
                 reply = f"Cancelled {count} download(s)."
             elif action.download_id:
                 try:
@@ -296,44 +429,40 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
             else:
                 reply = action.reply
 
-        elif action.action_type in (ActionType.MEDIA_CONVERT, ActionType.SEARCH_CONTENT):
-            if action.action_type == ActionType.SEARCH_CONTENT:
-                assert isinstance(action, SearchContentAction)
-                correlation_id = uuid.uuid4().hex
-                await bus.publish(
-                    "command.search.query",
-                    {"query": action.query},
-                    source_agent="ai.chat",
-                    correlation_id=correlation_id,
-                )
-                search_reply: dict[str, Any] = {}
-                reply_event2 = asyncio.Event()
+        elif action.action_type == ActionType.MEDIA_CONVERT:
+            assert isinstance(action, MediaConvertAction)
+            reply = await _handle_media_convert(
+                action,
+                media_library,
+                conversion_queue,
+                payload.message,
+            )
 
-                async def _capture_search(env: Any) -> None:
-                    if env.correlation_id == correlation_id:
-                        search_reply.update(env.payload)
-                        reply_event2.set()
-
-                bus.subscribe("event.search.completed", _capture_search)
-                try:
-                    await asyncio.wait_for(reply_event2.wait(), timeout=10.0)
-                    results = search_reply.get("results", [])
-                    if results:
-                        lines = [f"Found {len(results)} result(s):"]
-                        for r in results[:5]:
-                            lines.append(f"  - {r.get('title', 'Result')}: {r.get('url', '')}")
-                        reply = "\n".join(lines)
-                    else:
-                        reply = "No search results found."
-                except TimeoutError:
-                    reply = "Search timed out. Try again in a moment."
-                finally:
-                    bus.unsubscribe("event.search.completed", _capture_search)
+        elif action.action_type == ActionType.SEARCH_CONTENT:
+            assert isinstance(action, SearchContentAction)
+            correlation_id = uuid.uuid4().hex
+            captured = await _await_bus_reply(
+                bus,
+                "command.search.query",
+                "event.search.completed",
+                {"query": action.query},
+                correlation_id,
+            )
+            results = list((captured or {}).get("results", []))
+            if results:
+                lines = [f"Found {len(results)} result(s):"]
+                for r in results[:5]:
+                    lines.append(f"  - {r.get('title', 'Result')}: {r.get('url', '')}")
+                reply = "\n".join(lines)
             else:
-                reply = COMING_SOON_REPLY
+                reply = "No search results found."
+
+        elif action.action_type == ActionType.SYSTEM_STATUS:
+            reply = _format_status_reply(downloads, "ok")
 
         elif action.action_type == ActionType.UNKNOWN:
-            reply = UNKNOWN_REPLY
+            if not used_llm:
+                reply = UNKNOWN_REPLY
 
         else:
             reply = action.reply
@@ -347,15 +476,53 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
             clarification_question=None,
             download_card=download_card,
             session_id=payload.session_id,
-            used_llm=result.used_llm,
+            used_llm=used_llm,
             used_fallback=result.used_fallback,
+        )
+
+    async def _handle_media_convert(
+        action: MediaConvertAction,
+        library: MediaLibraryService | None,
+        queue: ConversionQueue | None,
+        raw_message: str,
+    ) -> str:
+        """Enqueue a real conversion when the library holds a matching file."""
+        if library is None or queue is None:
+            return NO_MEDIA_REPLY
+
+        from atlas_media.domain.entities import MediaType
+
+        candidates = [
+            item
+            for item in library.list_items(limit=200)
+            if item.media_type in (MediaType.VIDEO, MediaType.AUDIO)
+        ]
+        chosen = None
+        if candidates:
+            lowered = raw_message.lower()
+            matched = [
+                item for item in candidates if item.filename.lower() in lowered
+            ]
+            chosen = (matched or candidates)[-1]
+
+        if chosen is None:
+            return NO_MEDIA_REPLY
+
+        target = action.target_format or ("mp3" if action.operation == "extract_audio" else "mp4")
+        job = await queue.enqueue(
+            media_item_id=chosen.id,
+            target_format=target,
+        )
+        return (
+            f"Conversion queued: {chosen.filename} to {target} "
+            f"(job {job.id[:8]}). Watch the Media Library for the output."
         )
 
     @router.get("/llm/status", response_model=LLMStatusResponse)
     async def llm_status() -> LLMStatusResponse:
         """Return the current state of the local LLM provider."""
-        llm = getattr(pipeline, "_llm", None)
-        if llm is None:
+        info = pipeline.llm_status()
+        if info is None:
             return LLMStatusResponse(
                 status="disabled",
                 model="none",
@@ -364,20 +531,20 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
                 error=None,
                 groq_available=False,
             )
-        info = llm.status_info()
+        error_value = info.get("error")
         return LLMStatusResponse(
             status=str(info["status"]),
             model=str(info["model"]),
             ready=bool(info["ready"]),
             download_progress=float(str(info["download_progress"])),
-            error=info["error"] if info["error"] else None,
+            error=str(error_value) if error_value else None,
             groq_available=bool(info["groq_available"]),
         )
 
     @router.post("/llm/init")
     async def init_llm() -> dict[str, str]:
         """Trigger the LLM download and load in the background."""
-        llm = getattr(pipeline, "_llm", None)
+        llm = pipeline.llm
         if llm is None:
             return {"status": "disabled", "message": "LLM provider not configured"}
         await llm.ensure_ready()
@@ -386,7 +553,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
     @router.get("/training/stats")
     async def training_stats() -> dict[str, object]:
         """Return stats on collected training samples from dataset fallbacks."""
-        tl = getattr(pipeline, "_training_logger", None)
+        tl = pipeline.training_logger
         count = tl.count() if tl is not None else 0
         return {
             "samples_collected": count,
@@ -400,7 +567,7 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
     @router.get("/sessions/{session_id}", response_model=SessionResponse)
     async def get_session(session_id: str) -> SessionResponse:
         """Return the current session history and context slots."""
-        session = pipeline._sessions.get_or_create(session_id)
+        session = pipeline.sessions.get_or_create(session_id)
         data = session.to_dict()
         raw_slots = data["slots"]
         raw_history = data["history"]
@@ -418,18 +585,13 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
     @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
     async def delete_session(session_id: str) -> None:
         """Clear the specified session."""
-        pipeline._sessions.delete(session_id)
+        pipeline.sessions.delete(session_id)
 
     @router.post("/knowledge/reload", response_model=KnowledgeReloadResponse)
     async def reload_knowledge() -> KnowledgeReloadResponse:
         """Reload all knowledge files from disk without restarting the service."""
         try:
-            pipeline._knowledge._entries.clear()
-            pipeline._knowledge._entry_texts.clear()
-            pipeline._knowledge._idf.clear()
-            pipeline._knowledge._load()
-            pipeline._knowledge._build_idf()
-            count = len(pipeline._knowledge._entries)
+            count = pipeline.reload_knowledge()
             return KnowledgeReloadResponse(
                 status="ok",
                 message=f"Knowledge base reloaded. {count} entries loaded.",
@@ -440,5 +602,30 @@ def ai_router(pipeline: AIPipeline, downloads: DownloadService, bus: MessageBus)
                 status="error",
                 message=f"Reload failed: {exc}",
             )
+
+    return router
+
+
+def search_router(bus: MessageBus) -> APIRouter:
+    """Build the agent-backed search endpoint used by the Search page."""
+
+    router = APIRouter(prefix="/search", tags=["search"])
+
+    @router.get("", response_model=SearchResponse)
+    async def search(
+        q: str = Query(..., min_length=1, max_length=500),
+        source: str = Query(default="all"),
+    ) -> SearchResponse:
+        """Run the SearchAgent over the bus and return its correlated results."""
+        correlation_id = uuid.uuid4().hex
+        captured = await _await_bus_reply(
+            bus,
+            "command.search.query",
+            "event.search.completed",
+            {"query": q, "source": source},
+            correlation_id,
+        )
+        results = list((captured or {}).get("results", []))
+        return SearchResponse(query=q, results=results)
 
     return router

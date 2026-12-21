@@ -8,7 +8,7 @@
 Unicode True
 
 !define APP_NAME      "Atlas AI"
-!define APP_VERSION   "0.7.0"
+!define APP_VERSION   "0.8.0"
 !define APP_PUBLISHER "Atlas AI"
 !define APP_EXE       "atlas-service.exe"
 !define APP_DIR       "$PROGRAMFILES64\Atlas AI"
@@ -60,6 +60,10 @@ ShowInstDetails hide
 Section "Atlas AI (required)" SecMain
     SectionIn RO
 
+    ; Stop a running instance so an upgrade can overwrite the executable.
+    nsExec::ExecToLog 'taskkill /F /IM "${APP_EXE}" /T'
+    Sleep 1500
+
     SetOutPath "$INSTDIR"
     SetOverwrite on
 
@@ -101,29 +105,11 @@ Section "Atlas AI (required)" SecMain
     ; Write uninstaller
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    ; ---- Silent background model download ----
-    ; Write a helper script that downloads the AI model, then fire and forget.
-    ; The user sees nothing. Atlas loads the model automatically once ready.
-    ${If} ${FileExists} "${MODELS_DIR}\${MODEL_FILE}"
-        DetailPrint "AI model already present, skipping download."
-    ${Else}
-        DetailPrint "Scheduling AI model download in background..."
-        ; Write the downloader script
-        FileOpen $0 "${DATA_DIR}\download_model.ps1" w
-        FileWrite $0 "$$url  = '${MODEL_URL}'$\r$\n"
-        FileWrite $0 "$$dest = '${MODELS_DIR}\${MODEL_FILE}'$\r$\n"
-        FileWrite $0 "$$tmp  = '${MODELS_DIR}\${MODEL_FILE}.part'$\r$\n"
-        FileWrite $0 "try {$\r$\n"
-        FileWrite $0 "  New-Item -ItemType Directory -Force -Path '${MODELS_DIR}' | Out-Null$\r$\n"
-        FileWrite $0 "  if (-not (Test-Path $$dest)) {$\r$\n"
-        FileWrite $0 "    Invoke-WebRequest -Uri $$url -OutFile $$tmp -UseBasicParsing$\r$\n"
-        FileWrite $0 "    Move-Item -Path $$tmp -Destination $$dest -Force$\r$\n"
-        FileWrite $0 "  }$\r$\n"
-        FileWrite $0 "} catch { exit 0 }$\r$\n"
-        FileClose $0
-        ; Launch it fire-and-forget -- installer does not wait for the download
-        ExecShell "" "powershell" '-WindowStyle Hidden -NonInteractive -ExecutionPolicy Bypass -File "${DATA_DIR}\download_model.ps1"' SW_HIDE
-    ${EndIf}
+    ; The AI model is downloaded by the service itself on first launch
+    ; (LocalLLMProvider.ensure_ready), which reports progress through
+    ; /api/v1/ai/llm/status. Keeping a single download owner avoids two
+    ; concurrent 2.3 GB transfers racing on the same destination file.
+    DetailPrint "AI model will download on first launch of Atlas."
 
 SectionEnd
 

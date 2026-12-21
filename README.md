@@ -12,7 +12,7 @@ Built by Sagar Roka Chhetri
 [![Python](https://img.shields.io/badge/Python-3.12%2B-06b6d4?labelColor=0a0f1e&style=flat-square)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-10b981?labelColor=0a0f1e&style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows-475569?labelColor=0a0f1e&style=flat-square)](https://github.com/sc8134/Atlas/releases)
-[![Tests](https://img.shields.io/badge/Tests-349%20passing-10b981?labelColor=0a0f1e&style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-370%20passing-10b981?labelColor=0a0f1e&style=flat-square)](tests/)
 
 </div>
 
@@ -45,7 +45,35 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 ---
 
-## What's New in v0.7.0
+## What's New in v0.8.0
+
+### Hardening & Polish (Phase 5 → v0.8.0)
+
+**All downloads now trigger verification and media indexing.** Previously only AI-chat downloads activated the Verification Agent and Media Agent; every REST/UI-created download now publishes `event.download.completed` so checksums are computed, formats are detected, thumbnails are extracted, and files are indexed automatically — regardless of how the transfer was started.
+
+**AI chat is fully wired.** MediaConvert queues real conversion jobs. SystemStatus replies with live queue metrics. SearchContent uses the DuckDuckGo+local SearchAgent. CancelAll now cancels (not pauses). The download card is populated on every enqueue.
+
+**New `/api/v1/search` endpoint.** The Search page now calls the agent-backed search and shows both local download history and DuckDuckGo web results side-by-side.
+
+**New `/api/v1/analytics/storage` endpoint.** The Sidebar bandwidth, storage bar, agent-count badge, and version are all live data instead of hardcoded placeholders.
+
+**New `/api/v1/downloads/{id}/verification` endpoint.** Surfaces the latest checksum, format-detection, and pass/fail result for any completed download.
+
+**LLM status in the UI.** ChatPanel now polls `/api/v1/ai/llm/status`, shows the model download progress bar and percentage, surfaces a "Prepare AI" button when the model has not been downloaded, and colors the AI dot in the status bar amber while loading and green when ready.
+
+**Bandwidth limits enforced.** Speed limits from Settings are now applied to aria2c (`--max-overall-download-limit`) and yt-dlp (`ratelimit`). `BandwidthManager.update_limits` is called live on every settings save so no restart is required.
+
+**Chunked downloads wired.** `ChunkManager` is now connected to `DownloadService` for HTTP transfers.
+
+**Collision-safe filenames.** `enqueue()` calls `StorageManager.resolve_unique` so a second download of the same URL gets a unique filename; cancel no longer deletes a previously completed file.
+
+**Media library quality improvements.** Scan skips `.part`, `.aria2`, `.ytdl`, and `.chunks` artifacts. Image thumbnails are generated via Pillow. Conversion output is scanned into the library before the job is marked COMPLETED.
+
+**MY-DL resume corrected.** A 200 response to a Range request now triggers a clean restart instead of corrupting the file.
+
+**Installer fixed.** Single model-download owner (the service, not a background PS1 script). `taskkill` before file copy enables upgrade installs without manual quit.
+
+**370 tests, 0 failures.** mypy, ruff, tsc, and ESLint all clean.
 
 ### Phase 5 — Media Ecosystem
 
@@ -213,7 +241,8 @@ npm test                                # 55 tests
 | 2 | MY-Engine: queue, chunks, retries, verification, bandwidth, storage, yt-dlp, aria2 | Done |
 | 3 | AI Core: NLP, intent classifier, knowledge base, memory, conversation | Done |
 | 4 | Agent framework, UI redesign, status-driven colors, stat cards | Done |
-| 5 | Media Ecosystem: FFmpeg, media library, player, thumbnails, conversion, local LLM, installer | **Active** |
+| 5 | Media Ecosystem: FFmpeg, media library, player, thumbnails, conversion, local LLM, installer | Done |
+| **5.1** | **Hardening: bus fan-out, chat wiring, search endpoint, storage analytics, verification endpoint, LLM status, bandwidth enforcement, MY-DL resume, 370 tests** | **Active (v0.8.0)** |
 | 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard | Planned |
 
 ---

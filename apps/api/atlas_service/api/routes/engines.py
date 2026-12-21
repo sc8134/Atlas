@@ -17,7 +17,7 @@ ENGINE_CAPABILITIES: dict[str, list[str]] = {
     "yt-dlp": ["video", "audio", "streaming", "media_sites", "format_selection"],
     "aria2": ["http", "ftp", "torrent", "multi_connection", "resume"],
     "my-dl": ["http", "https", "resume", "progress_streaming"],
-    "http": ["http", "https", "resume"],
+    "http": ["http", "https"],
 }
 
 ENGINE_INSTALL_TIPS: dict[str, str] = {

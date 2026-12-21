@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, FastAPI
 import atlas_service
 from atlas_service.api.error_handlers import install_error_handlers
 from atlas_service.api.routes.agents import agents_router
-from atlas_service.api.routes.ai import ai_router
+from atlas_service.api.routes.ai import ai_router, search_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
 from atlas_service.api.routes.health import health_router
@@ -40,7 +40,7 @@ def create_app(
         await container.downloads.restore_pending()
         await container.agent_registry.start_all()
         # Trigger LLM initialisation in background (download model if needed)
-        llm = getattr(container.ai_pipeline, "_llm", None)
+        llm = container.ai_pipeline.llm
         if llm is not None:
             await llm.ensure_ready()
         try:
@@ -64,20 +64,28 @@ def create_app(
     )
     api.include_router(settings_router(container.settings_service, container.engines))
     api.include_router(engines_router(container.engines))
-    api.include_router(downloads_router(container.downloads))
+    api.include_router(downloads_router(
+        container.downloads,
+        session_factory=container.downloads.session_factory,
+    ))
     api.include_router(queue_router(container.downloads))
     api.include_router(service_router(container.shutdown))
-    api.include_router(ai_router(container.ai_pipeline, container.downloads, container.bus))
+    api.include_router(ai_router(
+        container.ai_pipeline,
+        container.downloads,
+        container.bus,
+        media_library=container.media_library,
+        conversion_queue=container.conversion_queue,
+    ))
+    api.include_router(search_router(container.bus))
     api.include_router(agents_router(container.agent_registry, container.bus))
-    api.include_router(
-        media_router(
-            library=container.media_library,
-            queue=container.conversion_queue,
-            download_directory=str(
-                container.settings_service.current().download_directory
-            ),
-        )
-    )
+    api.include_router(media_router(
+        library=container.media_library,
+        queue=container.conversion_queue,
+        download_directory=str(
+            container.settings_service.current().download_directory
+        ),
+    ))
     app.include_router(api)
     install_web_app(app, web_root)
     return app

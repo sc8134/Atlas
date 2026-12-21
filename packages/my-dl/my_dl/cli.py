@@ -79,21 +79,36 @@ def download(url: str, destination: Path, format_option: str | None) -> int:
     resume_at = _resume_offset(partial)
     filename = destination.name
 
-    headers: dict[str, str] = {}
-    if resume_at > 0:
-        headers["Range"] = f"bytes={resume_at}-"
+    restarted = False
+    response = None
+    while True:
+        headers: dict[str, str] = {}
+        if resume_at > 0:
+            headers["Range"] = f"bytes={resume_at}-"
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                stream=True,
+                timeout=60,
+            )
+        except requests.RequestException as exc:
+            _emit({"type": "error", "message": str(exc)})
+            return 1
 
-    try:
-        response = requests.get(
-            url,
-            headers=headers,
-            stream=True,
-            timeout=60,
-        )
-    except requests.RequestException as exc:
-        _emit({"type": "error", "message": str(exc)})
-        return 1
+        # A server that ignores Range answers 200 with the full body; appending
+        # that to a stale partial would corrupt the file, so restart cleanly.
+        if resume_at > 0 and response.status_code == 200 and not restarted:
+            restarted = True
+            resume_at = 0
+            try:
+                partial.unlink()
+            except OSError:
+                pass
+            continue
+        break
 
+    assert response is not None
     if response.status_code not in (200, 206):
         _emit({"type": "error", "message": f"HTTP {response.status_code}"})
         return 1
@@ -147,6 +162,13 @@ def download(url: str, destination: Path, format_option: str | None) -> int:
         return 2
 
     partial.replace(destination)
+    if total is not None and received != total:
+        destination.unlink(missing_ok=True)
+        _emit({
+            "type": "error",
+            "message": f"size mismatch: expected {total} bytes, wrote {received}",
+        })
+        return 1
     _emit({
         "type": "complete",
         "percent": 100.0,
@@ -165,9 +187,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="my-dl",
         description="MY-DL: Atlas embedded HTTP downloader",
     )
+    parser.add_argument("--version", action="store_true", help="Print the version")
     sub = parser.add_subparsers(dest="command")
-
-    sub.add_parser("--version")
 
     dl = sub.add_parser("download", help="Download a URL to a local file")
     dl.add_argument("url", help="URL to download")
@@ -176,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args: Namespace = parser.parse_args(argv)
 
-    if args.command == "--version" or (argv and "--version" in argv):
+    if args.version:
         print("my-dl 1.0.0")
         return 0
 

@@ -311,6 +311,35 @@ export function getMediaAnalytics(): Promise<MediaAnalytics> {
   return request<MediaAnalytics>('/api/v1/analytics/media')
 }
 
+export interface StorageAnalytics {
+  download_directory: string
+  total_bytes: number
+  free_bytes: number
+  used_bytes: number
+  media_library_bytes: number
+}
+
+export function getStorageAnalytics(): Promise<StorageAnalytics> {
+  return request<StorageAnalytics>('/api/v1/analytics/storage')
+}
+
+export interface AgentSearchResult {
+  title: string
+  url: string
+  snippet: string
+  source: string
+}
+
+export interface AgentSearchResponse {
+  query: string
+  results: AgentSearchResult[]
+}
+
+export function searchContent(query: string): Promise<AgentSearchResponse> {
+  const qs = new URLSearchParams({ q: query })
+  return request<AgentSearchResponse>(`/api/v1/search?${qs.toString()}`)
+}
+
 export function mediaStreamUrl(id: string): string {
   return `${window.location.origin}/api/v1/media/${id}/stream`
 }

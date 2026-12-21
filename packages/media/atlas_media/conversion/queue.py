@@ -87,6 +87,10 @@ class ConversionQueue:
         """Return the current state of a job. Raises ConversionJobNotFoundError."""
         return self._repo.get_job(job_id)
 
+    def count_jobs(self) -> int:
+        """Return the total number of conversion jobs ever created."""
+        return self._repo.count_jobs()
+
     async def _worker(self) -> None:
         while self._running:
             try:
@@ -100,7 +104,7 @@ class ConversionQueue:
 
     async def _process(self, job: ConversionJob) -> None:
         job.status = ConversionStatus.RUNNING
-        job.progress_percent = 0.0
+        job.progress_percent = 1.0
         self._repo.update_job(job)
         logger.info("Starting conversion job %s", job.id)
 
@@ -139,16 +143,18 @@ class ConversionQueue:
                     target_bitrate_kbps=job.target_bitrate,
                 )
 
-            job.output_path = result_path
-            job.status = ConversionStatus.COMPLETED
-            job.progress_percent = 100.0
-            self._repo.update_job(job)
-
-            # Add the output file to the library
+            # Index the output into the library before reporting completion so
+            # polling clients never observe a finished job whose output row is
+            # still missing.
             try:
                 await self._library.scan_file(result_path)
             except Exception as exc:
                 logger.warning("Could not scan converted file %s: %s", result_path, exc)
+
+            job.output_path = result_path
+            job.status = ConversionStatus.COMPLETED
+            job.progress_percent = 100.0
+            self._repo.update_job(job)
 
             logger.info("Conversion job %s completed -> %s", job.id, result_path)
 

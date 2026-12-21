@@ -91,6 +91,9 @@ def _format_opts(format_option: str | None) -> dict[str, Any]:
 class YtDlpEngine:
     """Download engine backed by yt-dlp for media sites."""
 
+    def __init__(self, rate_limit_bytes: int = 0) -> None:
+        self._rate_limit_bytes = rate_limit_bytes
+
     @property
     def name(self) -> str:
         return "yt-dlp"
@@ -128,6 +131,8 @@ class YtDlpEngine:
 
         outtmpl = str(destination) + ".%(ext)s"
         opts["outtmpl"] = outtmpl
+        if self._rate_limit_bytes > 0:
+            opts["ratelimit"] = self._rate_limit_bytes
         opts["quiet"] = True
         opts["no_warnings"] = True
         opts.setdefault("merge_output_format", "mp4")

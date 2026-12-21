@@ -54,10 +54,16 @@ def _registry_from(
     dep_paths: DependencyPaths | None = None,
 ) -> EngineRegistry:
     registry = EngineRegistry(selection_order=("my-dl", "http"))
-    registry.register(YtDlpEngine())
+    rate_limit = (
+        settings.per_download_speed_limit_bytes
+        or settings.global_speed_limit_bytes
+    )
+    registry.register(YtDlpEngine(rate_limit_bytes=rate_limit))
     # Use bootstrapped aria2c path when available, otherwise fall back to PATH
     aria2c_exe = dep_paths.aria2c if dep_paths else None
-    registry.register(Aria2Engine(executable=aria2c_exe))
+    registry.register(
+        Aria2Engine(executable=aria2c_exe, overall_limit_bytes=rate_limit)
+    )
     registry.register(MyDlCliEngine(settings.my_dl_executable))
     registry.register(HttpEngine())
     return registry

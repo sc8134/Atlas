@@ -32,6 +32,7 @@ from atlas_service.application.shutdown import ShutdownSignal
 from atlas_service.application.ui_access import UiAccess
 from atlas_service.config import ServiceSettings
 from atlas_service.infrastructure.bandwidth_manager import BandwidthManager
+from atlas_service.infrastructure.chunk_manager import ChunkManager
 from atlas_service.infrastructure.database import create_session_factory
 from atlas_service.infrastructure.dependency_bootstrap import DependencyPaths
 from atlas_service.infrastructure.engines import SettingsDrivenEngines
@@ -71,6 +72,7 @@ class ServiceContainer:
     retry_manager: RetryManager
     storage_manager: StorageManager
     verification_manager: VerificationManager
+    chunk_manager: ChunkManager
     ai_pipeline: AIPipeline
     bus: MessageBus
     agent_registry: AgentRegistry
@@ -94,13 +96,34 @@ def build_container(
         global_limit_bytes=app_settings.global_speed_limit_bytes,
         per_download_limit_bytes=app_settings.per_download_speed_limit_bytes,
     )
-    retry_manager = RetryManager(max_retries=app_settings.max_retries)
+    # Speed limit changes must reach live transfers without a service restart.
+    settings_service.add_listener(
+        lambda merged: bandwidth_manager.update_limits(
+            merged.global_speed_limit_bytes,
+            merged.per_download_speed_limit_bytes,
+        )
+    )
+    retry_manager = RetryManager(
+        max_retries=app_settings.max_retries,
+        session_factory=session_factory,
+    )
     storage_manager = StorageManager(
         base_directory=app_settings.download_directory,
         organize_by_category=app_settings.organize_by_category,
     )
     verification_manager = VerificationManager()
     engines = SettingsDrivenEngines(settings_service, dep_paths=dep_paths)
+
+    # The message bus is created before the download service so the service can
+    # publish lifecycle events for every transfer it executes.
+    dlq_db_path = settings.data_directory / "dlq.db"
+    bus = MessageBus(dlq_db_path=dlq_db_path)
+
+    chunk_manager = ChunkManager(
+        chunk_count=app_settings.chunk_count,
+        bandwidth_manager=bandwidth_manager,
+        session_factory=session_factory,
+    )
     downloads = DownloadService(
         SqlDownloadRepository(session_factory),
         engines,
@@ -109,6 +132,9 @@ def build_container(
         retry_manager=retry_manager,
         storage_manager=storage_manager,
         verification_manager=verification_manager,
+        bus=bus,
+        chunk_manager=chunk_manager,
+        session_factory=session_factory,
     )
     ui_access = UiAccess()
 
@@ -139,9 +165,6 @@ def build_container(
     )
 
     # --- Agent framework ---
-    dlq_db_path = settings.data_directory / "dlq.db"
-    bus = MessageBus(dlq_db_path=dlq_db_path)
-
     registry = AgentRegistry()
     download_dir = str(app_settings.download_directory)
 
@@ -185,6 +208,7 @@ def build_container(
         retry_manager=retry_manager,
         storage_manager=storage_manager,
         verification_manager=verification_manager,
+        chunk_manager=chunk_manager,
         ai_pipeline=ai_pipeline,
         bus=bus,
         agent_registry=registry,

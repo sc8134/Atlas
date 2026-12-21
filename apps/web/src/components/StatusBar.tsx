@@ -3,6 +3,7 @@ import { DownloadItem } from '../api/client'
 interface StatusBarProps {
   downloads: DownloadItem[]
   version: string
+  llmReady?: boolean
 }
 
 function formatSpeed(bps: number): string {
@@ -37,7 +38,7 @@ const VALUE_STYLE_BASE: React.CSSProperties = {
   lineHeight: 1,
 }
 
-export default function StatusBar({ downloads, version }: StatusBarProps) {
+export default function StatusBar({ downloads, version, llmReady = false }: StatusBarProps) {
   const activeDownloads = downloads.filter((d) => d.status === 'downloading')
   const completedToday = downloads.filter((d) => d.status === 'completed')
   const totalSpeedBps = activeDownloads.reduce((sum, d) => sum + d.speed_bytes_per_second, 0)
@@ -87,11 +88,14 @@ export default function StatusBar({ downloads, version }: StatusBarProps) {
       />
       <Divider />
 
-      {/* AI dot */}
+      {/* AI dot — reflects real LLM status when available */}
       <div className="flex items-center gap-1.5 px-4">
         <span
-          className="w-1.5 h-1.5 rounded-full status-pulse-active shrink-0"
-          style={{ backgroundColor: '#10b981' }}
+          className="w-1.5 h-1.5 rounded-full shrink-0"
+          style={{
+            backgroundColor: llmReady ? '#10b981' : '#f59e0b',
+            animation: llmReady ? 'statusPulse 2s ease-in-out infinite' : undefined,
+          }}
         />
         <span style={{ ...LABEL_STYLE, letterSpacing: '0.5px', fontSize: 10 }}>AI</span>
       </div>
@@ -107,8 +111,8 @@ export default function StatusBar({ downloads, version }: StatusBarProps) {
         }}
       >
         <span style={{ ...LABEL_STYLE, letterSpacing: '0.5px', fontSize: 10, color: '#b45309' }}>
-          Phase 4 Atlas RC
-        </span>
+            Phase 5 Atlas 1.0
+          </span>
       </div>
 
       <span

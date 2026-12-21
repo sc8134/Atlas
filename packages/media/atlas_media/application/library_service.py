@@ -16,6 +16,18 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# Transfer artifacts that must never be indexed as library media.
+TEMP_SUFFIXES = (".part", ".aria2", ".ytdl", ".tmp", ".crdownload")
+HIDDEN_PREFIXES = (".",)
+
+
+def _is_temp_artifact(path: Path) -> bool:
+    """True for partial transfers and hidden chunk directories."""
+    name = path.name.lower()
+    if name.endswith(TEMP_SUFFIXES):
+        return True
+    return name.startswith(HIDDEN_PREFIXES) and name.endswith(".chunks")
+
 
 class MediaLibraryService:
     """Use case layer that manages the media item collection.
@@ -97,6 +109,8 @@ class MediaLibraryService:
         items: list[MediaItem] = []
         for file in base.glob(pattern):
             if not file.is_file():
+                continue
+            if _is_temp_artifact(file):
                 continue
             try:
                 item = await self.scan_file(str(file))

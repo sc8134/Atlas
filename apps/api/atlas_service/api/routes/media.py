@@ -9,11 +9,13 @@ GET    /api/v1/media/convert/{job_id}       poll conversion progress
 DELETE /api/v1/media/{id}                   remove from library (file kept)
 POST   /api/v1/media/scan                   trigger scan of download directory
 GET    /api/v1/analytics/media              media analytics stats
+GET    /api/v1/analytics/storage             download disk usage stats
 """
 
 from __future__ import annotations
 
 import mimetypes
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -89,6 +91,16 @@ class MediaAnalyticsResponse(BaseModel):
     media_by_type: dict[str, int]
     total_media_size_bytes: int
     conversion_count: int
+
+
+class StorageAnalyticsResponse(BaseModel):
+    """Disk usage snapshot for the download directory."""
+
+    download_directory: str
+    total_bytes: int
+    free_bytes: int
+    used_bytes: int
+    media_library_bytes: int
 
 
 # ------------------------------------------------------------------
@@ -181,12 +193,34 @@ def media_router(
         assert isinstance(total, int)
         total_size = stats["total_size_bytes"]
         assert isinstance(total_size, int)
-        conversion_count = queue._repo.count_jobs()  # noqa: SLF001
         return MediaAnalyticsResponse(
             total_media_items=total,
             media_by_type={str(k): int(str(v)) for k, v in by_type.items()},
             total_media_size_bytes=total_size,
-            conversion_count=conversion_count,
+            conversion_count=queue.count_jobs(),
+        )
+
+    @router.get("/analytics/storage", response_model=StorageAnalyticsResponse)
+    async def storage_analytics() -> StorageAnalyticsResponse:
+        """Return disk usage for the download directory plus library size."""
+        directory = Path(download_directory)
+        total_bytes = 0
+        free_bytes = 0
+        try:
+            usage = shutil.disk_usage(directory if directory.exists() else directory.anchor)
+            total_bytes = int(usage.total)
+            free_bytes = int(usage.free)
+        except OSError:
+            pass
+        stats = library.stats()
+        media_size = stats["total_size_bytes"]
+        assert isinstance(media_size, int)
+        return StorageAnalyticsResponse(
+            download_directory=str(directory),
+            total_bytes=total_bytes,
+            free_bytes=free_bytes,
+            used_bytes=max(0, total_bytes - free_bytes),
+            media_library_bytes=media_size,
         )
 
     @router.get("/media", response_model=list[MediaItemResponse])
@@ -257,8 +291,18 @@ def media_router(
             try:
                 range_spec = range_header.replace("bytes=", "").strip()
                 parts = range_spec.split("-")
-                start = int(parts[0]) if parts[0] else 0
-                end = int(parts[1]) if len(parts) > 1 and parts[1] else file_size - 1
+                if len(parts) != 2:
+                    raise ValueError("malformed range")
+                if parts[0]:
+                    start = int(parts[0])
+                    end = int(parts[1]) if parts[1] else file_size - 1
+                elif parts[1]:
+                    # Suffix range: the final N bytes of the file.
+                    length = int(parts[1])
+                    start = max(0, file_size - length)
+                    end = file_size - 1
+                else:
+                    raise ValueError("empty range")
             except (ValueError, IndexError):
                 raise HTTPException(
                     status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,

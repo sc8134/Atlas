@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections.abc import Iterator
@@ -28,6 +29,9 @@ from tests.support import (
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS_PATH = REPOSITORY_ROOT / "database" / "migrations"
+
+# Tests must never attempt the 2.3 GB first-run model download.
+os.environ.setdefault("ATLAS_DISABLE_LLM_DOWNLOAD", "1")
 
 
 class _PayloadHandler(BaseHTTPRequestHandler):

@@ -7,7 +7,7 @@ import random
 import uuid
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from atlas_service.domain.clock import utc_now
 from atlas_service.domain.retry import RetryAttempt
@@ -46,8 +46,13 @@ def _backoff_seconds(attempt: int, base: float = 1.0, cap: float = 60.0) -> floa
 class RetryManager:
     """Manages retry attempts for downloads with exponential backoff."""
 
-    def __init__(self, max_retries: int = 3) -> None:
+    def __init__(
+        self,
+        max_retries: int = 3,
+        session_factory: Any | None = None,
+    ) -> None:
         self._max_retries = max_retries
+        self._session_factory = session_factory
         self._attempt_counts: dict[str, int] = defaultdict(int)
         self._history: dict[str, list[RetryAttempt]] = defaultdict(list)
 
@@ -73,7 +78,29 @@ class RetryManager:
         )
         self._history[download_id].append(attempt)
         self._attempt_counts[download_id] = count + 1
+        self._persist_attempt(attempt)
         return attempt
+
+    def _persist_attempt(self, attempt: RetryAttempt) -> None:
+        """Write the attempt into retry_attempts when persistence is wired."""
+        if self._session_factory is None:
+            return
+        try:
+            from atlas_service.infrastructure.models import RetryAttemptRow  # noqa: PLC0415
+
+            with self._session_factory() as session:
+                session.add(
+                    RetryAttemptRow(
+                        id=attempt.attempt_id,
+                        download_id=attempt.download_id,
+                        attempt_number=attempt.attempt_number,
+                        error=attempt.error,
+                        occurred_at=attempt.occurred_at,
+                    )
+                )
+                session.commit()
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.debug("retry attempt persist failed: %s", exc)
 
     def attempt_number(self, download_id: str) -> int:
         """Current attempt count for a download."""

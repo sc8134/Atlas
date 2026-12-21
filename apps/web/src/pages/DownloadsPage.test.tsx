@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import DownloadsPage from './DownloadsPage'
-import * as client from '../api/client'
+import {
+  listDownloads,
+  createDownload,
+  pauseDownload,
+  type DownloadItem,
+} from '../api/client'
 
 vi.mock('../api/client', () => ({
   listDownloads: vi.fn(),
@@ -10,7 +15,10 @@ vi.mock('../api/client', () => ({
   resumeDownload: vi.fn(),
   cancelDownload: vi.fn(),
   retryDownload: vi.fn(),
+  deleteDownload: vi.fn(),
+  openFolder: vi.fn(),
   fetchHealth: vi.fn().mockResolvedValue({ status: 'ok', service: 'atlas-service', version: '0.5.0', uptime_seconds: 0 }),
+  getLLMStatus: vi.fn().mockResolvedValue({ status: 'disabled', model: 'none', ready: false, download_progress: 0, error: null, groq_available: false }),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
     code: string
@@ -22,11 +30,11 @@ vi.mock('../api/client', () => ({
   },
 }))
 
-const mockList = vi.mocked(client.listDownloads)
-const mockCreate = vi.mocked(client.createDownload)
-const mockPause = vi.mocked(client.pauseDownload)
+const mockList = vi.mocked(listDownloads)
+const mockCreate = vi.mocked(createDownload)
+const mockPause = vi.mocked(pauseDownload)
 
-const baseItem: client.DownloadItem = {
+const baseItem: DownloadItem = {
   download_id: 'd1',
   url: 'http://example.com/file.zip',
   filename: 'file.zip',
@@ -46,9 +54,11 @@ const baseItem: client.DownloadItem = {
 describe('DownloadsPage', () => {
   afterEach(() => vi.clearAllMocks())
 
-  it('shows loading state initially', () => {
+  it('shows loading state initially', async () => {
     mockList.mockImplementation(() => new Promise(() => {}))
-    render(<DownloadsPage />)
+    await act(async () => {
+      render(<DownloadsPage />)
+    })
     expect(screen.getByText('Loading...')).toBeInTheDocument()
   })
 

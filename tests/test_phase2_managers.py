@@ -433,7 +433,7 @@ async def test_download_service_cancel_removes_from_queue(
         name = "blocking"
         available = True
 
-        async def download(self, request, on_progress=None):
+        async def download(self, request: object, on_progress: object = None) -> object:
             await never_completes_event.wait()
             from my_engine.engine import EngineResult, TransferStatus
             return EngineResult(
@@ -449,11 +449,11 @@ async def test_download_service_cancel_removes_from_queue(
         def names(self) -> list[str]:
             return ["blocking"]
 
-        def describe(self):
+        def describe(self) -> list[tuple[str, bool]]:
             return [("blocking", True)]
 
     repo = SqlDownloadRepository(sf)
-    svc = DownloadService(repo, MockGateway(), settings_svc)
+    svc = DownloadService(repo, MockGateway(), settings_svc)  # type: ignore[arg-type]
 
     svc.enqueue("http://example.com/f1.bin", priority=DownloadPriority.NORMAL)
     dl2 = svc.enqueue("http://example.com/f2.bin", priority=DownloadPriority.LOW)

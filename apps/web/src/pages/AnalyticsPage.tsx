@@ -518,8 +518,7 @@ export default function AnalyticsPage() {
 function VersionIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="6" stroke="#94a3b8" strokeWidth="1.4" />
-      <path d="M8 5v3l2 2" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M4 8h8M4 5h5M4 11h3" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

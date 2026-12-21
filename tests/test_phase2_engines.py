@@ -121,6 +121,7 @@ async def test_ytdlp_engine_unavailable_returns_failed() -> None:
         )
         result = await engine.download(req)
     assert result.status == TransferStatus.FAILED
+    assert result.error is not None
     assert "not installed" in result.error
 
 
@@ -178,6 +179,7 @@ async def test_aria2_engine_no_executable_returns_failed() -> None:
         )
         result = await engine.download(req)
     assert result.status == TransferStatus.FAILED
+    assert result.error is not None
     assert "aria2c" in result.error
 
 

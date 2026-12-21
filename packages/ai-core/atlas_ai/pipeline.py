@@ -110,6 +110,41 @@ class AIPipeline:
             else None
         )
 
+    # ------------------------------------------------------------------
+    # Public accessors for the API layer
+    # ------------------------------------------------------------------
+
+    @property
+    def llm(self) -> LocalLLMProvider | None:
+        """The configured LLM provider, or None when chat runs dataset-only."""
+        return self._llm
+
+    @property
+    def memory(self) -> LongTermMemory:
+        """The long-term preference and learned-engine store."""
+        return self._memory
+
+    @property
+    def sessions(self) -> SessionStore:
+        """The conversation session store."""
+        return self._sessions
+
+    @property
+    def training_logger(self) -> TrainingLogger | None:
+        """The fallback training sample logger, when configured."""
+        return self._training_logger
+
+    def llm_status(self) -> dict[str, object] | None:
+        """Status payload of the LLM provider, or None when not configured."""
+        if self._llm is None:
+            return None
+        return self._llm.status_info()
+
+    def reload_knowledge(self) -> int:
+        """Reload the knowledge files from disk; returns the entry count."""
+        return self._knowledge.reload()
+
+
     async def run(self, session_id: str, message: str) -> PipelineResult:
         """Execute the full pipeline for one user message.
 

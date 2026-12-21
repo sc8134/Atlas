@@ -2,18 +2,33 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 from pydantic import ValidationError
 
 from atlas_service.domain.errors import SettingsError
 from atlas_service.domain.ports import SettingsRepository
 from atlas_service.domain.settings import AppSettings, SettingsUpdate
 
+if TYPE_CHECKING:
+    pass
+
 
 class SettingsService:
-    """Owns settings validation, defaults, and persistence."""
+    """Owns settings validation, defaults, persistence, and change notification."""
 
-    def __init__(self, repository: SettingsRepository) -> None:
+    def __init__(
+        self,
+        repository: SettingsRepository,
+        listeners: list[Callable[[AppSettings], None]] | None = None,
+    ) -> None:
         self._repository = repository
+        self._listeners = listeners if listeners is not None else []
+
+    def add_listener(self, listener: Callable[[AppSettings], None]) -> None:
+        """Register a callback invoked with the merged settings after each update."""
+        self._listeners.append(listener)
 
     def current(self) -> AppSettings:
         """Merge stored values over the model defaults."""
@@ -30,4 +45,9 @@ class SettingsService:
         merged = AppSettings.model_validate(merged.model_dump())
         merged.download_directory.expanduser().mkdir(parents=True, exist_ok=True)
         self._repository.save(merged.model_dump(mode="json"))
+        for listener in list(self._listeners):
+            try:
+                listener(merged)
+            except Exception:  # pragma: no cover - defensive
+                continue
         return merged

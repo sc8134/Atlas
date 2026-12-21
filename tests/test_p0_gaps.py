@@ -5,9 +5,16 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
-from my_dl.cli_engine import MyDlCliEngine, _extract_error, _parse_progress_line, locate_my_dl
+from my_dl.cli_engine import (
+    CommandOutcome,
+    MyDlCliEngine,
+    _extract_error,
+    _parse_progress_line,
+    locate_my_dl,
+)
 from my_engine.engine import EngineRequest, EngineResult, ProgressReport, TransferStatus
 
 # ---------------------------------------------------------------------------
@@ -51,7 +58,10 @@ def test_parse_progress_line_non_json() -> None:
 
 
 def test_parse_progress_line_complete_event() -> None:
-    line = '{"type": "complete", "percent": 100.0, "received_bytes": 1024, "total_bytes": 1024, "filename": "f.zip"}'
+    line = (
+        '{"type": "complete", "percent": 100.0, "received_bytes": 1024, '
+        '"total_bytes": 1024, "filename": "f.zip"}'
+    )
     result = _parse_progress_line(line)
     assert result is not None
     assert result["type"] == "complete"
@@ -72,8 +82,7 @@ async def test_my_dl_engine_success(tmp_path: Path) -> None:
     dest = tmp_path / "output.bin"
     dest.write_bytes(b"content")
 
-    async def mock_runner(cmd: Sequence[str]) -> object:
-        from my_dl.cli_engine import CommandOutcome
+    async def mock_runner(cmd: Sequence[str]) -> CommandOutcome:
         return CommandOutcome(return_code=0, output='{"type":"complete","percent":100}')
 
     engine = MyDlCliEngine(runner=mock_runner)
@@ -90,8 +99,7 @@ async def test_my_dl_engine_success(tmp_path: Path) -> None:
 async def test_my_dl_engine_failure(tmp_path: Path) -> None:
     dest = tmp_path / "output.bin"
 
-    async def mock_runner(cmd: Sequence[str]) -> object:
-        from my_dl.cli_engine import CommandOutcome
+    async def mock_runner(cmd: Sequence[str]) -> CommandOutcome:
         return CommandOutcome(return_code=1, output='{"type":"error","message":"HTTP 404"}')
 
     engine = MyDlCliEngine(runner=mock_runner)
@@ -109,8 +117,7 @@ async def test_my_dl_engine_failure(tmp_path: Path) -> None:
 async def test_my_dl_engine_cancelled(tmp_path: Path) -> None:
     dest = tmp_path / "output.bin"
 
-    async def mock_runner(cmd: Sequence[str]) -> object:
-        from my_dl.cli_engine import CommandOutcome
+    async def mock_runner(cmd: Sequence[str]) -> CommandOutcome:
         return CommandOutcome(return_code=2, output='{"type":"cancelled"}')
 
     engine = MyDlCliEngine(runner=mock_runner)
@@ -131,8 +138,7 @@ async def test_my_dl_progress_reported(tmp_path: Path) -> None:
 
     progress_calls: list[ProgressReport] = []
 
-    async def mock_runner(cmd: Sequence[str]) -> object:
-        from my_dl.cli_engine import CommandOutcome
+    async def mock_runner(cmd: Sequence[str]) -> CommandOutcome:
         lines = [
             '{"type":"progress","percent":50.0,"received_bytes":500,"total_bytes":1000,"speed":1024,"eta":1.0,"filename":"output.bin"}',
             '{"type":"complete","percent":100.0,"received_bytes":1000,"total_bytes":1000,"filename":"output.bin"}',
@@ -169,14 +175,16 @@ async def test_queue_metrics_initial(migrated_database_url: str, tmp_path: Path)
     repo = SqlDownloadRepository(sf)
 
     class MockGateway:
-        def select(self, preference: str, url: str = "") -> object:
+        def select(self, preference: str, url: str = "") -> Any:
             raise RuntimeError("no engine")
+
         def names(self) -> list[str]:
             return []
-        def describe(self):
+
+        def describe(self) -> list[tuple[str, bool]]:
             return []
 
-    svc = DownloadService(repo, MockGateway(), settings_svc)
+    svc = DownloadService(repo, MockGateway(), settings_svc)  # type: ignore[arg-type]
     metrics = svc.get_metrics()
     assert metrics.active_workers == 0
     assert metrics.queued_items == 0
@@ -198,14 +206,20 @@ async def test_queue_metrics_after_enqueue(migrated_database_url: str, tmp_path:
 
     sf: sessionmaker[Session] = create_session_factory(migrated_database_url)
     settings_svc = SettingsService(SqlSettingsRepository(sf))
-    settings_svc.update(SettingsUpdate(download_directory=tmp_path, organize_by_category=False, max_concurrent_downloads=1))
+    settings_svc.update(
+        SettingsUpdate(
+            download_directory=tmp_path,
+            organize_by_category=False,
+            max_concurrent_downloads=1,
+        )
+    )
 
     block = asyncio.Event()
 
     class BlockingEngine:
         name = "blocking"
         available = True
-        async def download(self, req, on_progress=None):
+        async def download(self, req: object, on_progress: object = None) -> EngineResult:
             await block.wait()
             from my_engine.engine import TransferStatus
             return EngineResult(status=TransferStatus.COMPLETED, received_bytes=0, total_bytes=None)
@@ -213,13 +227,15 @@ async def test_queue_metrics_after_enqueue(migrated_database_url: str, tmp_path:
     class MockGateway:
         def select(self, preference: str, url: str = "") -> BlockingEngine:
             return BlockingEngine()
+
         def names(self) -> list[str]:
             return ["blocking"]
-        def describe(self):
+
+        def describe(self) -> list[tuple[str, bool]]:
             return [("blocking", True)]
 
     repo = SqlDownloadRepository(sf)
-    svc = DownloadService(repo, MockGateway(), settings_svc)
+    svc = DownloadService(repo, MockGateway(), settings_svc)  # type: ignore[arg-type]
     svc.enqueue("http://example.com/f1.bin", DownloadPriority.NORMAL)
     svc.enqueue("http://example.com/f2.bin", DownloadPriority.LOW)
     await asyncio.sleep(0.05)
@@ -290,7 +306,7 @@ def test_ai_chat_start_download_enqueues(
     assert len(data["reply"]) > 0
 
 
-def test_ai_chat_media_convert_returns_coming_soon(
+def test_ai_chat_media_convert_requires_library(
     client: object, authorized_headers: dict[str, str]
 ) -> None:
     from fastapi.testclient import TestClient
@@ -302,7 +318,7 @@ def test_ai_chat_media_convert_returns_coming_soon(
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert "future" in data["reply"].lower() or "coming" in data["reply"].lower()
+    assert "media library" in data["reply"].lower()
 
 
 def test_ai_chat_low_confidence_returns_actions_list(

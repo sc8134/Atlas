@@ -41,6 +41,10 @@ if not vendor_aria2c.is_file():
     )
 
 entry = str(repository_root / "apps" / "api" / "service_entry.py")
+# Every module imported by database/migrations/env.py (atlas_service.config,
+# atlas_media.infrastructure.models) must also appear in hiddenimports: the
+# Alembic environment runs inside the frozen process where imports are only
+# resolvable through the bundle graph.
 pathex = [
     str(repository_root / "apps" / "api"),
     str(repository_root / "packages" / "ai-core"),
@@ -133,6 +137,8 @@ hiddenimports = [
     "atlas_media.thumbnail.service",
     "atlas_media.conversion",
     "atlas_media.conversion.queue",
+    "my_dl",
+    "my_dl.cli",
     "atlas_service.infrastructure.dependency_bootstrap",
     "atlas_ai.llm",
     "atlas_ai.llm.provider",
@@ -147,10 +153,20 @@ hiddenimports = [
     "joblib",
 ]
 
+binaries = []
+# llama-cpp-python ships native wheels; force-collect its shared libraries so
+# the local LLM can load inside the frozen process when the wheel is present.
+try:
+    from PyInstaller.utils import hooks as pyinstaller_hooks
+
+    binaries += pyinstaller_hooks.collect_dynamic_libs("llama_cpp")
+except Exception:
+    pass
+
 a = Analysis(
     [entry],
     pathex=pathex,
-    binaries=[],
+    binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

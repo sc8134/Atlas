@@ -49,9 +49,15 @@ class Aria2CommandOutcome:
 class Aria2Engine:
     """Engine that delegates to the aria2c subprocess for transfers."""
 
-    def __init__(self, connections: int = 4, executable: str | None = None) -> None:
+    def __init__(
+        self,
+        connections: int = 4,
+        executable: str | None = None,
+        overall_limit_bytes: int = 0,
+    ) -> None:
         self._connections = connections
         self._executable = executable
+        self._overall_limit_bytes = overall_limit_bytes
 
     @property
     def name(self) -> str:
@@ -94,6 +100,8 @@ class Aria2Engine:
             f"--max-connection-per-server={self._connections}",
             "--continue=true",
             "--auto-file-renaming=false",
+            *(["--max-overall-download-limit", str(self._overall_limit_bytes)]
+              if self._overall_limit_bytes > 0 else []),
             "--summary-interval=1",
             "--console-log-level=notice",
             request.url,
