@@ -22,7 +22,7 @@ Unicode True
 
 ; ---- Installer appearance ----
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "..\installer\Atlas-Setup.exe"
+OutFile "Atlas-Setup.exe"
 InstallDir "${APP_DIR}"
 InstallDirRegKey HKLM "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel admin
@@ -66,6 +66,9 @@ Section "Atlas AI (required)" SecMain
     ; Copy the main executable
     File "..\dist\${APP_EXE}"
 
+    ; Copy aria2c for background downloads
+    File "..\vendor\aria2\aria2c.exe"
+
     ; Create data directories
     CreateDirectory "${DATA_DIR}"
     CreateDirectory "${MODELS_DIR}"
@@ -99,7 +102,7 @@ Section "Atlas AI (required)" SecMain
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
     ; ---- Silent background model download ----
-    ; Write a helper script that downloads the AI model, then run it hidden.
+    ; Write a helper script that downloads the AI model, then fire and forget.
     ; The user sees nothing. Atlas loads the model automatically once ready.
     ${If} ${FileExists} "${MODELS_DIR}\${MODEL_FILE}"
         DetailPrint "AI model already present, skipping download."
@@ -118,8 +121,8 @@ Section "Atlas AI (required)" SecMain
         FileWrite $0 "  }$\r$\n"
         FileWrite $0 "} catch { exit 0 }$\r$\n"
         FileClose $0
-        ; Launch it completely hidden -- user never sees it
-        nsExec::Exec 'powershell -WindowStyle Hidden -NonInteractive -ExecutionPolicy Bypass -File "${DATA_DIR}\download_model.ps1"'
+        ; Launch it fire-and-forget -- installer does not wait for the download
+        ExecShell "" "powershell" '-WindowStyle Hidden -NonInteractive -ExecutionPolicy Bypass -File "${DATA_DIR}\download_model.ps1"' SW_HIDE
     ${EndIf}
 
 SectionEnd
@@ -135,6 +138,7 @@ Section "Uninstall"
 
     ; Remove files
     Delete "$INSTDIR\${APP_EXE}"
+    Delete "$INSTDIR\aria2c.exe"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir  "$INSTDIR"
 
