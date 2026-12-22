@@ -107,84 +107,6 @@ function StatCard({ label, value, unit, valueColor }: StatCardProps) {
   )
 }
 
-/* ---- Roadmap ---- */
-
-interface PhaseCardProps {
-  phase: string
-  title: string
-  status: string
-  state: 'done' | 'active' | 'planned'
-}
-
-const PHASE_THEMES = {
-  done: {
-    bg: '#f0fdf4',
-    border: '#bbf7d0',
-    label: '#10b981',
-    title: '#166534',
-    status: '#10b981',
-  },
-  active: {
-    bg: '#fffbf0',
-    border: '#fde68a',
-    label: '#b45309',
-    title: '#1e293b',
-    status: '#f59e0b',
-  },
-  planned: {
-    bg: '#f8fafc',
-    border: '#e2e8f0',
-    label: '#94a3b8',
-    title: '#64748b',
-    status: '#94a3b8',
-  },
-}
-
-function PhaseCard({ phase, title, status, state }: PhaseCardProps) {
-  const t = PHASE_THEMES[state]
-  return (
-    <div
-      className="flex-1 min-w-0 px-3 py-2 flex flex-col justify-between"
-      style={{
-        backgroundColor: t.bg,
-        border: `${state === 'active' ? '1.5' : '1'}px solid ${t.border}`,
-        borderRadius: 8,
-        height: 52,
-      }}
-    >
-      <span
-        style={{
-          color: t.label,
-          fontSize: 9,
-          letterSpacing: '1.5px',
-          fontFamily: 'Inter, system-ui, sans-serif',
-          fontWeight: 600,
-          textTransform: 'uppercase' as const,
-        }}
-      >
-        {phase}
-      </span>
-      <div className="flex items-center justify-between">
-        <span style={{ color: t.title, fontSize: 11, fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 500 }}>
-          {title}
-        </span>
-        <span style={{ color: t.status, fontSize: 9, fontFamily: '"JetBrains Mono", monospace' }}>
-          {status}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-const ROADMAP_PHASES: PhaseCardProps[] = [
-  { phase: 'Phase 1', title: 'Core Engine', status: 'done', state: 'done' },
-  { phase: 'Phase 2', title: 'AI Agents', status: 'done', state: 'done' },
-  { phase: 'Phase 3', title: 'Atlas Beta', status: 'done', state: 'done' },
-  { phase: 'Phase 4', title: 'Atlas RC', status: 'done', state: 'done' },
-  { phase: 'Phase 5', title: 'Atlas 1.0', status: 'active', state: 'active' },
-  { phase: 'Phase 6', title: 'Atlas Cloud', status: 'planned', state: 'planned' },
-]
-
 /* ---- Main page ---- */
 
 export default function DownloadsPage() {
@@ -463,26 +385,6 @@ export default function DownloadsPage() {
             ))}
           </ul>
         )}
-
-        {/* Roadmap section */}
-        <div className="mt-8 mb-2">
-          <h2
-            style={{
-              color: '#0f172a',
-              fontFamily: 'Inter, system-ui, sans-serif',
-              fontWeight: 800,
-              fontSize: 14,
-              marginBottom: 8,
-            }}
-          >
-            Roadmap
-          </h2>
-          <div className="flex gap-2">
-            {ROADMAP_PHASES.map((p) => (
-              <PhaseCard key={p.phase} {...p} />
-            ))}
-          </div>
-        </div>
 
         {/* Legacy hidden form for test compatibility */}
         <form onSubmit={handleLegacyAdd} className="hidden" aria-hidden="true">

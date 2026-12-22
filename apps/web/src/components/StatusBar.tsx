@@ -102,19 +102,6 @@ export default function StatusBar({ downloads, version, llmReady = false }: Stat
 
       <div className="flex-1" />
 
-      {/* Build badge */}
-      <div
-        className="flex items-center gap-2 px-3 py-1 rounded"
-        style={{
-          backgroundColor: '#f8fafc',
-          border: '1px solid #e2e8f0',
-        }}
-      >
-        <span style={{ ...LABEL_STYLE, letterSpacing: '0.5px', fontSize: 10, color: '#b45309' }}>
-            Phase 5 Atlas 1.0
-          </span>
-      </div>
-
       <span
         className="ml-3 text-[10px]"
         style={{ color: '#94a3b8', fontFamily: '"JetBrains Mono", monospace' }}
