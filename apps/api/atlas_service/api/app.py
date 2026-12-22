@@ -41,6 +41,11 @@ def create_app(
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await container.downloads.restore_pending()
         await container.agent_registry.start_all()
+        # Start ConversionQueue unconditionally so FFmpeg availability is checked
+        # and the worker runs regardless of whether MediaAgent is enabled.
+        # (When MediaAgent is enabled it also calls start() internally, but
+        # ConversionQueue.start() is idempotent and returns early when already running.)
+        await container.conversion_queue.start()
         # Trigger LLM initialisation in background (download model if needed)
         llm = container.ai_pipeline.llm
         if llm is not None:
@@ -49,6 +54,7 @@ def create_app(
             yield
         finally:
             await container.agent_registry.stop_all()
+            await container.conversion_queue.stop()
             await container.bus.drain(timeout=10.0)
 
     app = FastAPI(
