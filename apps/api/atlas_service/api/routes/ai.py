@@ -541,6 +541,41 @@ def ai_router(
             groq_available=bool(info["groq_available"]),
         )
 
+    @router.get("/model/status")
+    async def model_status() -> dict[str, object]:
+        """GET /api/v1/ai/model/status -- LLM state for the UI banner."""
+        info = pipeline.llm_status()
+        if info is None:
+            return {
+                "state": "disabled",
+                "progress": 0.0,
+                "error": None,
+                "model_name": "none",
+                "model_size_bytes": 0,
+            }
+        model_path_str = str(info.get("model_path", ""))
+        try:
+            from pathlib import Path as _Path  # noqa: PLC0415
+            model_size = _Path(model_path_str).stat().st_size if model_path_str else 0
+        except OSError:
+            model_size = 0
+        return {
+            "state": str(info["status"]),
+            "progress": float(str(info["download_progress"])),
+            "error": str(info["error"]) if info.get("error") else None,
+            "model_name": str(info["model"]),
+            "model_size_bytes": model_size,
+        }
+
+    @router.post("/model/prepare")
+    async def model_prepare() -> dict[str, str]:
+        """POST /api/v1/ai/model/prepare -- trigger LLM download/load."""
+        llm = pipeline.llm
+        if llm is None:
+            return {"status": "disabled"}
+        await llm.ensure_ready()
+        return {"status": "triggered"}
+
     @router.post("/llm/init")
     async def init_llm() -> dict[str, str]:
         """Trigger the LLM download and load in the background."""

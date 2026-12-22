@@ -111,6 +111,8 @@ class MessageBus:
 
     def subscribe(self, topic: str, handler: Handler) -> None:
         """Register handler as a subscriber for the given topic."""
+        # Guard: only add the handler if it is not already in the list,
+        # so re-subscribing on restart does not create duplicate deliveries.
         if handler not in self._handlers[topic]:
             self._handlers[topic].append(handler)
             logger.debug("subscribed %s to topic %s", handler.__qualname__, topic)

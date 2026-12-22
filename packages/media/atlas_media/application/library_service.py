@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Transfer artifacts that must never be indexed as library media.
-TEMP_SUFFIXES = (".part", ".aria2", ".ytdl", ".tmp", ".crdownload")
+TEMP_SUFFIXES = (".part", ".aria2", ".ytdl", ".tmp", ".crdownload", ".chunks")
 HIDDEN_PREFIXES = (".",)
 
 
@@ -171,3 +171,20 @@ class MediaLibraryService:
             "by_type": self._repo.count_by_type(),
             "total_size_bytes": self._repo.total_size_bytes(),
         }
+
+    async def scan_for_missing(self) -> list[str]:
+        """Check all indexed items and mark any whose file is gone.
+
+        Returns the list of item IDs that were marked missing.
+        """
+        all_items = self._repo.list_items(limit=10_000)
+        missing_ids: list[str] = []
+        for item in all_items:
+            if not Path(item.file_path).exists():
+                try:
+                    self._repo.mark_missing(item.id)
+                    missing_ids.append(item.id)
+                    logger.info("Marked item %s as missing (path: %s)", item.id, item.file_path)
+                except Exception as exc:
+                    logger.warning("Could not mark item %s as missing: %s", item.id, exc)
+        return missing_ids

@@ -78,6 +78,7 @@ class VerificationAgent(BaseAgent):
         self._bus = bus
         self._attach_bus(bus)
         self._session_factory = session_factory
+        self._processed_ids: set[str] = set()
 
     async def start(self) -> None:
         self._bus.subscribe(Topics.EVT_DOWNLOAD_COMPLETED, self._handle_download_completed)
@@ -99,6 +100,14 @@ class VerificationAgent(BaseAgent):
         correlation_id = envelope.correlation_id
         if not destination:
             return
+        # Idempotency: skip duplicate events for the same (download_id, destination).
+        idempotency_key = download_id + ":" + destination
+        if idempotency_key in self._processed_ids:
+            self._logger.debug(
+                "skipping duplicate download.completed for %s", idempotency_key
+            )
+            return
+        self._processed_ids.add(idempotency_key)
         await self._run_verification(
             file_path=destination,
             download_id=download_id,

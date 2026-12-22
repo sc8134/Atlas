@@ -207,10 +207,12 @@ class AIPipeline:
         used_fallback = False
         reply: str = fallback_reply
 
+        from atlas_ai.llm.provider import LLMStatus  # noqa: PLC0415
+
         llm_is_live = (
             self._llm is not None
             and hasattr(self._llm, "_status")
-            and self._llm._status.value == "ready"  # noqa: SLF001
+            and self._llm._status == LLMStatus.READY  # noqa: SLF001
         )
 
         if self._llm is not None and not clarification_needed:
@@ -259,7 +261,7 @@ class AIPipeline:
                         source="fallback_llm_error",
                     )
         else:
-            # No LLM configured -- pure dataset mode, always log
+            # LLM not ready: routing to NLP classifier fallback
             used_fallback = True
             if self._training_logger and not clarification_needed:
                 self._training_logger.record(

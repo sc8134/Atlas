@@ -46,3 +46,5 @@ class ConversionJobRow(MediaBase):
     progress_percent: Mapped[float] = mapped_column(Float, default=0.0)
     output_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ffmpeg_exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ffmpeg_stderr: Mapped[str | None] = mapped_column(Text, nullable=True)

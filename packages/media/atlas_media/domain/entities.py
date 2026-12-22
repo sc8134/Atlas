@@ -26,6 +26,7 @@ class ConversionStatus(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 _VIDEO_EXT = frozenset(
@@ -89,3 +90,5 @@ class ConversionJob:
     progress_percent: float = 0.0
     output_path: str | None = None
     error: str | None = None
+    ffmpeg_exit_code: int | None = None
+    ffmpeg_stderr: str | None = None

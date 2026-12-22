@@ -149,6 +149,8 @@ class MediaRepository:
             row.progress_percent = job.progress_percent
             row.output_path = job.output_path
             row.error = job.error
+            row.ffmpeg_exit_code = job.ffmpeg_exit_code
+            row.ffmpeg_stderr = job.ffmpeg_stderr
             session.commit()
             session.refresh(row)
             return _row_to_job(row)
@@ -157,6 +159,27 @@ class MediaRepository:
         """Return the total number of conversion jobs ever created."""
         with self._factory() as session:
             return len(session.execute(select(ConversionJobRow)).scalars().all())
+
+    def list_jobs_by_status(self, status: str) -> list[ConversionJob]:
+        """Return all conversion jobs with the given status string."""
+        with self._factory() as session:
+            rows = session.execute(
+                select(ConversionJobRow).where(ConversionJobRow.status == status)
+            ).scalars().all()
+            return [_row_to_job(r) for r in rows]
+
+    # ------------------------------------------------------------------
+    # MediaItem extras
+    # ------------------------------------------------------------------
+
+    def mark_missing(self, item_id: str) -> None:
+        """Mark a MediaItem as missing by setting its file_size_bytes to -1."""
+        with self._factory() as session:
+            row = session.get(MediaItemRow, item_id)
+            if row is None:
+                raise MediaItemNotFoundError(item_id)
+            row.file_size_bytes = -1
+            session.commit()
 
 
 # ------------------------------------------------------------------
@@ -210,6 +233,8 @@ def _job_to_row(job: ConversionJob) -> ConversionJobRow:
         progress_percent=job.progress_percent,
         output_path=job.output_path,
         error=job.error,
+        ffmpeg_exit_code=job.ffmpeg_exit_code,
+        ffmpeg_stderr=job.ffmpeg_stderr,
     )
 
 
@@ -225,4 +250,6 @@ def _row_to_job(row: ConversionJobRow) -> ConversionJob:
         progress_percent=row.progress_percent,
         output_path=row.output_path,
         error=row.error,
+        ffmpeg_exit_code=row.ffmpeg_exit_code,
+        ffmpeg_stderr=row.ffmpeg_stderr,
     )

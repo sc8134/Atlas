@@ -292,9 +292,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
       cancelled = true
       clearInterval(timer)
     }
-  }, [])
-
-  useEffect(() => {
+  }, [])  useEffect(() => {
     saveHistory(messages)
   }, [messages])
 
@@ -495,6 +493,51 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           <CloseIcon />
         </button>
       </div>
+
+      {/* LLM status banner: shown when model is not ready */}
+      {llmStatus && llmStatus.status !== 'ready' && llmStatus.status !== 'disabled' && (
+        <div
+          style={{
+            flexShrink: 0,
+            backgroundColor: '#fffbf0',
+            borderBottom: '1px solid #fde68a',
+            padding: '8px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 12,
+            color: '#b45309',
+          }}
+        >
+          <span style={{ flex: 1 }}>
+            AI model: <strong>{llmStatus.status}</strong>
+            {llmStatus.error ? ` — ${llmStatus.error}` : ''}
+          </span>
+          {llmStatus.status === 'downloading' && (
+            <progress
+              value={llmStatus.download_progress}
+              max={100}
+              style={{ width: 80, height: 6, accentColor: '#f59e0b' }}
+              aria-label={`Download progress ${llmStatus.download_progress.toFixed(0)}%`}
+            />
+          )}
+          <button
+            onClick={() => initLLM().catch(() => {})}
+            style={{
+              fontSize: 11,
+              color: '#f59e0b',
+              background: 'none',
+              border: '1px solid #fde68a',
+              borderRadius: 4,
+              cursor: 'pointer',
+              padding: '2px 8px',
+              fontWeight: 600,
+            }}
+          >
+            Prepare AI
+          </button>
+        </div>
+      )}
 
       {/* Message area */}
       <div

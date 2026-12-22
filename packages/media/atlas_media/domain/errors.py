@@ -35,3 +35,7 @@ class ConversionJobNotFoundError(MediaError):
 
 class ConversionError(MediaError):
     """Raised when a conversion subprocess fails."""
+
+
+class DiskSpaceError(MediaError):
+    """Raised when there is insufficient disk space to start a conversion."""

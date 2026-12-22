@@ -213,7 +213,17 @@ class AgentRegistry:
         self._log = logging.getLogger("atlas.agents.registry")
 
     def register(self, agent: BaseAgent) -> None:
-        """Add an agent to the registry. Replaces any existing agent with the same name."""
+        """Add an agent to the registry.
+
+        If an agent with the same name is already registered a warning is
+        logged and the existing instance is kept (no duplicate registration).
+        """
+        if agent.name in self._agents:
+            self._log.warning(
+                "agent '%s' is already registered; skipping duplicate registration",
+                agent.name,
+            )
+            return
         self._agents[agent.name] = agent
         self._log.info("registered agent: %s", agent.name)
 
@@ -226,10 +236,22 @@ class AgentRegistry:
         return list(self._agents.values())
 
     async def start_all(self) -> None:
-        """Start every registered agent in registration order."""
+        """Start every registered agent in registration order.
+
+        Before calling agent.start(), checks if the agent is already started
+        (tracked by _started_agents set) and skips duplicate starts.
+        """
+        if not hasattr(self, "_started_agents"):
+            self._started_agents: set[str] = set()
         for agent in self._agents.values():
+            if agent.name in self._started_agents:
+                self._log.warning(
+                    "agent '%s' already started; skipping duplicate start", agent.name
+                )
+                continue
             try:
                 await agent.start()
+                self._started_agents.add(agent.name)
                 self._log.info("started agent: %s", agent.name)
             except Exception:
                 self._log.exception("failed to start agent: %s", agent.name)

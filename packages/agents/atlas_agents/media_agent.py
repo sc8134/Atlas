@@ -66,6 +66,7 @@ class MediaAgent(BaseAgent):
         self._library = library_service
         self._thumbnail_svc = thumbnail_service
         self._conversion_queue = conversion_queue
+        self._processed_ids: set[str] = set()
         if not self._ffmpeg:
             self._logger.warning("FFmpeg not found. Media operations will be skipped.")
 
@@ -131,6 +132,14 @@ class MediaAgent(BaseAgent):
         if not destination:
             return
         download_id = str(envelope.payload.get("download_id", "")) or None
+        # Idempotency: skip duplicate events for the same (download_id, destination).
+        idempotency_key = (download_id or "") + ":" + destination
+        if idempotency_key in self._processed_ids:
+            self._logger.debug(
+                "skipping duplicate download.completed for %s", idempotency_key
+            )
+            return
+        self._processed_ids.add(idempotency_key)
 
         # Library scan
         if self._library is not None:

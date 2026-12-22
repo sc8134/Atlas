@@ -97,6 +97,7 @@ class DownloadService:
         self._correlations: dict[str, str] = {}
         self._engine_hints: dict[str, str | None] = {}
         self._cancelled: set[str] = set()
+        self._completed_ids: set[str] = set()
 
     @property
     def session_factory(self) -> sessionmaker[Session] | None:
@@ -381,9 +382,36 @@ class DownloadService:
         return self._repository.get(download_id)
 
     async def restore_pending(self) -> None:
-        """Put downloads left pending by a previous run back on the queue."""
+        """Put downloads left pending by a previous run back on the queue.
+
+        Also marks any download still in 'downloading' or 'analyzing' state as
+        'failed' (interrupted by restart). If the download has retries remaining
+        it is immediately re-queued by setting status back to 'pending'.
+        """
+        interrupted_statuses = {DownloadStatus.DOWNLOADING, DownloadStatus.ANALYZING}
         for download in self._repository.list_all():
-            if download.status is DownloadStatus.PENDING:
+            if download.status in interrupted_statuses:
+                retries_remaining = getattr(download, "retries_remaining", 0) or 0
+                if retries_remaining > 0 and self._retry is not None:
+                    # Re-queue: treat as a fresh pending attempt.
+                    download.mark_pending()
+                    self._repository.save(download)
+                    self._enqueue_id(download.download_id, download.priority)
+                    if self._bandwidth is not None:
+                        self._bandwidth.register_download(download.download_id)
+                    logger.info(
+                        "re-queued interrupted download %s (retries_remaining=%d)",
+                        download.download_id,
+                        retries_remaining,
+                    )
+                else:
+                    download.mark_failed("interrupted by restart")
+                    self._repository.save(download)
+                    logger.info(
+                        "marked interrupted download %s as failed (interrupted by restart)",
+                        download.download_id,
+                    )
+            elif download.status is DownloadStatus.PENDING:
                 self._enqueue_id(download.download_id, download.priority)
                 if self._bandwidth is not None:
                     self._bandwidth.register_download(download.download_id)
@@ -552,14 +580,21 @@ class DownloadService:
         if self._bandwidth is not None:
             self._bandwidth.remove_download(download_id)
         if download.status is DownloadStatus.COMPLETED:
-            await self._publish(
-                "event.download.completed",
-                download,
-                {
-                    "received_bytes": download.received_bytes,
-                    "total_bytes": download.total_bytes,
-                },
-            )
+            if download.download_id not in self._completed_ids:
+                self._completed_ids.add(download.download_id)
+                await self._publish(
+                    "event.download.completed",
+                    download,
+                    {
+                        "received_bytes": download.received_bytes,
+                        "total_bytes": download.total_bytes,
+                    },
+                )
+            else:
+                logger.debug(
+                    "skipping duplicate event.download.completed for %s",
+                    download.download_id,
+                )
         elif download.status is DownloadStatus.FAILED:
             await self._publish(
                 "event.download.failed", download, {"error": download.error or ""}
