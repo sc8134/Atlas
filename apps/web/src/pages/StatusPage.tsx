@@ -12,6 +12,21 @@ import {
   AtlasApiError,
 } from '../api/client'
 
+async function triggerDiagnosticsExport(): Promise<void> {
+  const url = `${window.location.origin}/api/v1/diagnostics/export`
+  const res = await fetch(url, { credentials: 'same-origin' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const blob = await res.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = objectUrl
+  anchor.download = 'atlas-diagnostics.json'
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(objectUrl)
+}
+
 const REFRESH_INTERVAL_MS = 10_000
 
 function formatUptime(seconds: number): string {
@@ -41,6 +56,8 @@ export default function StatusPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null)
   const [restartingAgent, setRestartingAgent] = useState<string | null>(null)
+  const [exportingDiag, setExportingDiag] = useState(false)
+  const [exportDiagMsg, setExportDiagMsg] = useState<string | null>(null)
 
   const loadAll = useCallback(async () => {
     try {
@@ -108,6 +125,20 @@ export default function StatusPage() {
       // ignore
     } finally {
       setRestartingAgent(null)
+    }
+  }
+
+  async function handleExportDiagnostics() {
+    setExportingDiag(true)
+    setExportDiagMsg(null)
+    try {
+      await triggerDiagnosticsExport()
+      setExportDiagMsg('Download started.')
+    } catch {
+      setExportDiagMsg('Export failed.')
+    } finally {
+      setExportingDiag(false)
+      setTimeout(() => setExportDiagMsg(null), 4000)
     }
   }
 
@@ -250,6 +281,36 @@ export default function StatusPage() {
           </div>
         </div>
       )}
+
+      {/* Diagnostics section */}
+      <div className="mb-6">
+        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#94a3b8' }}>
+          DIAGNOSTICS
+        </h2>
+        <div className="rounded-xl border p-5" style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.07)' }}>
+          <p className="text-sm mb-3" style={{ color: '#64748b' }}>
+            Export a full diagnostic bundle (logs, bus stats, agent health, traces) for debugging.
+          </p>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleExportDiagnostics}
+              disabled={exportingDiag}
+              className="text-xs px-3 py-1.5 rounded border transition-colors"
+              style={{
+                borderColor: '#e2e8f0',
+                color: exportingDiag ? '#cbd5e1' : '#0f172a',
+                backgroundColor: exportingDiag ? '#f8fafc' : '#f1f5f9',
+                fontWeight: 600,
+              }}
+            >
+              {exportingDiag ? 'Exporting…' : 'Export Diagnostics'}
+            </button>
+            {exportDiagMsg && (
+              <span className="text-xs" style={{ color: '#10b981' }}>{exportDiagMsg}</span>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* Recent activity */}
       <div>

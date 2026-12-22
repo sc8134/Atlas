@@ -11,8 +11,10 @@ from fastapi import APIRouter, Depends, FastAPI
 
 import atlas_service
 from atlas_service.api.error_handlers import install_error_handlers
+from atlas_service.api.middleware import TracingMiddleware
 from atlas_service.api.routes.agents import agents_router
 from atlas_service.api.routes.ai import ai_router, search_router
+from atlas_service.api.routes.diagnostics import diagnostics_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
 from atlas_service.api.routes.health import health_router
@@ -55,6 +57,7 @@ def create_app(
         summary="Local background core of the Atlas AI platform",
         lifespan=lifespan,
     )
+    app.add_middleware(TracingMiddleware)
     install_error_handlers(app)
     app.include_router(health_router(container.uptime_origin))
     app.include_router(ui_router(container.ui_access))
@@ -85,6 +88,11 @@ def create_app(
         download_directory=str(
             container.settings_service.current().download_directory
         ),
+    ))
+    api.include_router(diagnostics_router(
+        settings=container.settings,
+        bus=container.bus,
+        agent_registry=container.agent_registry,
     ))
     app.include_router(api)
     install_web_app(app, web_root)

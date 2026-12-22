@@ -28,7 +28,7 @@ class MessageEnvelope:
       payload, retry_count
 
     Optional fields:
-      causation_id, deadline, idempotency_key
+      causation_id, deadline, idempotency_key, trace_id
     """
 
     topic: str
@@ -42,6 +42,7 @@ class MessageEnvelope:
     retry_count: int = 0
     deadline: datetime | None = None
     idempotency_key: str | None = None
+    trace_id: str = field(default_factory=lambda: uuid.uuid4().hex)
 
     def __post_init__(self) -> None:
         """Validate that every required field is present and non-empty."""
@@ -75,6 +76,7 @@ class MessageEnvelope:
             retry_count=self.retry_count + 1,
             deadline=self.deadline,
             idempotency_key=self.idempotency_key,
+            trace_id=self.trace_id,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -91,4 +93,5 @@ class MessageEnvelope:
             "retry_count": self.retry_count,
             "deadline": self.deadline.isoformat() if self.deadline else None,
             "idempotency_key": self.idempotency_key,
+            "trace_id": self.trace_id,
         }

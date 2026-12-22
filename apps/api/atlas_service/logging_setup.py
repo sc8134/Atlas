@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import logging
+import threading
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 LOG_FILE_NAME = "atlas-service.log"
 BACKUP_COUNT = 5
-FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
+FORMAT = "%(asctime)s %(levelname)s %(name)s [trace_id=%(trace_id)s] %(message)s"
 
 # Uvicorn logger names that must be routed to the file handler.
 UVICORN_LOGGER_NAMES = (
@@ -16,6 +17,21 @@ UVICORN_LOGGER_NAMES = (
     "uvicorn.error",
     "uvicorn.access",
 )
+
+_local = threading.local()
+
+
+def set_trace_context(trace_id: str) -> None:
+    """Store trace_id in thread-local storage for log injection."""
+    _local.trace_id = trace_id
+
+
+class TraceContextFilter(logging.Filter):
+    """Injects trace_id from thread-local storage into every log record."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.trace_id = getattr(_local, "trace_id", "")  # type: ignore[attr-defined]
+        return True
 
 
 class DownloadContextFilter(logging.Filter):
@@ -48,6 +64,7 @@ def configure_logging(log_directory: Path, level: str) -> None:
     )
     file_handler.setFormatter(formatter)
     file_handler.addFilter(DownloadContextFilter())
+    file_handler.addFilter(TraceContextFilter())
 
     atlas_logger = logging.getLogger("atlas")
     atlas_logger.setLevel(resolved)
