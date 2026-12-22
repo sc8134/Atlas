@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import heapq
+import shutil
 import time
 import uuid
 from collections.abc import Sequence
@@ -18,7 +19,7 @@ from atlas_service.domain.downloads import (
     DownloadStatus,
     suggested_filename,
 )
-from atlas_service.domain.errors import DownloadStateError
+from atlas_service.domain.errors import DiskSpaceError, DownloadStateError
 from atlas_service.domain.storage import destination_in
 from atlas_service.infrastructure.chunk_manager import ChunkDownloadError
 from atlas_service.logging_setup import get_logger
@@ -262,6 +263,25 @@ class DownloadService:
             priority=priority,
             format_option=format_option,
         )
+
+        # Disk space guard: refuse to enqueue when the destination volume has
+        # less than 10% headroom above a 500 MB estimate (adjusted later when
+        # the actual size is known from the engine).
+        estimated_size = 500 * 1024 * 1024  # 500 MB fallback estimate
+        try:
+            free = shutil.disk_usage(destination.parent).free
+            if free < estimated_size * 1.1:
+                raise DiskSpaceError(
+                    f"Not enough free disk space to start download. "
+                    f"Need ~{estimated_size // (1024 * 1024)} MB, "
+                    f"only {free // (1024 * 1024)} MB available on "
+                    f"{destination.parent}."
+                )
+        except DiskSpaceError:
+            raise
+        except Exception:
+            pass  # disk_usage can fail on unusual paths; don't block the download
+
         self._repository.add(download)
         self._remember_correlation(download.download_id, correlation_id)
         self._engine_hints[download.download_id] = engine_hint

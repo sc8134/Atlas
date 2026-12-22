@@ -77,6 +77,20 @@ class SystemAgent(BaseAgent):
     async def health_check(self) -> AgentHealth:
         return self._healthy()
 
+    def capabilities(self) -> list[str]:
+        return [
+            Topics.CMD_SYSTEM_SNAPSHOT,
+            Topics.TELEMETRY_SYSTEM_SNAPSHOT,
+            Topics.EVT_AGENT_HEALTH,
+        ]
+
+    def aggregated_capabilities(self) -> dict[str, list[str]]:
+        """Return a mapping of agent_name to its declared capabilities."""
+        result: dict[str, list[str]] = {}
+        for agent in self._registry.list_all():
+            result[agent.name] = agent.capabilities()
+        return result
+
     async def collect_system_health(self) -> SystemHealth:
         """Collect a point-in-time SystemHealth snapshot."""
         agent_healths: dict[str, AgentHealth] = {}
@@ -143,6 +157,7 @@ class SystemAgent(BaseAgent):
         return snapshot
 
     async def _handle_snapshot_request(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         snapshot = await self.collect_system_health()
         await self._publish_snapshot(snapshot)

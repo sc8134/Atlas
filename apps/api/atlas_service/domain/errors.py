@@ -25,3 +25,7 @@ class DownloadStateError(DomainError):
 
 class SettingsError(DomainError):
     """Persisted settings could not be applied."""
+
+
+class DiskSpaceError(DomainError):
+    """Insufficient disk space to start a download."""

@@ -8,6 +8,32 @@ function formatLimit(bytes: number): string {
   return `${bytes} B/s`
 }
 
+interface FeatureFlags {
+  enable_llm: boolean
+  enable_media_agent: boolean
+  enable_verification_agent: boolean
+  max_concurrent_downloads: number
+  max_concurrent_conversions: number
+  low_spec_mode: boolean
+}
+
+async function fetchFeatureFlags(): Promise<FeatureFlags> {
+  const origin = window.location.origin
+  const resp = await fetch(`${origin}/api/v1/settings/features`, { credentials: 'same-origin' })
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+  return resp.json() as Promise<FeatureFlags>
+}
+
+async function patchFeatureFlag(patch: Partial<FeatureFlags>): Promise<void> {
+  const origin = window.location.origin
+  await fetch(`${origin}/api/v1/settings`, {
+    method: 'PATCH',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  })
+}
+
 export default function SettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -26,6 +52,9 @@ export default function SettingsPage() {
   const [chunkCount, setChunkCount] = useState(4)
   const [organizeByCategory, setOrganizeByCategory] = useState(true)
   const [verifyChecksums, setVerifyChecksums] = useState(false)
+
+  const [flags, setFlags] = useState<FeatureFlags | null>(null)
+  const [flagsError, setFlagsError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchSettings()
@@ -47,6 +76,10 @@ export default function SettingsPage() {
         setError(err instanceof AtlasApiError ? err.message : 'Failed to load settings')
         setLoading(false)
       })
+
+    fetchFeatureFlags()
+      .then(setFlags)
+      .catch(() => setFlagsError('Could not load feature flags'))
   }, [])
 
   async function handleBrowse() {
@@ -328,6 +361,46 @@ export default function SettingsPage() {
               Atlas Light (default)
             </div>
           </Field>
+        </Section>
+
+        <Section title="Feature Flags">
+          {flagsError && (
+            <p className="text-xs" style={{ color: '#ef4444' }}>{flagsError}</p>
+          )}
+          {flags && (
+            <>
+              <Field label="AI Assistant (LLM)">
+                <Toggle
+                  checked={flags.enable_llm}
+                  onChange={async (val) => {
+                    setFlags({ ...flags, enable_llm: val })
+                    await patchFeatureFlag({ enable_llm: val })
+                  }}
+                  label="Enable the local language model and AI chat"
+                />
+              </Field>
+              <Field label="Media Agent">
+                <Toggle
+                  checked={flags.enable_media_agent}
+                  onChange={async (val) => {
+                    setFlags({ ...flags, enable_media_agent: val })
+                    await patchFeatureFlag({ enable_media_agent: val })
+                  }}
+                  label="Thumbnail generation, media library indexing and conversion"
+                />
+              </Field>
+              <Field label="Verification Agent">
+                <Toggle
+                  checked={flags.enable_verification_agent}
+                  onChange={async (val) => {
+                    setFlags({ ...flags, enable_verification_agent: val })
+                    await patchFeatureFlag({ enable_verification_agent: val })
+                  }}
+                  label="Checksum and format verification after every download"
+                />
+              </Field>
+            </>
+          )}
         </Section>
 
         <button

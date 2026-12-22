@@ -20,12 +20,36 @@ ENGINE_CAPABILITIES: dict[str, list[str]] = {
     "http": ["http", "https"],
 }
 
+ENGINE_PROTOCOLS: dict[str, list[str]] = {
+    "yt-dlp": ["https", "http"],
+    "aria2": ["http", "https", "ftp", "magnet"],
+    "my-dl": ["http", "https"],
+    "http": ["http", "https"],
+}
+
+ENGINE_FORMATS: dict[str, list[str]] = {
+    "yt-dlp": ["mp4", "webm", "mp3", "m4a", "flac", "opus", "best", "audio-only"],
+    "aria2": ["*"],
+    "my-dl": ["*"],
+    "http": ["*"],
+}
+
 ENGINE_INSTALL_TIPS: dict[str, str] = {
     "yt-dlp": "Install with: pip install yt-dlp",
     "aria2": "Download from: https://aria2.github.io",
     "my-dl": "Built-in engine, no install required",
     "http": "Built-in engine, no install required",
 }
+
+
+def get_engine_capabilities(engine_name: str) -> dict[str, list[str] | str]:
+    """Return {engine, formats, protocols} for a named engine."""
+    return {
+        "engine": engine_name,
+        "formats": ENGINE_FORMATS.get(engine_name, ["*"]),
+        "protocols": ENGINE_PROTOCOLS.get(engine_name, ["http", "https"]),
+        "capabilities": ENGINE_CAPABILITIES.get(engine_name, []),
+    }
 
 
 class EngineDetailResponse(BaseModel):
@@ -35,6 +59,15 @@ class EngineDetailResponse(BaseModel):
     available: bool
     capabilities: list[str]
     install_tip: str | None
+
+
+class EngineCapabilitiesResponse(BaseModel):
+    """Full capabilities of one engine."""
+
+    engine: str
+    formats: list[str]
+    protocols: list[str]
+    capabilities: list[str]
 
 
 class RefreshEnginesResponse(BaseModel):
@@ -52,6 +85,20 @@ def engines_router(engines: EngineGateway) -> APIRouter:
     @router.get("", response_model=list[EngineDetailResponse])
     async def list_engines() -> list[EngineDetailResponse]:
         return _build_engine_list(engines)
+
+    @router.get("/capabilities", response_model=list[EngineCapabilitiesResponse])
+    async def engine_capabilities_all() -> list[EngineCapabilitiesResponse]:
+        """Return capability details (formats and protocols) for every engine."""
+        result = []
+        for name, _available in engines.describe():
+            cap = get_engine_capabilities(name)
+            result.append(EngineCapabilitiesResponse(
+                engine=name,
+                formats=cap.get("formats", ["*"]) if isinstance(cap.get("formats"), list) else ["*"],  # type: ignore[arg-type]
+                protocols=cap.get("protocols", ["http", "https"]) if isinstance(cap.get("protocols"), list) else ["http", "https"],  # type: ignore[arg-type]
+                capabilities=cap.get("capabilities", []) if isinstance(cap.get("capabilities"), list) else [],  # type: ignore[arg-type]
+            ))
+        return result
 
     @router.get("/refresh", response_model=RefreshEnginesResponse)
     async def refresh_engines() -> RefreshEnginesResponse:

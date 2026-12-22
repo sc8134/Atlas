@@ -363,6 +363,14 @@ def media_router(
         payload: ConversionRequest,
     ) -> dict[str, str]:
         """Submit a conversion job for an existing media item."""
+        if not queue.is_available():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error": "FFmpeg is not installed",
+                    "install_url": "https://ffmpeg.org/download.html",
+                },
+            )
         try:
             library.get_item(item_id)
         except MediaItemNotFoundError:

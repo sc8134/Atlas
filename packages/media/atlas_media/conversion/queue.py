@@ -53,6 +53,11 @@ class ConversionQueue:
         self._running = False
         self._current_job: ConversionJob | None = None
         self._current_process: subprocess.Popen[bytes] | None = None
+        self._unavailable: bool = False
+
+    def is_available(self) -> bool:
+        """Return False when FFmpeg was not found on PATH at startup."""
+        return not self._unavailable
 
     async def start(self) -> None:
         """Start the background worker coroutine.
@@ -63,6 +68,14 @@ class ConversionQueue:
         """
         if self._running:
             return
+
+        # Check whether FFmpeg is on PATH; if not, mark the queue unavailable.
+        if shutil.which("ffmpeg") is None:
+            self._unavailable = True
+            logger.warning(
+                "FFmpeg not found on PATH; ConversionQueue will reject conversion requests. "
+                "Install FFmpeg from https://ffmpeg.org/download.html"
+            )
 
         # Restart recovery: mark orphaned RUNNING jobs as FAILED.
         try:

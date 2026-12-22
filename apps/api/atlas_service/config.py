@@ -61,6 +61,21 @@ class ServiceSettings(BaseSettings):
     migrations_directory: Path | None = None
     groq_api_key: str | None = None
 
+    # Feature flags
+    enable_llm: bool = True
+    enable_media_agent: bool = True
+    enable_verification_agent: bool = True
+    max_concurrent_downloads: int = 4
+    max_concurrent_conversions: int = 2
+    low_spec_mode: bool = False
+
+    def model_post_init(self, __context: object) -> None:
+        """When low_spec_mode is True, reduce resource-intensive defaults."""
+        if self.low_spec_mode:
+            object.__setattr__(self, "enable_llm", False)
+            object.__setattr__(self, "max_concurrent_downloads", 1)
+            object.__setattr__(self, "max_concurrent_conversions", 1)
+
     @property
     def database_url(self) -> str:
         return f"sqlite+pysqlite:///{self.data_directory / 'atlas.db'}"

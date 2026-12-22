@@ -62,6 +62,14 @@ def agents_router(registry: AgentRegistry, bus: MessageBus) -> APIRouter:
 
     router = APIRouter(prefix="/agents", tags=["agents"])
 
+    @router.get("/capabilities", response_model=dict[str, list[str]])
+    async def get_capabilities() -> dict[str, list[str]]:
+        """Return aggregated capabilities from all registered agents."""
+        result: dict[str, list[str]] = {}
+        for agent in registry.list_all():
+            result[agent.name] = agent.capabilities()
+        return result
+
     @router.get("", response_model=list[AgentHealthResponse])
     async def list_agents() -> list[AgentHealthResponse]:
         """Return all registered agents with their current health status."""

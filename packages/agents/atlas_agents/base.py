@@ -10,6 +10,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from atlas_agents.bus.envelope import MessageEnvelope
     from atlas_agents.bus.message_bus import MessageBus
 
 
@@ -68,6 +69,18 @@ class BaseAgent(ABC):
     def _attach_bus(self, bus: MessageBus) -> None:
         """Called by subclasses to register the bus for telemetry events."""
         self._bus: MessageBus = bus
+
+    def _check_envelope_version(self, envelope: MessageEnvelope) -> None:
+        """Log a warning when the envelope schema_version is not a '1.x' version."""
+        v = getattr(envelope, "schema_version", "")
+        if not str(v).startswith("1"):
+            self._logger.warning(
+                "Unrecognised envelope version %s, processing anyway", v
+            )
+
+    def capabilities(self) -> list[str]:
+        """Return the list of Topics this agent handles. Override in subclasses."""
+        return []
 
     @abstractmethod
     async def start(self) -> None:

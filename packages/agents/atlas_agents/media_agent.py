@@ -91,6 +91,16 @@ class MediaAgent(BaseAgent):
             return self._healthy({"ffmpeg_available": True})
         return self._degraded({"ffmpeg_available": False, "note": "FFmpeg not installed"})
 
+    def capabilities(self) -> list[str]:
+        return [
+            Topics.CMD_MEDIA_CONVERT,
+            Topics.CMD_MEDIA_THUMBNAIL,
+            Topics.EVT_DOWNLOAD_COMPLETED,
+            Topics.EVT_MEDIA_CONVERT_COMPLETED,
+            Topics.EVT_MEDIA_THUMBNAIL_READY,
+            Topics.EVT_MEDIA_LIBRARY_UPDATED,
+        ]
+
     async def get_media_info(self, path: str) -> MediaInfo:
         """Extract media metadata using ffprobe."""
         if not self._ffprobe:
@@ -127,6 +137,7 @@ class MediaAgent(BaseAgent):
 
     async def _handle_download_completed(self, envelope: MessageEnvelope) -> None:
         """Index the completed file and generate a thumbnail."""
+        self._check_envelope_version(envelope)
         self._record_processed()
         destination = str(envelope.payload.get("destination", ""))
         if not destination:
@@ -193,6 +204,7 @@ class MediaAgent(BaseAgent):
             self._record_error()
 
     async def _handle_thumbnail(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         if not self._ffmpeg:
             self._logger.warning("thumbnail requested but FFmpeg unavailable")
@@ -230,6 +242,7 @@ class MediaAgent(BaseAgent):
             await self._emit_task_failed("thumbnail", correlation_id, str(exc))
 
     async def _handle_convert(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         source = str(envelope.payload.get("source", ""))
         target_format = str(envelope.payload.get("target_format", ""))

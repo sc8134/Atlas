@@ -80,7 +80,11 @@ class SearchAgent(BaseAgent):
     async def health_check(self) -> AgentHealth:
         return self._healthy()
 
+    def capabilities(self) -> list[str]:
+        return [Topics.CMD_SEARCH_QUERY, Topics.EVT_SEARCH_COMPLETED]
+
     async def _handle_search_requested(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         query = str(envelope.payload.get("query", ""))
         correlation_id = envelope.correlation_id

@@ -35,10 +35,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let code = 'api_error'
     let message = `HTTP ${response.status}`
     try {
-      const body = (await response.json()) as { error?: ApiError }
+      const body = (await response.json()) as { error?: ApiError | string }
       if (body.error) {
-        code = body.error.code
-        message = body.error.message
+        if (typeof body.error === 'string') {
+          message = body.error
+        } else {
+          code = body.error.code
+          message = body.error.message
+        }
       }
     } catch {
       // keep defaults

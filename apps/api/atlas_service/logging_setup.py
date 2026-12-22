@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 import threading
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 LOG_FILE_NAME = "atlas-service.log"
 BACKUP_COUNT = 5
-FORMAT = "%(asctime)s %(levelname)s %(name)s [trace_id=%(trace_id)s] %(message)s"
+FORMAT = "%(asctime)s %(levelname)s %(name)s [trace=%(trace_id)s] %(message)s"
 
 # Uvicorn logger names that must be routed to the file handler.
 UVICORN_LOGGER_NAMES = (
@@ -35,16 +37,44 @@ class TraceContextFilter(logging.Filter):
 
 
 class DownloadContextFilter(logging.Filter):
-    """Injects download_id into log records that carry it as an extra kwarg."""
+    """Injects download_id and job_id into log records that carry them as extra kwargs."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         if not hasattr(record, "download_id"):
             record.download_id = ""  # type: ignore[attr-defined]
+        if not hasattr(record, "job_id"):
+            record.job_id = ""  # type: ignore[attr-defined]
         return True
+
+
+class JSONFormatter(logging.Formatter):
+    """Formats log records as newline-delimited JSON for structured log pipelines.
+
+    Each line contains: timestamp (ISO-8601), level, logger, message,
+    trace_id, download_id, and job_id.
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        entry = {
+            "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S.%f+00:00"),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "trace_id": getattr(record, "trace_id", ""),
+            "download_id": getattr(record, "download_id", ""),
+            "job_id": getattr(record, "job_id", ""),
+        }
+        if record.exc_info:
+            entry["exception"] = self.formatException(record.exc_info)
+        return json.dumps(entry, ensure_ascii=False)
 
 
 def configure_logging(log_directory: Path, level: str) -> None:
     """Route Atlas and uvicorn logs to a daily rotating file only.
+
+    When the environment variable ``ATLAS_LOG_JSON=1`` is set, each log line
+    is emitted as a JSON object; otherwise the human-readable FORMAT string
+    is used.
 
     The console window is absent in the packaged executable, so all output
     goes to the rotating file. The file rotates at midnight, keeping the
@@ -54,7 +84,12 @@ def configure_logging(log_directory: Path, level: str) -> None:
     if resolved not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
         resolved = "INFO"
 
-    formatter = logging.Formatter(FORMAT)
+    use_json = os.environ.get("ATLAS_LOG_JSON") == "1"
+    if use_json:
+        formatter: logging.Formatter = JSONFormatter()
+    else:
+        formatter = logging.Formatter(FORMAT)
+
     file_handler = TimedRotatingFileHandler(
         log_directory / LOG_FILE_NAME,
         when="midnight",
@@ -97,7 +132,8 @@ def log_with_download(
     msg: str,
     *args: object,
     download_id: str = "",
+    job_id: str = "",
 ) -> None:
-    """Emit a log message carrying download_id in the extra context."""
-    extra = {"download_id": download_id}
+    """Emit a log message carrying download_id and job_id in the extra context."""
+    extra = {"download_id": download_id, "job_id": job_id}
     logger.log(level, msg, *args, extra=extra)

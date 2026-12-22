@@ -85,7 +85,11 @@ class BrowserAgent(BaseAgent):
     async def health_check(self) -> AgentHealth:
         return self._healthy()
 
+    def capabilities(self) -> list[str]:
+        return [Topics.CMD_BROWSER_FETCH, Topics.BROWSER_RESOURCE_DISCOVERED]
+
     async def _handle_fetch(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         url = str(envelope.payload.get("url", ""))
         correlation_id = envelope.correlation_id

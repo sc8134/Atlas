@@ -141,11 +141,18 @@ def build_container(
     model_path = _bundled_model_path()
     memory_db_path = settings.data_directory / "ai_memory.db"
     knowledge_store = KnowledgeStore()
-    llm_provider = LocalLLMProvider(
-        models_dir=settings.data_directory / "models",
-        groq_api_key=settings.groq_api_key,
-        knowledge=knowledge_store,
-    )
+    if settings.enable_llm:
+        llm_provider: LocalLLMProvider | None = LocalLLMProvider(
+            models_dir=settings.data_directory / "models",
+            groq_api_key=settings.groq_api_key,
+            knowledge=knowledge_store,
+        )
+    else:
+        import logging as _logging  # noqa: PLC0415
+        _logging.getLogger("atlas.service").info(
+            "LLM disabled via enable_llm=False; skipping LocalLLMProvider init"
+        )
+        llm_provider = None
     ai_pipeline = AIPipeline.build(
         model_path=model_path,
         memory_db_path=memory_db_path,
@@ -170,12 +177,19 @@ def build_container(
 
     download_agent = DownloadAgent(bus=bus, download_service=downloads)
     search_agent = SearchAgent(bus=bus, download_service=downloads)
-    media_agent = MediaAgent(
-        bus=bus,
-        library_service=media_library,
-        thumbnail_service=thumbnail_service,
-        conversion_queue=conversion_queue,
-    )
+    if settings.enable_media_agent:
+        media_agent: MediaAgent | None = MediaAgent(
+            bus=bus,
+            library_service=media_library,
+            thumbnail_service=thumbnail_service,
+            conversion_queue=conversion_queue,
+        )
+    else:
+        media_agent = None
+        import logging as _logging  # noqa: PLC0415
+        _logging.getLogger("atlas.service").info(
+            "MediaAgent disabled via enable_media_agent=False"
+        )
     browser_agent = BrowserAgent(bus=bus)
     system_agent = SystemAgent(
         bus=bus,
@@ -183,16 +197,24 @@ def build_container(
         download_service=downloads,
         download_directory=download_dir,
     )
-    verification_agent = VerificationAgent(bus=bus, session_factory=session_factory)
+    if settings.enable_verification_agent:
+        verification_agent: VerificationAgent | None = VerificationAgent(
+            bus=bus, session_factory=session_factory
+        )
+    else:
+        verification_agent = None
+        import logging as _logging  # noqa: PLC0415  # type: ignore[no-redef]
+        _logging.getLogger("atlas.service").info(
+            "VerificationAgent disabled via enable_verification_agent=False"
+        )
 
-    for agent in (
-        download_agent,
-        search_agent,
-        media_agent,
-        browser_agent,
-        system_agent,
-        verification_agent,
-    ):
+    agents_to_register = [download_agent, search_agent, browser_agent, system_agent]
+    if media_agent is not None:
+        agents_to_register.append(media_agent)
+    if verification_agent is not None:
+        agents_to_register.append(verification_agent)
+
+    for agent in agents_to_register:
         registry.register(agent)
 
     return ServiceContainer(

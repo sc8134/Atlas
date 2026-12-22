@@ -93,7 +93,16 @@ class VerificationAgent(BaseAgent):
     async def health_check(self) -> AgentHealth:
         return self._healthy()
 
+    def capabilities(self) -> list[str]:
+        return [
+            Topics.EVT_DOWNLOAD_COMPLETED,
+            Topics.CMD_VERIFICATION_VERIFY,
+            Topics.EVT_VERIFICATION_COMPLETED,
+            Topics.EVT_VERIFICATION_FAILED,
+        ]
+
     async def _handle_download_completed(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         download_id = str(envelope.payload.get("download_id", ""))
         destination = str(envelope.payload.get("destination", ""))
@@ -118,6 +127,7 @@ class VerificationAgent(BaseAgent):
         )
 
     async def _handle_verify_command(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         payload = envelope.payload
         await self._run_verification(

@@ -101,7 +101,7 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
 
   const showFormats = url.length > 0 && isMediaUrl(url)
 
-  async function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!url.trim()) return
     setSubmitting(true)
@@ -114,7 +114,17 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
       })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add download')
+      if (err instanceof Error) {
+        const msg = err.message
+        // 507 Insufficient Storage — disk space error from the service
+        if (msg.includes('507') || msg.toLowerCase().includes('disk space') || msg.toLowerCase().includes('not enough free')) {
+          setError(`Disk full: ${msg}`)
+        } else {
+          setError(msg)
+        }
+      } else {
+        setError('Failed to add download')
+      }
     } finally {
       setSubmitting(false)
     }

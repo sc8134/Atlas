@@ -1,0 +1,63 @@
+# ADR 002 – Local LLM via llama-cpp-python + GGUF (Phi-4 Mini)
+
+**Status:** Accepted  
+**Date:** 2024-12  
+**Deciders:** Atlas core team
+
+---
+
+## Context
+
+Atlas needs an AI assistant that can answer questions about downloads, help plan searches, and explain errors—without requiring the user to sign up for an account, obtain an API key, or have an internet connection while using those features.
+
+The user base is non-technical desktop users on Windows. The feasibility constraints are:
+
+- **No mandatory internet dependency at runtime**: a user may be downloading content specifically because they are offline and want it available locally.
+- **No separate install requirement**: every dependency must be bundled in the Atlas installer. Telling a user to "install Ollama first" creates a barrier that many will not clear.
+- **Reasonable hardware requirements**: the target machine is a modern Windows laptop with 8 GB RAM. The model must fit comfortably in 2–4 GB of RAM.
+- **Python-native**: the Atlas service is Python. A native C++ binding accessed from Python avoids a subprocess boundary and simplifies error propagation.
+
+## Decision
+
+We use **llama-cpp-python** (a Python binding for llama.cpp) to run **Phi-4 Mini** in GGUF format.
+
+- `LocalLLMProvider` (in `atlas_ai/llm/provider.py`) downloads the model on first run from Hugging Face and stores it in `%LOCALAPPDATA%\AtlasAI\models\`.
+- The model file is approximately 2–4 GB (Q4_K_M quantisation). RAM usage during inference is roughly equal to the model file size.
+- Inference runs on CPU by default; GPU offloading is available via llama.cpp's `n_gpu_layers` parameter if the user has a compatible GPU.
+- `AIPipeline.build()` (in `atlas_ai/pipeline.py`) accepts a `llm_provider` argument. When `enable_llm=False` in `ServiceSettings`, `container.py` passes `None` for the provider. `AIPipeline` degrades gracefully: chat still responds to intent-classified commands, it just cannot generate freeform answers.
+
+## Rationale
+
+**Why llama-cpp-python over Ollama:**  
+Ollama requires the user to install a separate background service on their machine. That is an additional system-level dependency that the Atlas installer cannot bundle and cannot guarantee will be present. llama-cpp-python compiles into a wheel; it ships with the Atlas virtualenv.
+
+**Why llama-cpp-python over a cloud API (Groq, OpenAI, etc.):**  
+Cloud APIs require an internet connection and an API key. Both create friction. API keys cannot be bundled securely. The optional `ATLAS_GROQ_API_KEY` environment variable is offered as a supplement, but the base product must work without it.
+
+**Why Phi-4 Mini:**  
+At 2–4 GB quantised, Phi-4 Mini fits on 8 GB laptops with memory to spare for the OS and Atlas itself. It answers factual questions, explains errors, and performs basic reasoning well enough for the in-app assistant's scope. Larger models (Mistral 7B, Llama 3 8B) would exceed RAM budgets on typical consumer hardware.
+
+## Consequences
+
+**Positive:**
+
+- Fully offline, fully local—no data leaves the machine.
+- No API key onboarding friction.
+- Model is bundled/downloaded once and reused across sessions.
+- `LocalLLMProvider` can fall back to Groq if `ATLAS_GROQ_API_KEY` is set, giving power users a faster option.
+
+**Negative:**
+
+- First-run download is 2–4 GB. Progress is shown via `ensure_ready()` / `download_progress`.
+- CPU inference is slow (~1–3 tokens/second on a modern laptop CPU without GPU offloading).
+- Model quality is below GPT-4 class; complex reasoning tasks may produce errors.
+
+## Upgrade Path
+
+To swap the model or the inference backend:
+
+1. Write a new class that implements the same interface as `LocalLLMProvider` (specifically: `ensure_ready()`, `generate(prompt)` / `chat(messages)`, and `status` property).
+2. Register the new provider in `container.py` where `LocalLLMProvider` is currently instantiated.
+3. `AIPipeline` calls the provider through the interface only; no changes are needed in `pipeline.py` or in any agent.
+
+This means moving to a larger model (Mistral 7B, Phi-4 full), adding GPU offloading configuration, or replacing llama.cpp with ExLlamaV2 requires touching exactly one file.

@@ -98,6 +98,14 @@ class DownloadAgent(BaseAgent):
     async def health_check(self) -> AgentHealth:
         return self._healthy({"active_downloads": len(self._active_downloads)})
 
+    def capabilities(self) -> list[str]:
+        return [
+            Topics.CMD_DOWNLOAD_START,
+            Topics.EVT_DOWNLOAD_STARTED,
+            Topics.EVT_DOWNLOAD_COMPLETED,
+            Topics.EVT_DOWNLOAD_FAILED,
+        ]
+
     def analyze_url(self, url: str) -> UrlAnalysis:
         """Analyze a URL and return routing metadata."""
         try:
@@ -138,6 +146,7 @@ class DownloadAgent(BaseAgent):
                            estimated_size=None, requires_auth=requires_auth)
 
     async def _handle_download_start(self, envelope: MessageEnvelope) -> None:
+        self._check_envelope_version(envelope)
         self._record_processed()
         payload = envelope.payload
         url = str(payload.get("url", ""))

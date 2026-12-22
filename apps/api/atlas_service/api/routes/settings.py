@@ -18,6 +18,7 @@ from atlas_service.api.schemas import (
 
 if TYPE_CHECKING:
     from atlas_service.application.settings_service import SettingsService
+    from atlas_service.config import ServiceSettings
     from atlas_service.domain.ports import EngineGateway
 
 
@@ -27,9 +28,32 @@ class BrowseFolderResponse(BaseModel):
     path: str
 
 
+class FeatureFlagsResponse(BaseModel):
+    """Current feature-flag snapshot."""
+
+    enable_llm: bool
+    enable_media_agent: bool
+    enable_verification_agent: bool
+    max_concurrent_downloads: int
+    max_concurrent_conversions: int
+    low_spec_mode: bool
+
+
+class FeatureFlagsPatch(BaseModel):
+    """Partial feature-flag update body for PATCH /settings."""
+
+    enable_llm: bool | None = None
+    enable_media_agent: bool | None = None
+    enable_verification_agent: bool | None = None
+    max_concurrent_downloads: int | None = None
+    max_concurrent_conversions: int | None = None
+    low_spec_mode: bool | None = None
+
+
 def settings_router(
     settings_service: SettingsService,
     engines: EngineGateway,
+    service_settings: ServiceSettings | None = None,
 ) -> APIRouter:
     """Build the settings router around the settings use cases."""
 
@@ -43,6 +67,48 @@ def settings_router(
     async def update_settings(payload: SettingsUpdateRequest) -> SettingsResponse:
         updated = settings_service.update(settings_update_from_request(payload))
         return settings_response(updated, engines.names())
+
+    @router.patch("", response_model=SettingsResponse)
+    async def patch_settings(payload: FeatureFlagsPatch) -> SettingsResponse:
+        """Partially update settings including feature flags."""
+        from atlas_service.domain.settings import SettingsUpdate  # noqa: PLC0415
+
+        patch_data = payload.model_dump(exclude_unset=True)
+        # Only pass fields that belong to SettingsUpdate; the rest go to service_settings
+        settings_fields = {
+            "max_concurrent_downloads",
+        }
+        settings_update_kwargs: dict[str, object] = {}
+        for key in list(patch_data.keys()):
+            if key in settings_fields:
+                settings_update_kwargs[key] = patch_data.pop(key)
+
+        if settings_update_kwargs:
+            settings_service.update(
+                SettingsUpdate(**settings_update_kwargs)  # type: ignore[arg-type]
+            )
+
+        # Persist feature flags on the service_settings object (in-memory for the
+        # running process; a full restart picks them up from env vars).
+        if service_settings is not None:
+            for key, value in patch_data.items():
+                if hasattr(service_settings, key):
+                    object.__setattr__(service_settings, key, value)
+
+        return settings_response(settings_service.current(), engines.names())
+
+    @router.get("/features", response_model=FeatureFlagsResponse)
+    async def read_feature_flags() -> FeatureFlagsResponse:
+        """Return current feature flag values."""
+        cfg = service_settings
+        return FeatureFlagsResponse(
+            enable_llm=cfg.enable_llm if cfg else True,
+            enable_media_agent=cfg.enable_media_agent if cfg else True,
+            enable_verification_agent=cfg.enable_verification_agent if cfg else True,
+            max_concurrent_downloads=cfg.max_concurrent_downloads if cfg else 4,
+            max_concurrent_conversions=cfg.max_concurrent_conversions if cfg else 2,
+            low_spec_mode=cfg.low_spec_mode if cfg else False,
+        )
 
     @router.post("/browse-folder", response_model=BrowseFolderResponse)
     async def browse_folder() -> BrowseFolderResponse:
