@@ -142,7 +142,7 @@ class ConversionQueue:
             if proc is not None:
                 try:
                     proc.terminate()
-                    proc.wait(timeout=5)
+                    await asyncio.to_thread(proc.wait, timeout=5)
                 except Exception as exc:
                     logger.warning("terminate failed for job %s: %s", job_id, exc)
             job.status = ConversionStatus.CANCELLED
@@ -255,7 +255,12 @@ class ConversionQueue:
             self._repo.update_job(job)
             logger.info("Conversion job %s completed -> %s", job.id, result_path)
 
-        except DiskSpaceError:
+        except DiskSpaceError as exc:
+            logger.error("Conversion job %s failed (disk space): %s", job.id, exc)
+            if job.status != ConversionStatus.CANCELLED:
+                job.status = ConversionStatus.FAILED
+                job.error = str(exc)
+                self._repo.update_job(job)
             raise
         except Exception as exc:
             logger.error("Conversion job %s failed: %s", job.id, exc)

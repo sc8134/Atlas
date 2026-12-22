@@ -292,7 +292,9 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
       cancelled = true
       clearInterval(timer)
     }
-  }, [])  useEffect(() => {
+  }, [])
+
+  useEffect(() => {
     saveHistory(messages)
   }, [messages])
 
