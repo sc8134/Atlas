@@ -11,13 +11,18 @@ These routes coexist with the existing GET /api/v1/search route in ai.py
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
+import socket
+import urllib.parse
 import uuid
 from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Query, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+from atlas_service.api.bus_helpers import _await_bus_reply
 
 if TYPE_CHECKING:
     from atlas_agents.bus.message_bus import MessageBus
@@ -27,6 +32,9 @@ logger = logging.getLogger(__name__)
 REPLY_TIMEOUT_SECONDS: float = 10.0
 RATE_LIMIT_SECONDS: float = 2.0
 LOCK_ACQUIRE_TIMEOUT: float = 1.0
+
+# Private/loopback hostnames that must never be passed to yt-dlp.
+_BLOCKED_HOSTNAMES = frozenset({"localhost", "127.0.0.1", "0.0.0.0", "::1"})
 
 # Per-platform rate-limiting state shared across requests within one process.
 _platform_locks: dict[str, asyncio.Lock] = {}
@@ -38,6 +46,38 @@ def _get_platform_lock(platform: str) -> asyncio.Lock:
     if platform not in _platform_locks:
         _platform_locks[platform] = asyncio.Lock()
     return _platform_locks[platform]
+
+
+def _validate_inspect_url(url: str) -> str | None:
+    """Return an error message if *url* should be rejected, else None.
+
+    Checks:
+    - Scheme must be http or https.
+    - Hostname must not be a known loopback/private/link-local address.
+    DNS failures are allowed through (we do not block on DNS errors).
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return f"URL scheme '{parsed.scheme}' is not allowed; use http or https."
+
+    hostname = parsed.hostname or ""
+    if not hostname:
+        return "URL has no hostname."
+
+    if hostname.lower() in _BLOCKED_HOSTNAMES:
+        return f"Requests to '{hostname}' are not allowed."
+
+    # Attempt to resolve and check the IP range.
+    try:
+        resolved_ip = socket.gethostbyname(hostname)
+        addr = ipaddress.ip_address(resolved_ip)
+        if addr.is_private or addr.is_loopback or addr.is_link_local:
+            return f"Requests to private/loopback address '{resolved_ip}' are not allowed."
+    except (socket.gaierror, ValueError):
+        # DNS failure or unresolvable: allow through.
+        pass
+
+    return None
 
 
 # --- Pydantic models -------------------------------------------------------
@@ -98,43 +138,6 @@ class MediaInspectResult(BaseModel):
     best_combined: FormatInfo | None
 
 
-# --- Bus helper ------------------------------------------------------------
-
-
-async def _await_bus_reply(
-    bus: MessageBus,
-    command_topic: str,
-    event_topic: str,
-    payload: dict[str, Any],
-    correlation_id: str,
-    timeout: float = REPLY_TIMEOUT_SECONDS,
-) -> dict[str, Any] | None:
-    """Publish a command and wait for the correlated event payload."""
-    captured: dict[str, Any] = {}
-    reply_event = asyncio.Event()
-
-    async def _capture(env: Any) -> None:
-        if env.correlation_id == correlation_id:
-            captured.update(env.payload)
-            reply_event.set()
-
-    bus.subscribe(event_topic, _capture)
-    try:
-        await bus.publish(
-            command_topic,
-            payload,
-            source_agent="api.search",
-            correlation_id=correlation_id,
-        )
-        try:
-            await asyncio.wait_for(reply_event.wait(), timeout=timeout)
-        except TimeoutError:
-            return None
-        return captured
-    finally:
-        bus.unsubscribe(event_topic, _capture)
-
-
 # --- Result mapping --------------------------------------------------------
 
 
@@ -153,17 +156,18 @@ def _map_result(raw: dict[str, Any]) -> MediaSearchResult:
                 duration_seconds = int(parts[0]) * 60 + int(parts[1])
         except (ValueError, IndexError):
             duration_seconds = None
-    elif isinstance(duration_raw, (int, float)) and duration_raw:
+    elif isinstance(duration_raw, int | float) and duration_raw:
         duration_seconds = int(duration_raw)
 
     snippet = str(raw.get("snippet") or "")
+    channel = raw.get("channel") or raw.get("uploader") or None
     return MediaSearchResult(
         title=str(raw.get("title") or ""),
         url=str(raw.get("url") or ""),
         thumbnail_url=str(raw.get("thumbnail") or "") or None,
         duration_seconds=duration_seconds,
         view_count=int(raw.get("view_count") or 0) or None,
-        channel=None,
+        channel=str(channel) if channel else None,
         platform=source,
         description_short=snippet[:200] if snippet else None,
     )
@@ -224,6 +228,7 @@ def media_search_router(bus: MessageBus) -> APIRouter:
                 "event.search.completed",
                 {"query": q, "source": effective_platform, "limit": limit},
                 correlation_id,
+                source_agent="api.search",
             )
         finally:
             lock.release()
@@ -245,6 +250,14 @@ def media_search_router(bus: MessageBus) -> APIRouter:
     )
     async def inspect_media(body: MediaInspectRequest) -> MediaInspectResult:
         """Extract format metadata for a media URL via the SearchAgent."""
+        # SSRF guard: validate scheme and reject private/loopback IPs.
+        validation_error = _validate_inspect_url(body.url)
+        if validation_error:
+            return JSONResponse(  # type: ignore[return-value]
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                content={"detail": validation_error},
+            )
+
         correlation_id = uuid.uuid4().hex
         captured = await _await_bus_reply(
             bus,
@@ -252,6 +265,7 @@ def media_search_router(bus: MessageBus) -> APIRouter:
             "event.search.inspect_completed",
             {"url": body.url},
             correlation_id,
+            source_agent="api.search",
         )
 
         if captured is None:

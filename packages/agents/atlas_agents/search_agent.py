@@ -19,6 +19,7 @@ import asyncio
 import html
 import re
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TypedDict
 
@@ -33,6 +34,7 @@ RATE_LIMIT_SECONDS = 2.0
 DDG_URL = "https://html.duckduckgo.com/html/"
 REQUEST_TIMEOUT = 10
 SEARCH_CACHE_TTL = 300.0
+SEARCH_CACHE_MAX_SIZE = 256
 
 USER_AGENTS = [
     (
@@ -86,6 +88,7 @@ class SearchResult:
     thumbnail: str = field(default="")
     duration: str = field(default="")
     view_count: int = field(default=0)
+    channel: str | None = field(default=None)
 
 
 def _is_codec_present(codec: str | None) -> bool:
@@ -147,8 +150,24 @@ class SearchAgent(BaseAgent):
         self._last_yt_call: float = 0.0
         self._last_sc_call: float = 0.0
         self._ua_index: int = 0
-        # cache: key = (query, source), value = (timestamp, results)
-        self._search_cache: dict[str, tuple[float, list[SearchResult]]] = {}
+        # LRU cache capped at SEARCH_CACHE_MAX_SIZE entries.
+        # key = "query::source", value = (timestamp, results)
+        self._search_cache: OrderedDict[str, tuple[float, list[SearchResult]]] = OrderedDict()
+        # Per-key locks prevent concurrent misses writing the same key twice.
+        self._cache_locks: dict[str, asyncio.Lock] = {}
+
+    def _get_cache_lock(self, key: str) -> asyncio.Lock:
+        """Return (or create) the per-key asyncio.Lock."""
+        if key not in self._cache_locks:
+            self._cache_locks[key] = asyncio.Lock()
+        return self._cache_locks[key]
+
+    def _cache_put(self, key: str, results: list[SearchResult]) -> None:
+        """Insert *key* into the LRU cache, evicting the oldest entry if full."""
+        self._search_cache[key] = (time.monotonic(), results)
+        self._search_cache.move_to_end(key)
+        while len(self._search_cache) > SEARCH_CACHE_MAX_SIZE:
+            self._search_cache.popitem(last=False)
 
     async def start(self) -> None:
         """Subscribe to bus topics."""
@@ -173,6 +192,8 @@ class SearchAgent(BaseAgent):
             "command.search.inspect",
             Topics.EVT_SEARCH_COMPLETED,
             "event.search.inspect_completed",
+            "command.soundcloud.search",
+            "event.soundcloud.search_completed",
         ]
 
     # ------------------------------------------------------------------
@@ -217,66 +238,71 @@ class SearchAgent(BaseAgent):
         )
         await self._emit_task_started("search", correlation_id)
 
-        # Cache lookup
         cache_key = f"{query}::{source_filter}"
-        cached = self._search_cache.get(cache_key)
-        if cached is not None:
-            ts, cached_results = cached
-            if (time.monotonic() - ts) < SEARCH_CACHE_TTL:
-                self._logger.debug("search cache hit for %r", cache_key)
-                await self._bus.publish(
-                    Topics.EVT_SEARCH_COMPLETED,
-                    {
-                        "query": query,
-                        "results": [
-                            {
-                                "title": r.title,
-                                "url": r.url,
-                                "snippet": r.snippet,
-                                "source": r.source,
-                                "thumbnail": r.thumbnail,
-                                "duration": r.duration,
-                                "view_count": r.view_count,
-                            }
-                            for r in cached_results
-                        ],
-                        "correlation_id": correlation_id,
-                        "cached": True,
-                    },
-                    source_agent=self.name,
-                    correlation_id=correlation_id,
+
+        # Use a per-key lock to prevent concurrent misses writing the same key.
+        async with self._get_cache_lock(cache_key):
+            cached = self._search_cache.get(cache_key)
+            if cached is not None:
+                ts, cached_results = cached
+                if (time.monotonic() - ts) < SEARCH_CACHE_TTL:
+                    # Move to end to mark as recently used.
+                    self._search_cache.move_to_end(cache_key)
+                    self._logger.debug("search cache hit for %r", cache_key)
+                    await self._bus.publish(
+                        Topics.EVT_SEARCH_COMPLETED,
+                        {
+                            "query": query,
+                            "results": [
+                                {
+                                    "title": r.title,
+                                    "url": r.url,
+                                    "snippet": r.snippet,
+                                    "source": r.source,
+                                    "thumbnail": r.thumbnail,
+                                    "duration": r.duration,
+                                    "view_count": r.view_count,
+                                    "channel": r.channel,
+                                }
+                                for r in cached_results
+                            ],
+                            "correlation_id": correlation_id,
+                            "cached": True,
+                        },
+                        source_agent=self.name,
+                        correlation_id=correlation_id,
+                    )
+                    return
+
+            results: list[SearchResult] = []
+            t0 = time.monotonic()
+
+            if source_filter in ("all", "local"):
+                local = await asyncio.to_thread(self._search_local, query)
+                results.extend(local)
+
+            if source_filter in ("all", "duckduckgo", "web"):
+                ddg = await self._search_duckduckgo(query)
+                results.extend(ddg)
+
+            if source_filter in ("all", "youtube"):
+                yt = await asyncio.to_thread(
+                    self._youtube_search, query, min(limit, 8)
                 )
-                return
+                results.extend(yt)
 
-        results: list[SearchResult] = []
-        t0 = time.monotonic()
+            if source_filter in ("all", "soundcloud"):
+                sc = await asyncio.to_thread(
+                    self._soundcloud_search, query, min(limit, 8)
+                )
+                results.extend(sc)
 
-        if source_filter in ("all", "local"):
-            local = await asyncio.to_thread(self._search_local, query)
-            results.extend(local)
+            duration = time.monotonic() - t0
+            self._record_duration(duration)
+            await self._emit_task_completed("search", correlation_id, duration)
 
-        if source_filter in ("all", "duckduckgo", "web"):
-            ddg = await self._search_duckduckgo(query)
-            results.extend(ddg)
-
-        if source_filter in ("all", "youtube"):
-            yt = await asyncio.to_thread(
-                self._youtube_search, query, min(limit, 8)
-            )
-            results.extend(yt)
-
-        if source_filter in ("all", "soundcloud"):
-            sc = await asyncio.to_thread(
-                self._soundcloud_search, query, min(limit, 8)
-            )
-            results.extend(sc)
-
-        duration = time.monotonic() - t0
-        self._record_duration(duration)
-        await self._emit_task_completed("search", correlation_id, duration)
-
-        # Store in cache
-        self._search_cache[cache_key] = (time.monotonic(), results)
+            # Store in LRU cache.
+            self._cache_put(cache_key, results)
 
         await self._bus.publish(
             Topics.EVT_SEARCH_COMPLETED,
@@ -291,6 +317,7 @@ class SearchAgent(BaseAgent):
                         "thumbnail": r.thumbnail,
                         "duration": r.duration,
                         "view_count": r.view_count,
+                        "channel": r.channel,
                     }
                     for r in results
                 ],
@@ -475,6 +502,7 @@ class SearchAgent(BaseAgent):
                         f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
                     )
                 view_count = int(entry.get("view_count") or 0)
+                channel = entry.get("channel") or entry.get("uploader") or None
                 results.append(SearchResult(
                     title=str(entry.get("title") or ""),
                     url=url,
@@ -483,6 +511,7 @@ class SearchAgent(BaseAgent):
                     thumbnail=thumbnail,
                     duration=duration_str,
                     view_count=view_count,
+                    channel=str(channel) if channel else None,
                 ))
             return results
         except Exception as exc:
@@ -535,6 +564,7 @@ class SearchAgent(BaseAgent):
                         f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
                     )
                 view_count = int(entry.get("view_count") or 0)
+                channel = entry.get("channel") or entry.get("uploader") or None
                 results.append(SearchResult(
                     title=str(entry.get("title") or ""),
                     url=url,
@@ -543,6 +573,7 @@ class SearchAgent(BaseAgent):
                     thumbnail=thumbnail,
                     duration=duration_str,
                     view_count=view_count,
+                    channel=str(channel) if channel else None,
                 ))
             return results
         except Exception as exc:

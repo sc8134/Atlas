@@ -5,10 +5,10 @@
  * - Large centered search bar with amber focus ring
  * - Platform toggle pills: All / YouTube / SoundCloud / Web
  * - MediaResultCard grid for results
- * - URL paste detection: auto-inspect on paste of http(s) URL
+ * - URL paste detection: auto-inspect on paste of http(s) URL (debounced 400 ms)
  * - Recent searches in localStorage (key: atlas_recent_searches, last 5)
  * - Ctrl+K keyboard shortcut to focus search input
- * - MediaInspectModal for format inspection
+ * - MediaInspectModal for format inspection (only rendered when inspectData is set)
  * - Quick download via createDownload
  */
 
@@ -34,6 +34,7 @@ const PLATFORMS: { value: Platform; label: string }[] = [
 
 const RECENT_KEY = 'atlas_recent_searches'
 const MAX_RECENT = 5
+const INSPECT_DEBOUNCE_MS = 400
 
 function loadRecentSearches(): string[] {
   try {
@@ -93,6 +94,10 @@ export default function SearchPage() {
   const [inspecting, setInspecting] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
+  // Debounce timer for auto-inspect
+  const inspectDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // AbortController for in-flight inspect requests
+  const inspectAbortRef = useRef<AbortController | null>(null)
 
   // Load recent searches on mount
   useEffect(() => {
@@ -146,24 +151,44 @@ export default function SearchPage() {
   }
 
   async function openInspect(url: string) {
+    // Cancel any in-flight inspect request.
+    if (inspectAbortRef.current) {
+      inspectAbortRef.current.abort()
+    }
+    const controller = new AbortController()
+    inspectAbortRef.current = controller
+
     setInspectUrl(url)
     setInspectData(null)
     setInspecting(true)
     try {
       const result = await inspectUrl(url)
-      setInspectData(result)
+      if (!controller.signal.aborted) {
+        setInspectData(result)
+      }
     } catch (err) {
-      setError(err instanceof AtlasApiError ? err.message : 'Inspect failed')
-      setInspectUrl(null)
+      if (!controller.signal.aborted) {
+        setError(err instanceof AtlasApiError ? err.message : 'Inspect failed')
+        setInspectUrl(null)
+      }
     } finally {
-      setInspecting(false)
+      if (!controller.signal.aborted) {
+        setInspecting(false)
+      }
     }
   }
 
   function handleInputChange(value: string) {
     setQuery(value)
     if (isHttpUrl(value)) {
-      openInspect(value)
+      // Debounce the auto-inspect to avoid a request per keystroke.
+      if (inspectDebounceRef.current !== null) {
+        clearTimeout(inspectDebounceRef.current)
+      }
+      inspectDebounceRef.current = setTimeout(() => {
+        inspectDebounceRef.current = null
+        openInspect(value)
+      }, INSPECT_DEBOUNCE_MS)
     }
   }
 
@@ -453,6 +478,13 @@ export default function SearchPage() {
           </div>
         )}
 
+        {/* Inline inspect loading indicator (shown while inspecting before modal opens) */}
+        {inspecting && !inspectData && (
+          <div style={{ textAlign: 'center', paddingTop: 20, color: '#94a3b8', fontSize: 14 }}>
+            Inspecting URL...
+          </div>
+        )}
+
         {/* No results */}
         {searched && !searching && results.length === 0 && (
           <div style={{ textAlign: 'center', paddingTop: 40 }}>
@@ -498,14 +530,14 @@ export default function SearchPage() {
         )}
       </main>
 
-      {/* Inspect modal */}
-      {(inspectUrl_state && (inspectData || inspecting)) && (
+      {/* Inspect modal – only rendered once inspectData is available */}
+      {inspectUrl_state && inspectData && (
         <MediaInspectModal
           url={inspectUrl_state}
-          initialData={inspectData ?? undefined}
+          initialData={inspectData}
           onClose={() => { setInspectUrl(null); setInspectData(null) }}
           onDownload={(_url, _fmtId) => {
-            // createDownload is called inside the modal; nothing extra needed here
+            showToast('Download queued')
           }}
         />
       )}
