@@ -414,3 +414,66 @@ export function restartAgent(name: string): Promise<{ status: string; agent: str
 export function getBusStats(): Promise<BusStats> {
   return request<BusStats>('/api/v1/agents/bus/stats')
 }
+
+// --- Media Search ---------------------------------------------------------
+
+export interface MediaSearchResult {
+  title: string
+  url: string
+  thumbnail_url: string | null
+  duration_seconds: number | null
+  view_count: number | null
+  channel: string | null
+  platform: string
+  description_short: string | null
+}
+
+export interface FormatInfo {
+  format_id: string
+  ext: string
+  resolution: string
+  vcodec: string | null
+  acodec: string | null
+  filesize_approx: number | null
+  tbr_kbps: number | null
+  is_video: boolean
+  is_audio: boolean
+  label: string
+}
+
+export interface MediaInspectResult {
+  title: string
+  thumbnail_url: string | null
+  duration_seconds: number | null
+  description: string | null
+  uploader: string | null
+  formats: FormatInfo[]
+  best_video: FormatInfo | null
+  best_audio: FormatInfo | null
+  best_combined: FormatInfo | null
+}
+
+export interface MediaSearchResponse {
+  query: string
+  results: MediaSearchResult[]
+}
+
+export function searchMedia(
+  query: string,
+  platform: string = 'all',
+  limit: number = 12,
+): Promise<MediaSearchResponse> {
+  const qs = new URLSearchParams({
+    q: query,
+    platform,
+    limit: String(limit),
+  })
+  return request<MediaSearchResponse>(`/api/v1/search/media?${qs.toString()}`)
+}
+
+export function inspectUrl(url: string): Promise<MediaInspectResult> {
+  return request<MediaInspectResult>('/api/v1/search/inspect', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  })
+}

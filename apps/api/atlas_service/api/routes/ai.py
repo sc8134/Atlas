@@ -449,7 +449,33 @@ def ai_router(
                 correlation_id,
             )
             results = list((captured or {}).get("results", []))
-            if results:
+
+            # Also attempt a media search on YouTube for richer results.
+            media_corr = uuid.uuid4().hex
+            media_captured = await _await_bus_reply(
+                bus,
+                "command.search.query",
+                "event.search.completed",
+                {"query": action.query, "source": "youtube"},
+                media_corr,
+            )
+            media_results = list((media_captured or {}).get("results", []))
+
+            if media_results:
+                card_lines = []
+                for r in media_results[:3]:
+                    title = r.get("title", "")
+                    source = r.get("source", "youtube")
+                    duration = r.get("duration", "")
+                    url = r.get("url", "")
+                    card_lines.append(f"  {title} | {source} | {duration} | {url}")
+                reply = (
+                    f'Found {len(media_results)} media result(s) for "{action.query}":\n'
+                    + "\n".join(card_lines)
+                    + "\n\nUse Inspect in the Search page to see "
+                    "all available formats before downloading."
+                )
+            elif results:
                 lines = [f"Found {len(results)} result(s):"]
                 for r in results[:5]:
                     lines.append(f"  - {r.get('title', 'Result')}: {r.get('url', '')}")

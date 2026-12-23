@@ -14,6 +14,7 @@ from atlas_service.api.error_handlers import install_error_handlers
 from atlas_service.api.middleware import TracingMiddleware
 from atlas_service.api.routes.agents import agents_router
 from atlas_service.api.routes.ai import ai_router, search_router
+from atlas_service.api.routes.search import media_search_router
 from atlas_service.api.routes.diagnostics import diagnostics_router
 from atlas_service.api.routes.downloads import downloads_router
 from atlas_service.api.routes.engines import engines_router
@@ -89,6 +90,7 @@ def create_app(
         conversion_queue=container.conversion_queue,
     ))
     api.include_router(search_router(container.bus))
+    api.include_router(media_search_router(container.bus))
     api.include_router(agents_router(container.agent_registry, container.bus))
     api.include_router(media_router(
         library=container.media_library,
