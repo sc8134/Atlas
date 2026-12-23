@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import uuid
 from typing import TYPE_CHECKING, Any
 
@@ -36,6 +37,7 @@ from atlas_ai.routing.actions import (
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 
+from atlas_service.api.bus_helpers import _await_bus_reply
 from atlas_service.domain.downloads import DownloadPriority
 from atlas_service.domain.errors import DownloadNotFoundError, DownloadStateError
 
@@ -47,6 +49,12 @@ if TYPE_CHECKING:
     from atlas_service.application.download_service import DownloadService
 
 logger = logging.getLogger(__name__)
+
+# Media-signal words that gate the concurrent YouTube probe.
+_MEDIA_SIGNAL_RE = re.compile(
+    r"\b(music|video|song|movie|album|audio|watch|youtube|listen|stream)\b",
+    re.IGNORECASE,
+)
 
 CONFIDENCE_THRESHOLD: float = 0.65
 # Kept as documentation of the historical behaviour: downloads once needed
@@ -181,40 +189,6 @@ def _format_status_reply(
     return "\n".join(lines)
 
 
-async def _await_bus_reply(
-    bus: MessageBus,
-    command_topic: str,
-    event_topic: str,
-    payload: dict[str, Any],
-    correlation_id: str,
-    timeout: float = ACTION_WAIT_SECONDS,
-) -> dict[str, Any] | None:
-    """Publish a command and wait for the correlated event payload."""
-    captured: dict[str, Any] = {}
-    reply_event = asyncio.Event()
-
-    async def _capture(env: Any) -> None:
-        if env.correlation_id == correlation_id:
-            captured.update(env.payload)
-            reply_event.set()
-
-    bus.subscribe(event_topic, _capture)
-    try:
-        await bus.publish(
-            command_topic,
-            payload,
-            source_agent="ai.chat",
-            correlation_id=correlation_id,
-        )
-        try:
-            await asyncio.wait_for(reply_event.wait(), timeout=timeout)
-        except TimeoutError:
-            return None
-        return captured
-    finally:
-        bus.unsubscribe(event_topic, _capture)
-
-
 def ai_router(
     pipeline: AIPipeline,
     downloads: DownloadService,
@@ -236,20 +210,6 @@ def ai_router(
         action = result.action
         action_type_str = action.action_type.value
         used_llm = result.used_llm
-
-        if result.clarification_needed:
-            return ChatResponse(
-                intent=result.intent,
-                confidence=result.confidence,
-                action_type=action_type_str,
-                reply=result.reply,
-                clarification_needed=True,
-                clarification_question=result.clarification_question,
-                download_card=None,
-                session_id=payload.session_id,
-                used_llm=used_llm,
-                used_fallback=result.used_fallback,
-            )
 
         if result.clarification_needed:
             return ChatResponse(
@@ -333,6 +293,7 @@ def ai_router(
                         "engine_hint": action.engine_hint,
                     },
                     correlation_id,
+                    source_agent="ai.chat",
                 )
                 if started is None:
                     reply = (
@@ -440,18 +401,72 @@ def ai_router(
 
         elif action.action_type == ActionType.SEARCH_CONTENT:
             assert isinstance(action, SearchContentAction)
-            correlation_id = uuid.uuid4().hex
-            captured = await _await_bus_reply(
-                bus,
-                "command.search.query",
-                "event.search.completed",
-                {"query": action.query},
-                correlation_id,
+
+            # Determine whether the query has a media signal or the user
+            # explicitly selected the YouTube platform.
+            has_media_signal = bool(_MEDIA_SIGNAL_RE.search(action.query or ""))
+            platform = str(getattr(action, "platform", "") or "").lower()
+            run_youtube = has_media_signal or platform == "youtube"
+
+            # Fire the general web search unconditionally.
+            web_corr = uuid.uuid4().hex
+            web_fut = asyncio.ensure_future(
+                _await_bus_reply(
+                    bus,
+                    "command.search.query",
+                    "event.search.completed",
+                    {"query": action.query},
+                    web_corr,
+                    source_agent="ai.chat",
+                )
             )
-            results = list((captured or {}).get("results", []))
-            if results:
-                lines = [f"Found {len(results)} result(s):"]
-                for r in results[:5]:
+
+            if run_youtube:
+                media_corr = uuid.uuid4().hex
+                yt_fut = asyncio.ensure_future(
+                    _await_bus_reply(
+                        bus,
+                        "command.search.query",
+                        "event.search.completed",
+                        {"query": action.query, "source": "youtube"},
+                        media_corr,
+                        source_agent="ai.chat",
+                    )
+                )
+                web_captured, yt_captured = await asyncio.gather(web_fut, yt_fut)
+            else:
+                web_captured = await web_fut
+                yt_captured = None
+
+            web_results: list[dict[str, Any]] = list((web_captured or {}).get("results", []))
+            yt_results: list[dict[str, Any]] = list((yt_captured or {}).get("results", []))
+
+            # Merge: YouTube first, then web results, deduplicated by URL.
+            seen_urls: set[str] = set()
+            merged: list[dict[str, Any]] = []
+            for r in yt_results + web_results:
+                url = r.get("url", "")
+                if url and url not in seen_urls:
+                    seen_urls.add(url)
+                    merged.append(r)
+
+            if yt_results:
+                card_lines = []
+                for r in yt_results[:3]:
+                    title = r.get("title", "")
+                    source = r.get("source", "youtube")
+                    duration = r.get("duration", "")
+                    url = r.get("url", "")
+                    card_lines.append(f"  {title} | {source} | {duration} | {url}")
+                reply = (
+                    f'Found {len(merged)} result(s) for "{action.query}":\n'
+                    + "\n".join(card_lines)
+                    + "\n\nUse Inspect in the Search page to see "
+                    "all available formats before downloading."
+                )
+            elif web_results:
+                lines = [f"Found {len(web_results)} result(s):"]
+                for r in web_results[:5]:
                     lines.append(f"  - {r.get('title', 'Result')}: {r.get('url', '')}")
                 reply = "\n".join(lines)
             else:
@@ -659,6 +674,7 @@ def search_router(bus: MessageBus) -> APIRouter:
             "event.search.completed",
             {"query": q, "source": source},
             correlation_id,
+            source_agent="api.search",
         )
         results = list((captured or {}).get("results", []))
         return SearchResponse(query=q, results=results)
