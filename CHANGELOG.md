@@ -11,18 +11,51 @@ are not reconstructed here.
 
 ## [Unreleased]
 
-These are current working-tree changes that no tag covers yet; they are not
-part of any released version.
+These are working-tree changes that no tag covers yet; they are not part of
+any released version. Each entry notes its state: committed-but-untagged,
+uncommitted, or untracked.
+
+### Added
+
+- Reliability-pass tests in `tests/test_reliability_pass.py` (untracked).
+- Regression tests for the v0.8.0 download-event fan-out work in
+  `tests/test_regression_v080.py` (untracked).
+- Component tests for the Analytics and Settings pages
+  (`apps/web/src/pages/AnalyticsPage.test.tsx`,
+  `apps/web/src/pages/SettingsPage.test.tsx`) (untracked).
+- Optional code-signing support in `scripts/build-installer.ps1`: when
+  `ATLAS_SIGN_CERT`/`ATLAS_SIGN_PASSWORD` or `ATLAS_SIGN_THUMBPRINT` are set,
+  signtool signs both `atlas-service.exe` and `Atlas-Setup.exe`; builds stay
+  unsigned otherwise (uncommitted).
+- A `requirements.lock` dependency lock file at the repo root (untracked).
 
 ### Changed
 
 - Regenerated `installer/atlas.ico` as a multi-resolution PNG ICO built from
   the vector logo, and added `scripts/make_ico.py` and the task artifacts under
-  `.agents/tasks/atlas-icon-regen/` (commit `f2628e0`).
+  `.agents/tasks/atlas-icon-regen/` (committed in `f2628e0`, untagged).
 - Added a proprietary `LICENSE` at the repo root and aligned the README license
   badge and License section with it (uncommitted working-tree edits).
-- Added reliability-pass tests in `tests/test_reliability_pass.py`
-  (untracked working-tree file).
+- Version metadata synced to 0.11.0 across `pyproject.toml`,
+  `atlas_service.__version__`, `apps/web/package.json`,
+  `apps/web/package-lock.json`, `installer/atlas-setup.nsi`, and the root
+  `package-lock.json` (uncommitted; the web lockfile root entry still says
+  0.1.0 at the last commit).
+- `pyproject.toml` pytest addopts gained coverage reporting with a
+  `--cov-fail-under=45` gate, plus a `pytest-cov` dev dependency and
+  `[tool.coverage]` omit/exclude rules (uncommitted).
+- SSE `/downloads/stream` progress generator exits as soon as the client
+  disconnects, so no orphaned streaming task keeps running per closed
+  connection (`apps/api/atlas_service/api/routes/downloads.py`,
+  uncommitted).
+- Conversion-queue worker survives a failing job: `_process` failures are
+  caught and logged without stopping the worker loop
+  (`packages/media/atlas_media/conversion/queue.py`, uncommitted).
+- 204 DELETE endpoints declare `response_model=None` across the agents, ai,
+  downloads, and media route modules (uncommitted).
+- `docs/hardening-maturity-plan.md` baseline updated to v0.11.0, with Phase
+  5.1 marked done and the Media Search Hub recorded as Phase 5.2
+  (uncommitted).
 
 ## [0.11.0] — 2026-12-23
 

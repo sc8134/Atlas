@@ -213,7 +213,7 @@ cd apps\web && npm install && cd ..\..
 
 # Python only
 .venv\Scripts\python -m pytest          # full suite
-.venv\Scripts\python -m mypy .          # type check
+.venv\Scripts\python -m mypy apps\api packages\my-engine packages\my-dl tests   # type check (same scope as scripts/validate.ps1 and CI)
 .venv\Scripts\python -m ruff check .    # lint
 
 # Frontend only
