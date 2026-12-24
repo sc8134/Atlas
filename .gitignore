@@ -23,3 +23,10 @@ vendor/**/*.zip
 vendor/**/aria2-*/
 
 installer/Atlas-Setup.exe
+
+# runtime artifacts
+.coverage
+.worktrees/
+
+# agent task working directories (review files, backups, etc.)
+.agents/
