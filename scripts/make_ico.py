@@ -1,112 +1,143 @@
-"""Generate installer/atlas.ico from the Atlas logo geometry using Pillow.
+"""Generate installer/atlas.ico from the Atlas vector logo.
 
-Produces a Windows ICO with four embedded sizes: 16, 32, 48, 256.
+Renders apps/web/src/assets/logo.svg at each target pixel size (the SVG is
+rasterised per size, never downscaled from one large render) and packs the
+resulting PNG frames into a Windows ICO. Frames are PNG-compressed for every
+size including 256px, which Windows has supported since Vista.
+
 Run with:  python scripts/make_ico.py
 """
 
 from __future__ import annotations
 
-import math
+import struct
+import subprocess
+import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
+
+SIZES = [16, 24, 32, 48, 64, 128, 256]
+
+BROWSER_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+]
 
 
-def _draw_atlas_icon(size: int) -> Image.Image:
-    """Render the Atlas logo at the given square pixel size."""
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
+def _browser_executable() -> str:
+    for candidate in BROWSER_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    raise SystemExit("no Chrome or Edge executable found to rasterise the logo")
 
-    cx = size / 2
-    cy = size / 2
-    r_outer = size / 2 - 1
 
-    # Dark navy background circle
-    draw.ellipse(
-        [cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer],
-        fill=(7, 13, 26, 255),
+def _svg_sized(svg_text: str, size: int) -> str:
+    """Return the logo markup rendered at the exact requested pixel size."""
+    root = svg_text.split(">", 1)[0]
+    sized_root = root.replace('width="64"', f'width="{size}"').replace(
+        'height="64"', f'height="{size}"'
     )
+    return sized_root + ">" + svg_text.split(">", 1)[1]
 
-    # Amber outer ring
-    ring_w = max(1, int(size * 0.025))
-    draw.ellipse(
-        [cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer],
-        outline=(245, 158, 11, 180),
-        width=ring_w,
+
+def _render_with_cairosvg(svg_text: str, size: int) -> Image.Image:
+    import cairosvg
+    from io import BytesIO
+
+    png = cairosvg.svg2png(
+        bytestring=svg_text.encode("utf-8"), output_width=size, output_height=size
     )
+    return Image.open(BytesIO(png)).convert("RGBA")
 
-    # Cyan globe circle
-    globe_r = size * 0.28
-    draw.ellipse(
-        [cx - globe_r, cy - globe_r, cx + globe_r, cy + globe_r],
-        outline=(6, 182, 212, 200),
-        width=max(1, int(size * 0.02)),
+
+def _render_with_headless_browser(svg_text: str, size: int) -> Image.Image:
+    """Rasterise the SVG with a headless Chrome/Edge screenshot."""
+    html = (
+        "<!doctype html><html><head><style>"
+        "html,body{margin:0;padding:0;background:transparent;overflow:hidden}"
+        "</style></head><body>"
+        + _svg_sized(svg_text, size)
+        + "</body></html>"
     )
+    with tempfile.TemporaryDirectory() as workdir:
+        html_path = Path(workdir) / "logo.html"
+        png_path = Path(workdir) / "logo.png"
+        html_path.write_text(html, encoding="utf-8")
+        subprocess.run(
+            [
+                _browser_executable(),
+                "--headless=new",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                "--force-device-scale-factor=1",
+                f"--user-data-dir={Path(workdir) / 'profile'}",
+                "--default-background-color=00000000",
+                f"--window-size={size},{size}",
+                f"--screenshot={png_path}",
+                html_path.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=120,
+        )
+        img = Image.open(png_path).convert("RGBA")
+        if img.size != (size, size):
+            img = img.resize((size, size), Image.Resampling.LANCZOS)
+        return img
 
-    # Amber tilted orbit ellipse (approximated as a rotated ellipse)
-    orbit_rx = size * 0.40
-    orbit_ry = size * 0.14
-    angle_deg = -20
-    angle_rad = math.radians(angle_deg)
-    steps = max(60, size * 2)
-    orbit_points: list[tuple[float, float]] = []
-    for i in range(steps + 1):
-        t = 2 * math.pi * i / steps
-        x = orbit_rx * math.cos(t)
-        y = orbit_ry * math.sin(t)
-        xr = x * math.cos(angle_rad) - y * math.sin(angle_rad)
-        yr = x * math.sin(angle_rad) + y * math.cos(angle_rad)
-        orbit_points.append((cx + xr, cy + yr))
-    orbit_w = max(1, int(size * 0.028))
-    draw.line(orbit_points, fill=(245, 158, 11, 230), width=orbit_w)
 
-    # White "A" glyph in the centre - drawn as a triangle outline
-    letter_h = size * 0.38
-    letter_w = size * 0.30
-    ax = cx - letter_w / 2
-    bx = cx + letter_w / 2
-    top_y = cy - letter_h * 0.55
-    bot_y = cy + letter_h * 0.45
-    mid_y = cy + letter_h * 0.05
-    glyph_w = max(1, int(size * 0.07))
+def _render_frame(svg_text: str, size: int) -> Image.Image:
+    """Render the vector logo at exactly ``size`` x ``size`` pixels."""
+    try:
+        return _render_with_cairosvg(svg_text, size)
+    except Exception:
+        return _render_with_headless_browser(svg_text, size)
 
-    # Left leg
-    draw.line([(ax, bot_y), (cx, top_y)], fill=(241, 245, 249, 255), width=glyph_w)
-    # Right leg
-    draw.line([(cx, top_y), (bx, bot_y)], fill=(241, 245, 249, 255), width=glyph_w)
-    # Crossbar
-    cross_lx = cx - letter_w * 0.28
-    cross_rx = cx + letter_w * 0.28
-    draw.line([(cross_lx, mid_y), (cross_rx, mid_y)], fill=(241, 245, 249, 255), width=glyph_w)
 
-    # Amber satellite dot on orbit
-    sat_angle = math.radians(-20 + 45)
-    sat_x = cx + orbit_rx * math.cos(sat_angle)
-    sat_y = cy + orbit_ry * math.sin(math.radians(-20 + 45))
-    sat_r = max(1, int(size * 0.045))
-    draw.ellipse(
-        [sat_x - sat_r, sat_y - sat_r, sat_x + sat_r, sat_y + sat_r],
-        fill=(245, 158, 11, 230),
-    )
+def _png_bytes(img: Image.Image) -> bytes:
+    from io import BytesIO
 
-    return img
+    buffer = BytesIO()
+    img.save(buffer, format="PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def _pack_ico(frames: dict[int, bytes]) -> bytes:
+    """Assemble an ICONDIR whose entries point at PNG-compressed frames."""
+    sizes = sorted(frames)
+    header = struct.pack("<HHH", 0, 1, len(sizes))
+    entries = b""
+    blobs = b""
+    offset = 6 + 16 * len(sizes)
+    for size in sizes:
+        data = frames[size]
+        entries += struct.pack(
+            "<BBBBHHII",
+            size % 256,  # 0 marks a 256px frame
+            size % 256,
+            0,
+            0,
+            1,
+            32,
+            len(data),
+            offset,
+        )
+        blobs += data
+        offset += len(data)
+    return header + entries + blobs
 
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
+    logo_path = repo_root / "apps" / "web" / "src" / "assets" / "logo.svg"
     out_path = repo_root / "installer" / "atlas.ico"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    sizes = [16, 32, 48, 256]
-    frames = [_draw_atlas_icon(s).convert("RGBA") for s in sizes]
-
-    # ICO format: save the largest first; Pillow builds a valid multi-size ICO
-    frames[0].save(
-        out_path,
-        format="ICO",
-        sizes=[(s, s) for s in sizes],
-        append_images=frames[1:],
-    )
+    svg_text = logo_path.read_text(encoding="utf-8")
+    frames = {size: _png_bytes(_render_frame(svg_text, size)) for size in SIZES}
+    out_path.write_bytes(_pack_ico(frames))
     print(f"Created {out_path}  ({out_path.stat().st_size} bytes)")
 
 
