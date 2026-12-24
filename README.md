@@ -258,6 +258,12 @@ for details.
 
 ---
 
+## Related projects
+
+**[ShoreKeep](https://github.com/sc8134/ShoreKeep)** - a companion tool by the same author.
+
+---
+
 <div align="center">
 
 Built with purpose by Sagar Roka Chhetri
