@@ -1,7 +1,7 @@
 # Atlas Hardening, Reliability, Extensibility and Architecture Maturity Plan
 
 **Target:** Push Atlas from current ~9.7 toward professional-grade (9.9+)
-**Current version baseline:** v0.8.0 (Phase 5 Done, Phase 5.1 Hardening Active)
+**Current version baseline:** v0.11.0 (Phase 5 Done, Phase 5.1 Hardening Done — sprints A–C landed; Media Search Hub shipped as 5.2)
 **Date:** 21 December 2026
 **Rule:** Do not start Phase 6 (Cloud) until the P0 and majority of P1 items in this document are closed.
 
@@ -292,7 +292,7 @@ Document and implement behaviour when:
 13. Signing path + upgrade/uninstall verification
 14. Graceful degradation matrix implemented and tested
 
-**Only after Sprint A-C are largely green -> mark Phase 5.1 Done and consider Phase 6.**
+**Sprint A-C completed green -> Phase 5.1 marked Done with the v0.10.0 release; Phase 5.2 (Media Search Hub) shipped as v0.11.0.**
 
 ---
 
