@@ -10,9 +10,9 @@ Built by Sagar Roka Chhetri
 
 [![Release](https://img.shields.io/github/v/release/sc8134/Atlas?color=f59e0b&labelColor=0a0f1e&style=flat-square)](https://github.com/sc8134/Atlas/releases)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-06b6d4?labelColor=0a0f1e&style=flat-square)](https://python.org)
-[![License](https://img.shields.io/badge/License-MIT-10b981?labelColor=0a0f1e&style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-Proprietary-e11d48?labelColor=0a0f1e&style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows-475569?labelColor=0a0f1e&style=flat-square)](https://github.com/sc8134/Atlas/releases)
-[![Tests](https://img.shields.io/badge/Tests-370%20passing-10b981?labelColor=0a0f1e&style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-pytest%20%C2%B7%20mypy%20%C2%B7%20ruff-10b981?labelColor=0a0f1e&style=flat-square)](tests/)
 
 </div>
 
@@ -45,35 +45,26 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 ---
 
-## What's New in v0.8.0
+## What's New
 
-### Hardening & Polish (Phase 5 → v0.8.0)
+### v0.11.0 — Media Search Hub
 
-**All downloads now trigger verification and media indexing.** Previously only AI-chat downloads activated the Verification Agent and Media Agent; every REST/UI-created download now publishes `event.download.completed` so checksums are computed, formats are detected, thumbnails are extracted, and files are indexed automatically — regardless of how the transfer was started.
+**Search across YouTube, SoundCloud, and the web.** The Search page is now a media search hub: platform pills (All / YouTube / SoundCloud / Web), result cards with thumbnails, durations, and channel names, recent searches kept locally, and a Ctrl+K shortcut to focus the bar.
 
-**AI chat is fully wired.** MediaConvert queues real conversion jobs. SystemStatus replies with live queue metrics. SearchContent uses the DuckDuckGo+local SearchAgent. CancelAll now cancels (not pauses). The download card is populated on every enqueue.
+**Inspect any media URL before downloading.** `POST /api/v1/search/inspect` extracts every downloadable format via yt-dlp without transferring content, and the inspect modal lets you pick an exact format before queueing the download. Pasting an http(s) URL into the search bar opens inspection automatically (400 ms debounce, in-flight requests aborted on new input).
 
-**New `/api/v1/search` endpoint.** The Search page now calls the agent-backed search and shows both local download history and DuckDuckGo web results side-by-side.
+**Agent-backed media search over the bus.** `GET /api/v1/search/media` routes platform queries to the SearchAgent with per-platform rate limiting; results carry channel/uploader metadata and SoundCloud is declared in the agent's capabilities.
 
-**New `/api/v1/analytics/storage` endpoint.** The Sidebar bandwidth, storage bar, agent-count badge, and version are all live data instead of hardcoded placeholders.
+**AI chat search upgraded.** The `SearchContent` action now runs the general and YouTube searches concurrently (`asyncio.gather`), merges deduplicated results instead of discarding web results, and only probes YouTube when the query carries a media signal or an explicit YouTube platform choice.
 
-**New `/api/v1/downloads/{id}/verification` endpoint.** Surfaces the latest checksum, format-detection, and pass/fail result for any completed download.
+**Hardened contracts.** Inspect URLs are validated server-side: http/https schemes only, private, loopback, and link-local targets rejected with 422. Every route that waits on a correlated bus event now shares one `_await_bus_reply` helper (`atlas_service.api.bus_helpers`) with a configurable timeout. The agent search cache is per-key lock guarded and LRU-capped at 256 entries.
 
-**LLM status in the UI.** ChatPanel now polls `/api/v1/ai/llm/status`, shows the model download progress bar and percentage, surfaces a "Prepare AI" button when the model has not been downloaded, and colors the AI dot in the status bar amber while loading and green when ready.
+### v0.10.0 — Hardening sprints and release
 
-**Bandwidth limits enforced.** Speed limits from Settings are now applied to aria2c (`--max-overall-download-limit`) and yt-dlp (`ratelimit`). `BandwidthManager.update_limits` is called live on every settings save so no restart is required.
+**Sprints A–C landed back to back:** Sprint A reliability core, Sprint B observability + tracing + critical-path integration tests, Sprint C maturity and extensibility, followed by the v0.10.0 release with the phase roadmap removed from the product UI.
 
-**Chunked downloads wired.** `ChunkManager` is now connected to `DownloadService` for HTTP transfers.
+**Conversion queue always starts** in the application lifespan so FFmpeg availability is checked and the worker runs regardless of which agents are enabled; orphaned RUNNING jobs are marked FAILED on restart.
 
-**Collision-safe filenames.** `enqueue()` calls `StorageManager.resolve_unique` so a second download of the same URL gets a unique filename; cancel no longer deletes a previously completed file.
-
-**Media library quality improvements.** Scan skips `.part`, `.aria2`, `.ytdl`, and `.chunks` artifacts. Image thumbnails are generated via Pillow. Conversion output is scanned into the library before the job is marked COMPLETED.
-
-**MY-DL resume corrected.** A 200 response to a Range request now triggers a clean restart instead of corrupting the file.
-
-**Installer fixed.** Single model-download owner (the service, not a background PS1 script). `taskkill` before file copy enables upgrade installs without manual quit.
-
-**370 tests, 0 failures.** mypy, ruff, tsc, and ESLint all clean.
 
 ### Phase 5 — Media Ecosystem
 
@@ -85,7 +76,7 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 **Analytics page.** Live stats dashboard: service health, download breakdown by status, media library metrics, bar charts, data received, success rate.
 
-**Search page.** Search your download history by filename or URL. Paste any URL to queue it as a direct download.
+**Search page.** Search media across YouTube, SoundCloud, and the web; paste any URL to inspect its downloadable formats and queue the chosen one.
 
 **Local AI model.** The AI Chat panel now uses Phi-4 Mini (Microsoft) running entirely on your machine via llama-cpp-python. No internet, no API key, no Ollama required. The 2.3 GB model downloads silently in the background after installation and loads automatically.
 
@@ -102,7 +93,7 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 | Downloads | Queue management, live progress, SSE streaming, filter by status |
 | Media Library | Card grid of indexed media, HTML5 player, convert, filter by type |
 | Analytics | Live stats: service, downloads, media library, queue |
-| Search | Search history or paste URL to queue a download |
+| Search | Media search hub: YouTube, SoundCloud, and web results; URL inspect with format picker |
 | Status | Agent health, engine availability, message bus stats |
 | Settings | Download directory, speed limits, engine preference, concurrency |
 | AI Chat | Natural language chat powered by local Phi-4 Mini LLM |
@@ -180,7 +171,8 @@ database/     Alembic migrations (5 revisions, SQLite)
 vendor/       Bundled binaries (aria2c.exe)
 installer/    NSIS installer script
 scripts/      PyInstaller spec, build-installer.ps1, train_nlp.py, validate.ps1
-tests/        349 pytest tests
+tests/        pytest suites: domain, engines, agents, media, AI core,
+              service API, and the focused reliability passes
 ```
 
 ---
@@ -220,7 +212,7 @@ cd apps\web && npm install && cd ..\..
 .\scripts\validate.ps1
 
 # Python only
-.venv\Scripts\python -m pytest          # 349 tests
+.venv\Scripts\python -m pytest          # full suite
 .venv\Scripts\python -m mypy .          # type check
 .venv\Scripts\python -m ruff check .    # lint
 
@@ -228,7 +220,7 @@ cd apps\web && npm install && cd ..\..
 cd apps\web
 npx tsc --noEmit
 npm run lint
-npm test                                # 55 tests
+npm test                                # component tests
 ```
 
 ---
@@ -242,14 +234,27 @@ npm test                                # 55 tests
 | 3 | AI Core: NLP, intent classifier, knowledge base, memory, conversation | Done |
 | 4 | Agent framework, UI redesign, status-driven colors, stat cards | Done |
 | 5 | Media Ecosystem: FFmpeg, media library, player, thumbnails, conversion, local LLM, installer | Done |
-| **5.1** | **Hardening: bus fan-out, chat wiring, search endpoint, storage analytics, verification endpoint, LLM status, bandwidth enforcement, MY-DL resume, 370 tests** | **Active (v0.8.0)** |
+| **5.1** | **Hardening sprints A–C: reliability core, observability + tracing + critical-path tests, maturity and extensibility** | **Done (v0.10.0)** |
+| **5.2** | **Media Search Hub: YouTube/SoundCloud/web platform search, URL inspect + format picker, hardened bus/search contracts** | **Done (v0.11.0)** |
 | 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard | Planned |
 
 ---
 
+## Known limitations
+These limitations are evidenced by the code and docs in this repository; they are documented as-is, not as promises to fix.
+
+- **Windows only.** Atlas ships as a Windows installer (`Atlas-Setup.exe`, NSIS) and requires Windows 10 or later with WebView2. The bundled engine binary (`vendor/aria2c.exe`) and the native folder picker (`POST /settings/browse-folder`, backed by a PowerShell `FolderBrowserDialog`) are Windows-specific. There is no macOS or Linux build.
+- **Local, single-user scope.** The service binds to `127.0.0.1` on a dynamic port with session-cookie auth. It is designed for one machine and one local user, not for exposure to a network. Accounts, sync, remote downloads, and the cloud dashboard (Phase 6) are planned, not implemented.
+- **First-launch network and disk dependency.** FFmpeg downloads itself silently on first launch, and the 2.3 GB Phi-4 Mini model downloads in the background after installation. Until the model is ready the chat falls back to the NLP classifier and rule-based router; the optional Groq fallback requires `ATLAS_GROQ_API_KEY`.
+- **Engine availability is environmental.** MY-DL is optional and only used when its path is configured in Settings. Conversion depends on FFmpeg availability, and download engine choice depends on what is provisioned on the machine; the graceful-degradation matrix in `docs/hardening-maturity-plan.md` documents the intended behaviour per missing dependency.
+- **Installer is not code-signed.** Signing (and deterministic builds) are tracked as open items in `docs/hardening-maturity-plan.md` (release and packaging maturity), so the executable and installer currently carry no signature.
+- **Untested ceilings.** Large media libraries (1k–10k items), concurrent download/conversion limits, and memory ceilings for the LLM plus multiple FFmpeg jobs are documented as open hardening items rather than tested guarantees.
+---
 ## License
 
-MIT. See `LICENSE` for details.
+Proprietary. All rights reserved by Sagar RC. Modification, testing, and
+redistribution require the author's prior written permission. See `LICENSE`
+for details.
 
 ---
 

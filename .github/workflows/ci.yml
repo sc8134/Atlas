@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest, mypy, ruff)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # The project targets Windows, so the backend gates run on a Windows runner.
+      # The local .venv is never used here: dependencies come straight from
+      # pyproject.toml. llama-cpp-python is imported lazily inside
+      # atlas_ai.llm.* and compiles from source, so it is skipped to keep CI
+      # free of native builds; the LLM code paths fall back to the NLP router.
+      - name: Install backend dependencies
+        shell: pwsh
+        run: |
+          $spec = @'
+          import tomllib
+          with open("pyproject.toml", "rb") as f:
+              project = tomllib.load(f)["project"]
+          deps = project["dependencies"] + project["optional-dependencies"]["dev"]
+          print(" ".join(d for d in deps if not d.startswith("llama-cpp-python")))
+          '@
+          $deps = (python -c $spec) -split '\s+'
+          python -m pip install --upgrade pip
+          python -m pip install --no-deps -e .
+          python -m pip install @deps
+
+      # Mirror scripts/validate.ps1: fresh temp SQLite database, migrations, tests.
+      - name: Apply database migrations
+        shell: pwsh
+        run: |
+          $db = Join-Path $env:RUNNER_TEMP ("atlas-ci-" + [guid]::NewGuid().ToString('N') + ".db")
+          "ATLAS_DATABASE_URL=sqlite+pysqlite:///$db" >> $env:GITHUB_ENV
+          python -m alembic -c database/alembic.ini upgrade head
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Type check
+        run: python -m mypy apps/api packages/my-engine packages/my-dl tests
+
+      - name: Lint
+        run: python -m ruff check .
+
+  frontend:
+    name: Frontend (tsc, eslint, vitest)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Component tests
+        run: npm test

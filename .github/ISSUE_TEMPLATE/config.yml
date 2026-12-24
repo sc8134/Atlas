@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Licensing and modification permission
+    url: mailto:sc81341@gmail.com
+    about: "Atlas is proprietary; modifying, testing, building, or redistributing it requires the author's prior written permission. Email to request it."
+  - name: Security reports
+    url: mailto:sc81341@gmail.com
+    about: Report security issues privately by email, not through public issues. See SECURITY.md.
