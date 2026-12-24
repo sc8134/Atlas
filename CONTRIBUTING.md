@@ -21,7 +21,7 @@ or derived tools) without written permission first.
 Email **sc81341@gmail.com** and include:
 
 1. Who you are and the context (personal use, review, evaluation, licensing).
-2. Exactly what you want to do with the code — which parts, and whether it is
+2. Exactly what you want to do with the code, which parts, and whether it is
    modification, testing, building, or redistribution.
 3. The version of Atlas you are working from (see `CHANGELOG.md`).
 

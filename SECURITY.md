@@ -33,9 +33,9 @@ one Windows machine, one local user:
   environment variable) does send queries to an external API when configured.
 - Engines are fetched over the network: FFmpeg downloads itself on first launch
   and the multi-gigabyte AI model downloads after installation. The inspect
-  endpoint (`POST /api/v1/search/inspect`) validates URLs server-side —
+  endpoint (`POST /api/v1/search/inspect`) validates URLs server-side:
   http/https schemes only, with private, loopback, and link-local targets
-  rejected — so the service must not be used to fetch internal addresses.
+  rejected, so the service must not be used to fetch internal addresses.
 - Remaining hardening work (installer code signing, resource ceilings, crash
   and restart guarantees) is tracked in
   [`docs/hardening-maturity-plan.md`](docs/hardening-maturity-plan.md).

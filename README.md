@@ -24,7 +24,7 @@ Built by Sagar Roka Chhetri
 
 Download `Atlas-Setup.exe` from [Releases](https://github.com/sc8134/Atlas/releases/latest), run it, click Next, done.
 
-Atlas installs to `%PROGRAMFILES%\Atlas AI\` and puts a shortcut on your desktop. Everything it needs — engines, AI model, database — is handled automatically on first launch.
+Atlas installs to `%PROGRAMFILES%\Atlas AI\` and puts a shortcut on your desktop. Everything it needs (engines, AI model, database) is handled automatically on first launch.
 
 **Requirements:** Windows 10 or later with WebView2 (included in Windows 11 and any machine with Edge installed).
 
@@ -47,7 +47,7 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 ## What's New
 
-### v0.11.0 — Media Search Hub
+### v0.11.0: Media Search Hub
 
 **Search across YouTube, SoundCloud, and the web.** The Search page is now a media search hub: platform pills (All / YouTube / SoundCloud / Web), result cards with thumbnails, durations, and channel names, recent searches kept locally, and a Ctrl+K shortcut to focus the bar.
 
@@ -59,14 +59,14 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 **Hardened contracts.** Inspect URLs are validated server-side: http/https schemes only, private, loopback, and link-local targets rejected with 422. Every route that waits on a correlated bus event now shares one `_await_bus_reply` helper (`atlas_service.api.bus_helpers`) with a configurable timeout. The agent search cache is per-key lock guarded and LRU-capped at 256 entries.
 
-### v0.10.0 — Hardening sprints and release
+### v0.10.0: Hardening sprints and release
 
-**Sprints A–C landed back to back:** Sprint A reliability core, Sprint B observability + tracing + critical-path integration tests, Sprint C maturity and extensibility, followed by the v0.10.0 release with the phase roadmap removed from the product UI.
+**Sprints A, B, and C landed back to back:** Sprint A reliability core, Sprint B observability + tracing + critical-path integration tests, Sprint C maturity and extensibility, followed by the v0.10.0 release with the phase roadmap removed from the product UI.
 
 **Conversion queue always starts** in the application lifespan so FFmpeg availability is checked and the worker runs regardless of which agents are enabled; orphaned RUNNING jobs are marked FAILED on restart.
 
 
-### Phase 5 — Media Ecosystem
+### Phase 5: Media Ecosystem
 
 **Media Library.** Every completed download is automatically scanned and indexed. The Media Library page shows a responsive card grid with thumbnails, duration badges, codec and resolution info, and a built-in HTML5 player for video and audio files.
 
@@ -234,7 +234,7 @@ npm test                                # component tests
 | 3 | AI Core: NLP, intent classifier, knowledge base, memory, conversation | Done |
 | 4 | Agent framework, UI redesign, status-driven colors, stat cards | Done |
 | 5 | Media Ecosystem: FFmpeg, media library, player, thumbnails, conversion, local LLM, installer | Done |
-| **5.1** | **Hardening sprints A–C: reliability core, observability + tracing + critical-path tests, maturity and extensibility** | **Done (v0.10.0)** |
+| **5.1** | **Hardening sprints A, B, and C: reliability core, observability + tracing + critical-path tests, maturity and extensibility** | **Done (v0.10.0)** |
 | **5.2** | **Media Search Hub: YouTube/SoundCloud/web platform search, URL inspect + format picker, hardened bus/search contracts** | **Done (v0.11.0)** |
 | 6 | Cloud Platform: accounts, sync, remote downloads, web dashboard | Planned |
 
@@ -248,7 +248,7 @@ These limitations are evidenced by the code and docs in this repository; they ar
 - **First-launch network and disk dependency.** FFmpeg downloads itself silently on first launch, and the 2.3 GB Phi-4 Mini model downloads in the background after installation. Until the model is ready the chat falls back to the NLP classifier and rule-based router; the optional Groq fallback requires `ATLAS_GROQ_API_KEY`.
 - **Engine availability is environmental.** MY-DL is optional and only used when its path is configured in Settings. Conversion depends on FFmpeg availability, and download engine choice depends on what is provisioned on the machine; the graceful-degradation matrix in `docs/hardening-maturity-plan.md` documents the intended behaviour per missing dependency.
 - **Installer is not code-signed.** Signing (and deterministic builds) are tracked as open items in `docs/hardening-maturity-plan.md` (release and packaging maturity), so the executable and installer currently carry no signature.
-- **Untested ceilings.** Large media libraries (1k–10k items), concurrent download/conversion limits, and memory ceilings for the LLM plus multiple FFmpeg jobs are documented as open hardening items rather than tested guarantees.
+- **Untested ceilings.** Large media libraries (1k to 10k items), concurrent download/conversion limits, and memory ceilings for the LLM plus multiple FFmpeg jobs are documented as open hardening items rather than tested guarantees.
 ---
 ## License
 

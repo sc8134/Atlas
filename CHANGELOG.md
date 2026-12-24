@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Entries below are derived from the annotated release tags in this repository
 (`git tag -n`, `git log <prev>..<tag>`); nothing is listed that the history and
 the repository's own release notes cannot evidence. This changelog starts at
-v0.8.0: earlier tags (v0.1.0–v0.7.0) exist in the repository but their changes
+v0.8.0: earlier tags (v0.1.0 to v0.7.0) exist in the repository but their changes
 are not reconstructed here.
 
 ## [Unreleased]
@@ -58,7 +58,7 @@ These changes are committed but not yet tagged in a release.
   5.1 marked done and the Media Search Hub recorded as Phase 5.2.
 - `.gitignore` extended to cover `.coverage`, `.worktrees/`, and `.agents/`.
 
-## [0.11.0] — 2026-12-23
+## [0.11.0] - 2026-12-23
 
 ### Added
 
@@ -97,7 +97,7 @@ These changes are committed but not yet tagged in a release.
 - Addressed the ten review findings raised against the Media Search Hub work
   (commit `e40d09c`) before the v0.11.0 merge.
 
-## [0.10.0] — 2026-12-22
+## [0.10.0] - 2026-12-22
 
 ### Added
 
@@ -142,7 +142,7 @@ These changes are committed but not yet tagged in a release.
   `pyproject.toml`, `atlas_service.__version__`, the web package files, and
   the NSIS installer version.
 
-## [0.9.0] — 2026-12-22
+## [0.9.0] - 2026-12-22
 
 ### Added
 
@@ -174,7 +174,7 @@ These changes are committed but not yet tagged in a release.
 - Added the Atlas hardening, reliability, extensibility and architecture
   maturity plan to `docs/hardening-maturity-plan.md`.
 
-## [0.8.0] — 2026-12-21
+## [0.8.0] - 2026-12-21
 
 ### Added
 
