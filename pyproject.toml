@@ -1,6 +1,6 @@
 [project]
 name = "atlas-ai"
-version = "0.10.0"
+version = "0.11.0"
 description = "Atlas AI, an AI powered universal download platform."
 requires-python = ">=3.12"
 dependencies = [
@@ -28,6 +28,7 @@ dev = [
     "pyinstaller>=6.10",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
+    "pytest-cov>=5.0",
     "ruff>=0.6",
 ]
 
@@ -45,7 +46,22 @@ where = [
 testpaths = ["tests", "apps/api/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-q"
+addopts = "-q --cov=apps/api/atlas_service --cov=packages --cov-report=term-missing --cov-fail-under=45"
+
+[tool.coverage.run]
+omit = [
+    "*/migrations/*",
+    "*/test_*",
+    "scripts/*",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
 
 [tool.ruff]
 line-length = 100
