@@ -11,7 +11,7 @@ are not reconstructed here.
 
 ## [Unreleased]
 
-These changes are committed but not yet tagged in a release.
+## [0.12.0] - 2026-12-25
 
 ### Added
 
@@ -207,7 +207,8 @@ These changes are committed but not yet tagged in a release.
   before jobs are marked COMPLETED; the dead `ui_sessions.py` module and the
   DMG magic-byte check were removed.
 
-[Unreleased]: https://github.com/sc8134/Atlas/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/sc8134/Atlas/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/sc8134/Atlas/releases/tag/v0.12.0
 [0.11.0]: https://github.com/sc8134/Atlas/releases/tag/v0.11.0
 [0.10.0]: https://github.com/sc8134/Atlas/releases/tag/v0.10.0
 [0.9.0]: https://github.com/sc8134/Atlas/releases/tag/v0.9.0

@@ -8,7 +8,7 @@
 Unicode True
 
 !define APP_NAME      "Atlas AI"
-!define APP_VERSION   "0.11.0"
+!define APP_VERSION   "0.12.0"
 !define APP_PUBLISHER "Atlas AI"
 !define APP_EXE       "atlas-service.exe"
 !define APP_DIR       "$PROGRAMFILES64\Atlas AI"
