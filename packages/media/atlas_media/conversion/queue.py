@@ -196,7 +196,12 @@ class ConversionQueue:
             if job.status == ConversionStatus.CANCELLED:
                 self._queue.task_done()
                 continue
-            await self._process(job)
+            try:
+                await self._process(job)
+            except Exception:
+                # A failed job must never take the worker down with it; the
+                # job itself is already marked FAILED by _process.
+                logger.exception("conversion worker survived failure of job %s", job.id)
             self._queue.task_done()
 
     async def _process(self, job: ConversionJob) -> None:

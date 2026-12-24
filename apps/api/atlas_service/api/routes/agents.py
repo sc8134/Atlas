@@ -152,7 +152,11 @@ def agents_router(registry: AgentRegistry, bus: MessageBus) -> APIRouter:
             for item in in_mem
         ]
 
-    @router.delete("/bus/dlq/{dlq_id}", status_code=status.HTTP_204_NO_CONTENT)
+    @router.delete(
+        "/bus/dlq/{dlq_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        response_model=None,
+    )
     async def discard_dlq_entry(dlq_id: str) -> None:
         """Remove a DLQ entry permanently."""
         if bus.dlq_store is None:

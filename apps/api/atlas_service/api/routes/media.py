@@ -386,7 +386,11 @@ def media_router(
         )
         return {"job_id": job.id, "status": job.status.value}
 
-    @router.delete("/media/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+    @router.delete(
+        "/media/{item_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        response_model=None,
+    )
     async def delete_media_item(item_id: str) -> None:
         """Remove a media item from the library. The file on disk is kept."""
         try:

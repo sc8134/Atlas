@@ -632,7 +632,11 @@ def ai_router(
             last_active=str(data["last_active"]),
         )
 
-    @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+    @router.delete(
+        "/sessions/{session_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        response_model=None,
+    )
     async def delete_session(session_id: str) -> None:
         """Clear the specified session."""
         pipeline.sessions.delete(session_id)

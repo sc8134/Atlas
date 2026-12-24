@@ -10,7 +10,7 @@ from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -81,13 +81,16 @@ def downloads_router(
     # NOTE: /stream must be registered before /{download_id} so the
     # literal path wins over the parametric capture.
     @router.get("/stream")
-    async def stream_progress() -> StreamingResponse:
+    async def stream_progress(request: Request) -> StreamingResponse:
         """SSE endpoint streaming download progress every 500ms.
 
         Active downloads are reported every tick. Whenever a tracked download
         moves to a different status (including the terminal transition to
         completed/failed/paused), one event with the new status is emitted so
         connected clients refresh immediately instead of going stale.
+
+        The generator exits as soon as the client disconnects so no orphaned
+        infinite task is left running per closed connection.
 
         Each event carries a JSON object:
         {"download_id": ..., "percent": ..., "speed_bps": ...,
@@ -112,6 +115,10 @@ def downloads_router(
 
         async def event_generator() -> AsyncGenerator[str, None]:
             while True:
+                # Stop as soon as the client goes away so the response task
+                # terminates instead of spinning forever after disconnect.
+                if await request.is_disconnected():
+                    break
                 # Yield control to the event loop before doing any work so
                 # other coroutines (request handlers, download tasks) are not
                 # starved by this long-running generator.
@@ -221,7 +228,11 @@ def downloads_router(
     async def retry_download(download_id: str) -> DownloadResponse:
         return download_response(downloads.retry(download_id))
 
-    @router.delete("/{download_id}", status_code=status.HTTP_204_NO_CONTENT)
+    @router.delete(
+        "/{download_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        response_model=None,
+    )
     async def delete_download(download_id: str) -> None:
         downloads.remove(download_id)
 
