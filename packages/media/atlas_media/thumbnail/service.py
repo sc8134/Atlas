@@ -89,16 +89,9 @@ _PLACEHOLDER_BY_TYPE: dict[MediaType, str] = {
     MediaType.AUDIO: AUDIO_PLACEHOLDER_SVG,
     MediaType.DOCUMENT: DOCUMENT_PLACEHOLDER_SVG,
     MediaType.ARCHIVE: ARCHIVE_PLACEHOLDER_SVG,
+    MediaType.PDF: PDF_PLACEHOLDER_SVG,
     MediaType.OTHER: OTHER_PLACEHOLDER_SVG,
 }
-
-
-def _svg_for_extension(ext: str) -> str:
-    """Return an appropriate placeholder SVG based on file extension."""
-    e = ext.lower().lstrip(".")
-    if e == "pdf":
-        return PDF_PLACEHOLDER_SVG
-    return OTHER_PLACEHOLDER_SVG
 
 
 class ThumbnailService:
@@ -153,9 +146,7 @@ class ThumbnailService:
 
         if media_type != MediaType.VIDEO:
             # Unknown/other type: generate a generic placeholder.
-            ext = Path(file_path).suffix
-            svg_content = _svg_for_extension(ext)
-            return self._write_svg_placeholder(str(thumb_svg), svg_content)
+            return self._write_svg_placeholder(str(thumb_svg), OTHER_PLACEHOLDER_SVG)
 
         if self._extractor is None:
             logger.warning("Cannot generate thumbnail for %s: FFmpeg unavailable", file_path)

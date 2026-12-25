@@ -16,6 +16,7 @@ class MediaType(StrEnum):
     IMAGE = "image"
     DOCUMENT = "document"
     ARCHIVE = "archive"
+    PDF = "pdf"
     OTHER = "other"
 
 
@@ -37,8 +38,9 @@ _AUDIO_EXT = frozenset(
 )
 _IMAGE_EXT = frozenset({".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tiff", ".svg"})
 _DOCUMENT_EXT = frozenset(
-    {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".md"}
+    {".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".md"}
 )
+_PDF_EXT = frozenset({".pdf"})
 _ARCHIVE_EXT = frozenset({".zip", ".tar", ".gz", ".bz2", ".7z", ".rar", ".xz", ".zst"})
 
 
@@ -51,6 +53,8 @@ def media_type_from_extension(path: str | Path) -> MediaType:
         return MediaType.AUDIO
     if ext in _IMAGE_EXT:
         return MediaType.IMAGE
+    if ext in _PDF_EXT:
+        return MediaType.PDF
     if ext in _DOCUMENT_EXT:
         return MediaType.DOCUMENT
     if ext in _ARCHIVE_EXT:

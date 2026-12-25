@@ -217,8 +217,9 @@ const ARCHIVE_EXTENSIONS = new Set(['zip', 'tar', 'gz', 'bz2', '7z', 'rar', 'xz'
 export function iconConfigForExtension(ext: string): IconConfig {
   const e = ext.toLowerCase().replace(/^\./, '')
 
-  // Video
-  if (['mp4', 'mkv', 'webm', 'avi', 'mov', 'flv', 'm4v', 'wmv', 'ts', 'mpg', 'mpeg'].includes(e)) {
+  // Video — NOTE: 'ts' is intentionally excluded here; TypeScript files (.ts) must
+  // fall through to the CODE_EXTENSIONS check below.
+  if (['mp4', 'mkv', 'webm', 'avi', 'mov', 'flv', 'm4v', 'wmv', 'mpg', 'mpeg'].includes(e)) {
     return {
       Icon: VideoIcon,
       color: ICON_AMBER,
