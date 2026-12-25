@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Sidebar from './Sidebar'
 import ChatPanel from './ChatPanel'
+import AIAgentDrawer from './AIAgentDrawer'
 import {
   listAgents,
   listDownloads,
@@ -9,6 +10,7 @@ import {
 } from '../api/client'
 
 const LIVE_TELEMETRY_INTERVAL_MS = 3000
+const SIDEBAR_WIDTH = 220
 
 export default function Layout() {
   const [agentsCount, setAgentsCount] = useState(0)
@@ -19,7 +21,6 @@ export default function Layout() {
   const navigate = useNavigate()
 
   async function refreshTelemetry() {
-    // Live download speed from the transfer rows themselves.
     try {
       const items = await listDownloads()
       const speed = items
@@ -32,12 +33,10 @@ export default function Layout() {
   }
 
   useEffect(() => {
-    // Live agent count powers the Status badge in the sidebar.
     listAgents()
       .then((agents) => setAgentsCount(agents.length))
       .catch(() => {})
 
-    // Real disk usage of the download directory plus library size.
     getStorageAnalytics()
       .then((storage) => {
         setStorageUsedBytes(storage.used_bytes)
@@ -57,9 +56,13 @@ export default function Layout() {
 
   return (
     <div
-      className="min-h-screen"
-      style={{ background: 'linear-gradient(180deg, #f0f2f5 0%, #ebe8e1 100%)' }}
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#0f0f1a',
+        display: 'flex',
+      }}
     >
+      {/* Left sidebar — fixed, 220px */}
       <Sidebar
         agentsCount={agentsCount}
         storageUsedBytes={storageUsedBytes}
@@ -67,10 +70,25 @@ export default function Layout() {
         bandwidthBytesPerSec={bandwidthBytesPerSec}
         onOpenChat={() => setChatOpen(true)}
       />
-      {/* Main content area offset for 280px sidebar */}
-      <div style={{ marginLeft: 280 }}>
+
+      {/* Main content area — offset by sidebar width, flex-grow */}
+      <main
+        style={{
+          marginLeft: SIDEBAR_WIDTH,
+          flex: 1,
+          minWidth: 0,
+          minHeight: '100vh',
+          /* Leave room for the AI Agent drawer toggle button */
+          paddingRight: 20,
+        }}
+      >
         <Outlet />
-      </div>
+      </main>
+
+      {/* Right panel — AI Agent drawer (collapsible, 280px open) */}
+      <AIAgentDrawer onViewDownloads={handleViewDownloads} />
+
+      {/* Legacy ChatPanel: shown when user opens AI Chat from sidebar */}
       {chatOpen && (
         <ChatPanel onClose={() => setChatOpen(false)} onViewDownloads={handleViewDownloads} />
       )}

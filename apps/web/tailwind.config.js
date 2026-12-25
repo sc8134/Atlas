@@ -4,6 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* ── New dark-navy + purple shell tokens ── */
+        'shell-bg': '#0f0f1a',
+        'shell-sidebar': '#0c0c18',
+        'shell-border': '#1e1b4b',
+        'shell-surface': '#13131f',
+        'purple-accent': '#7c3aed',
+        'purple-soft': '#8b5cf6',
+        'purple-muted': 'rgba(124,58,237,0.15)',
+        'purple-pill': 'rgba(124,58,237,0.2)',
+        /* ── Legacy tokens (keep for unchanged components) ── */
         'sidebar-bg': '#000000',
         'nav-active': '#f59e0b',
         'nav-inactive': '#94a3b8',

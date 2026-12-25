@@ -26,11 +26,17 @@ html, body, #root {
 }
 
 body {
-  background: linear-gradient(180deg, #f0f2f5 0%, #ebe8e1 100%);
-  color: #0f172a;
+  background: #0f0f1a;
+  color: #e2e8f0;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Status pulse animation for AI indicators */
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 /* Slim scrollbar */

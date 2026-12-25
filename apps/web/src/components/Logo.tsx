@@ -2,6 +2,11 @@ interface LogoProps {
   size?: number
 }
 
+/**
+ * Atlas globe logo with purple/violet gradient tones.
+ * The same SVG structure as logo.svg is preserved; only stroke/fill colors
+ * have been shifted from cyan/amber to purple/violet.
+ */
 export default function Logo({ size = 40 }: LogoProps) {
   return (
     <svg
@@ -11,40 +16,50 @@ export default function Logo({ size = 40 }: LogoProps) {
       height={size}
       aria-label="Atlas logo"
     >
-      {/* Outer amber ring */}
-      <circle cx="32" cy="32" r="31" fill="none" stroke="#f59e0b" strokeWidth="1.5" opacity="0.6" />
-      {/* Dark navy background circle */}
-      <circle cx="32" cy="32" r="28" fill="#070d1a" />
-      {/* Globe longitude lines (cyan) */}
-      <ellipse cx="32" cy="32" rx="1" ry="18" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.7" />
-      <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.5" transform="rotate(-30 32 32)" />
-      <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.5" transform="rotate(30 32 32)" />
-      {/* Globe latitude lines (cyan) */}
-      <ellipse cx="32" cy="32" rx="18" ry="1" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.7" />
-      <ellipse cx="32" cy="23" rx="13" ry="1" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.5" />
-      <ellipse cx="32" cy="41" rx="13" ry="1" fill="none" stroke="#06b6d4" strokeWidth="1" opacity="0.5" />
-      {/* Outer globe circle outline */}
-      <circle cx="32" cy="32" r="18" fill="none" stroke="#06b6d4" strokeWidth="1.2" opacity="0.8" />
-      {/* Amber orbit ellipse with glow */}
       <defs>
-        <filter id="orbit-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="orbit-glow-purple" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <linearGradient id="logo-purple-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#7c3aed" />
+        </linearGradient>
       </defs>
+
+      {/* Outer purple ring */}
+      <circle cx="32" cy="32" r="31" fill="none" stroke="#7c3aed" strokeWidth="1.5" opacity="0.7" />
+      {/* Dark navy background circle */}
+      <circle cx="32" cy="32" r="28" fill="#0f0f1a" />
+
+      {/* Globe longitude lines (purple/violet) */}
+      <ellipse cx="32" cy="32" rx="1" ry="18" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.8" />
+      <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.55" transform="rotate(-30 32 32)" />
+      <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.55" transform="rotate(30 32 32)" />
+
+      {/* Globe latitude lines (purple/violet) */}
+      <ellipse cx="32" cy="32" rx="18" ry="1" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.8" />
+      <ellipse cx="32" cy="23" rx="13" ry="1" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.55" />
+      <ellipse cx="32" cy="41" rx="13" ry="1" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.55" />
+
+      {/* Outer globe circle outline */}
+      <circle cx="32" cy="32" r="18" fill="none" stroke="url(#logo-purple-grad)" strokeWidth="1.4" opacity="0.9" />
+
+      {/* Purple orbit ellipse with glow */}
       <ellipse
         cx="32" cy="32"
         rx="26" ry="9"
         fill="none"
-        stroke="#f59e0b"
+        stroke="#7c3aed"
         strokeWidth="1.8"
-        opacity="0.9"
+        opacity="0.95"
         transform="rotate(-20 32 32)"
-        filter="url(#orbit-glow)"
+        filter="url(#orbit-glow-purple)"
       />
+
       {/* White A letterform */}
       <text
         x="32" y="38"
@@ -56,8 +71,9 @@ export default function Logo({ size = 40 }: LogoProps) {
       >
         A
       </text>
-      {/* Amber satellite dot on orbit */}
-      <circle cx="54" cy="26" r="2.5" fill="#f59e0b" opacity="0.9" />
+
+      {/* Violet satellite dot on orbit */}
+      <circle cx="54" cy="26" r="2.5" fill="#8b5cf6" opacity="0.95" />
     </svg>
   )
 }
