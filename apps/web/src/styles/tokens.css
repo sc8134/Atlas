@@ -172,6 +172,16 @@
   50% { transform: scaleY(1); }
 }
 
+@keyframes heroBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes heroScan {
+  0% { transform: translateX(-100%); opacity: 0.8; }
+  100% { transform: translateX(250%); opacity: 0.2; }
+}
+
 .animate-fade-slide-up {
   animation: fadeSlideUp 0.25s ease-out forwards;
 }

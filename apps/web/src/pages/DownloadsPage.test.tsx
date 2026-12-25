@@ -19,6 +19,7 @@ vi.mock('../api/client', () => ({
   openFolder: vi.fn(),
   fetchHealth: vi.fn().mockResolvedValue({ status: 'ok', service: 'atlas-service', version: '0.5.0', uptime_seconds: 0 }),
   getLLMStatus: vi.fn().mockResolvedValue({ status: 'disabled', model: 'none', ready: false, download_progress: 0, error: null, groq_available: false }),
+  getStorageAnalytics: vi.fn().mockResolvedValue({ download_directory: '/tmp', total_bytes: 107374182400, free_bytes: 53687091200, used_bytes: 53687091200, media_library_bytes: 0 }),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
     code: string

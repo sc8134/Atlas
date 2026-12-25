@@ -10,6 +10,7 @@ import {
   openFolder,
   fetchHealth,
   getLLMStatus,
+  getStorageAnalytics,
   DownloadItem,
   DownloadPriority,
   AtlasApiError,
@@ -50,9 +51,15 @@ function buildSubtitle(downloads: DownloadItem[]): string {
 }
 
 function formatSpeed(bps: number): string {
-  if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(1)} MB/s`
-  if (bps >= 1_000) return `${(bps / 1_000).toFixed(1)} KB/s`
-  return `${bps.toFixed(0)} B/s`
+  if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(1)}`
+  if (bps >= 1_000) return `${(bps / 1_000).toFixed(1)}`
+  return `${bps.toFixed(0)}`
+}
+
+function speedUnit(bps: number): string {
+  if (bps >= 1_000_000) return 'MB/s'
+  if (bps >= 1_000) return 'KB/s'
+  return 'B/s'
 }
 
 /* ---- Stat cards ---- */
@@ -62,9 +69,10 @@ interface StatCardProps {
   value: string
   unit?: string
   valueColor: string
+  icon: React.ReactNode
 }
 
-function StatCard({ label, value, unit, valueColor }: StatCardProps) {
+function StatCard({ label, value, unit, valueColor, icon }: StatCardProps) {
   return (
     <div
       className="flex flex-col justify-between flex-1 min-w-0 px-4 py-3"
@@ -76,24 +84,27 @@ function StatCard({ label, value, unit, valueColor }: StatCardProps) {
         height: 80,
       }}
     >
-      <span
-        style={{
-          color: '#94a3b8',
-          fontFamily: 'monospace',
-          fontSize: 9,
-          letterSpacing: '1px',
-          fontWeight: 600,
-          textTransform: 'uppercase' as const,
-        }}
-      >
-        {label}
-      </span>
+      <div className="flex items-center gap-1.5">
+        <span style={{ color: '#94a3b8' }}>{icon}</span>
+        <span
+          style={{
+            color: '#94a3b8',
+            fontFamily: 'monospace',
+            fontSize: 9,
+            letterSpacing: '1px',
+            fontWeight: 600,
+            textTransform: 'uppercase' as const,
+          }}
+        >
+          {label}
+        </span>
+      </div>
       <div className="flex items-baseline gap-1">
         <span
           style={{
             color: valueColor,
             fontFamily: '"JetBrains Mono", monospace',
-            fontSize: 28,
+            fontSize: 24,
             fontWeight: 700,
             lineHeight: 1,
           }}
@@ -103,6 +114,214 @@ function StatCard({ label, value, unit, valueColor }: StatCardProps) {
         {unit && (
           <span style={{ color: '#94a3b8', fontSize: 11 }}>{unit}</span>
         )}
+      </div>
+    </div>
+  )
+}
+
+/* ---- Hero section ---- */
+
+function HeroDecorative({ onNewDownload }: { onNewDownload: () => void }) {
+  return (
+    <div
+      className="relative flex flex-col items-center justify-center overflow-hidden"
+      style={{
+        borderRadius: 16,
+        minHeight: 260,
+        marginBottom: 24,
+        background:
+          'linear-gradient(135deg, #0f0f2a 0%, #1a0533 30%, #0d1a3a 60%, #0a1628 100%)',
+        boxShadow: '0 4px 32px rgba(124,58,237,0.18)',
+        border: '1px solid rgba(124,58,237,0.2)',
+      }}
+    >
+      {/* SVG mountain-wave background */}
+      <svg
+        viewBox="0 0 800 260"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          opacity: 0.55,
+        }}
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {/* Deep background waves */}
+        <path
+          d="M0 200 Q100 140 200 180 Q300 220 400 155 Q500 90 600 160 Q700 230 800 170 L800 260 L0 260 Z"
+          fill="url(#wave1)"
+        />
+        <path
+          d="M0 220 Q120 170 240 205 Q360 240 480 185 Q600 130 720 200 L800 185 L800 260 L0 260 Z"
+          fill="url(#wave2)"
+        />
+        {/* Mountain peaks */}
+        <path
+          d="M0 260 L80 160 L160 220 L240 110 L320 190 L400 70 L480 180 L560 100 L640 200 L720 130 L800 180 L800 260 Z"
+          fill="url(#mountain)"
+          opacity="0.6"
+        />
+        {/* Grid lines */}
+        {[0, 80, 160, 240, 320, 400, 480, 560, 640, 720, 800].map((x) => (
+          <line
+            key={x}
+            x1={x}
+            y1="0"
+            x2={x}
+            y2="260"
+            stroke="rgba(124,58,237,0.15)"
+            strokeWidth="1"
+          />
+        ))}
+        {[0, 52, 104, 156, 208, 260].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            y1={y}
+            x2="800"
+            y2={y}
+            stroke="rgba(99,102,241,0.12)"
+            strokeWidth="1"
+          />
+        ))}
+        <defs>
+          <linearGradient id="wave1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4c1d95" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="0.3" />
+          </linearGradient>
+          <linearGradient id="wave2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0.2" />
+          </linearGradient>
+          <linearGradient id="mountain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Glowing orbs */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '15%',
+          left: '12%',
+          width: 120,
+          height: 120,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(124,58,237,0.3) 0%, transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10%',
+          right: '15%',
+          width: 180,
+          height: 180,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Content */}
+      <div className="relative flex flex-col items-center gap-4 z-10 py-8 px-6">
+        {/* Animated download arrow */}
+        <div style={{ animation: 'heroBounce 2s ease-in-out infinite' }}>
+          <svg
+            width="56"
+            height="56"
+            viewBox="0 0 56 56"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="28"
+              cy="28"
+              r="27"
+              fill="rgba(124,58,237,0.18)"
+              stroke="rgba(124,58,237,0.5)"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M28 16v18M20 26l8 8 8-8"
+              stroke="#a78bfa"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <line
+              x1="20"
+              y1="38"
+              x2="36"
+              y2="38"
+              stroke="#a78bfa"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        <div className="text-center">
+          <p
+            style={{
+              color: '#f1f5f9',
+              fontFamily: 'Inter, system-ui, sans-serif',
+              fontWeight: 800,
+              fontSize: 28,
+              lineHeight: 1.2,
+              letterSpacing: '-0.5px',
+            }}
+          >
+            Downloader
+          </p>
+          <p
+            style={{
+              color: 'rgba(167,139,250,0.9)',
+              fontFamily: '"Space Grotesk", sans-serif',
+              fontWeight: 600,
+              fontSize: 13,
+              letterSpacing: '3px',
+              marginTop: 4,
+              textTransform: 'uppercase',
+            }}
+          >
+            Smart • Fast • AI-Powered
+          </p>
+        </div>
+
+        <button
+          onClick={onNewDownload}
+          style={{
+            marginTop: 8,
+            padding: '10px 28px',
+            borderRadius: 10,
+            background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+            color: '#ffffff',
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontWeight: 700,
+            fontSize: 14,
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 4px 16px rgba(124,58,237,0.5)',
+            transition: 'transform 0.15s, box-shadow 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-1px)'
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(124,58,237,0.65)'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)'
+            e.currentTarget.style.boxShadow = '0 4px 16px rgba(124,58,237,0.5)'
+          }}
+        >
+          + New Download
+        </button>
       </div>
     </div>
   )
@@ -120,6 +339,8 @@ export default function DownloadsPage() {
   const [sseConnected, setSseConnected] = useState(false)
   const [serviceVersion, setServiceVersion] = useState('...')
   const [llmReady, setLlmReady] = useState(false)
+  const [diskFreeBytes, setDiskFreeBytes] = useState<number | null>(null)
+  const [diskTotalBytes, setDiskTotalBytes] = useState<number | null>(null)
 
   /* Legacy form state kept for test compatibility */
   const [addUrl, setAddUrl] = useState('')
@@ -150,6 +371,14 @@ export default function DownloadsPage() {
     // Reflect actual LLM readiness in the status bar AI dot.
     getLLMStatus()
       .then((s) => setLlmReady(s.ready))
+      .catch(() => {})
+
+    // Pull disk space for stats bar.
+    getStorageAnalytics()
+      .then((s) => {
+        setDiskFreeBytes(s.free_bytes)
+        setDiskTotalBytes(s.total_bytes)
+      })
       .catch(() => {})
   }, [])
 
@@ -276,13 +505,25 @@ export default function DownloadsPage() {
   const subtitle = buildSubtitle(downloads)
 
   /* Computed stat card values */
-  const totalCount = downloads.length
   const totalBandwidth = downloads
     .filter((d) => d.status === 'downloading')
     .reduce((sum, d) => sum + d.speed_bytes_per_second, 0)
   const successCount = downloads.filter((d) => d.status === 'completed').length
-  const liveSpeed = totalBandwidth
-  const agentCount = 6
+  const totalCount = downloads.length
+
+  /* Download ratio: completed / total (avoid div-by-zero) */
+  const ratioText = totalCount > 0 ? `${successCount}/${totalCount}` : '—'
+
+  /* Disk free space in GB */
+  const diskFreeGB =
+    diskFreeBytes !== null ? (diskFreeBytes / 1_073_741_824).toFixed(1) : '—'
+  const diskTotalGB =
+    diskTotalBytes !== null ? (diskTotalBytes / 1_073_741_824).toFixed(0) : null
+
+  /* Has any active download running */
+  const hasActiveDownloads = downloads.some(
+    (d) => d.status === 'downloading' || d.status === 'pending' || d.status === 'analyzing',
+  )
 
   return (
     <>
@@ -305,21 +546,46 @@ export default function DownloadsPage() {
           background: 'transparent',
         }}
       >
-        {/* Stat cards row */}
+        {/* Hero — decorative when idle, download list when active */}
+        {!loading && !statusFilter && !searchQuery && (
+          hasActiveDownloads ? (
+            <ActiveDownloadsHero
+              downloads={downloads}
+              onNewDownload={() => setShowModal(true)}
+            />
+          ) : (
+            <HeroDecorative onNewDownload={() => setShowModal(true)} />
+          )
+        )}
+
+        {/* Stats bar: 4 cards */}
         <div className="flex gap-3 mt-4 mb-4">
-          <StatCard label="Total" value={String(totalCount)} valueColor="#0f172a" />
           <StatCard
-            label="Bandwidth"
-            value={formatSpeed(totalBandwidth)}
-            valueColor="#b45309"
+            label="Internet Speed"
+            value={totalBandwidth > 0 ? formatSpeed(totalBandwidth) : '0'}
+            unit={totalBandwidth > 0 ? speedUnit(totalBandwidth) : 'B/s'}
+            valueColor="#7c3aed"
+            icon={<SpeedIcon />}
           />
-          <StatCard label="Success" value={String(successCount)} valueColor="#166534" />
           <StatCard
-            label="Speed"
-            value={formatSpeed(liveSpeed)}
+            label="Download Ratio"
+            value={ratioText}
             valueColor="#0369a1"
+            icon={<RatioIcon />}
           />
-          <StatCard label="Agents" value={String(agentCount)} valueColor="#0f172a" />
+          <StatCard
+            label="Disk Space"
+            value={diskFreeGB}
+            unit={diskTotalGB ? `/ ${diskTotalGB} GB free` : 'GB free'}
+            valueColor="#166534"
+            icon={<DiskIcon />}
+          />
+          <StatCard
+            label="Version"
+            value={serviceVersion}
+            valueColor="#0f172a"
+            icon={<VersionIcon />}
+          />
         </div>
 
         {/* Filter tabs */}
@@ -483,5 +749,243 @@ function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
         </button>
       )}
     </div>
+  )
+}
+
+/* ---- Active Downloads Hero ---- */
+
+function formatSpeedFull(bps: number): string {
+  if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(1)} MB/s`
+  if (bps >= 1_000) return `${(bps / 1_000).toFixed(1)} KB/s`
+  return `${bps.toFixed(0)} B/s`
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`
+  if (bytes >= 1_000) return `${(bytes / 1_000).toFixed(1)} KB`
+  return `${bytes} B`
+}
+
+interface ActiveDownloadsHeroProps {
+  downloads: DownloadItem[]
+  onNewDownload: () => void
+}
+
+function ActiveDownloadsHero({ downloads, onNewDownload }: ActiveDownloadsHeroProps) {
+  const active = downloads.filter(
+    (d) => d.status === 'downloading' || d.status === 'pending' || d.status === 'analyzing',
+  )
+  const downloading = active.filter((d) => d.status === 'downloading')
+  const totalSpeed = downloading.reduce((s, d) => s + d.speed_bytes_per_second, 0)
+  const totalReceived = downloading.reduce((s, d) => s + d.received_bytes, 0)
+  const totalBytes = downloading.reduce<number | null>((s, d) => {
+    if (s === null || d.total_bytes === null) return null
+    return s + d.total_bytes
+  }, 0)
+  const overallPct =
+    totalBytes && totalBytes > 0
+      ? Math.round((totalReceived / totalBytes) * 100)
+      : null
+
+  return (
+    <div
+      style={{
+        borderRadius: 16,
+        marginBottom: 24,
+        background:
+          'linear-gradient(135deg, #0f0f2a 0%, #1a0533 30%, #0d1a3a 60%, #0a1628 100%)',
+        border: '1px solid rgba(124,58,237,0.2)',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '12px 20px',
+          borderBottom: '1px solid rgba(124,58,237,0.2)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span
+            className="status-pulse-active"
+            style={{
+              display: 'inline-block',
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              backgroundColor: '#10b981',
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              color: '#e2e8f0',
+              fontFamily: 'Inter, system-ui, sans-serif',
+              fontWeight: 700,
+              fontSize: 14,
+            }}
+          >
+            {active.length} Active Download{active.length !== 1 ? 's' : ''}
+          </span>
+          {totalSpeed > 0 && (
+            <span
+              style={{
+                color: '#a78bfa',
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: 12,
+              }}
+            >
+              {formatSpeedFull(totalSpeed)}
+            </span>
+          )}
+        </div>
+        <button
+          onClick={onNewDownload}
+          style={{
+            padding: '5px 14px',
+            borderRadius: 8,
+            background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+            color: '#ffffff',
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontWeight: 600,
+            fontSize: 12,
+            border: 'none',
+            cursor: 'pointer',
+          }}
+        >
+          + New
+        </button>
+      </div>
+
+      {/* Aggregate progress */}
+      <div style={{ padding: '12px 20px' }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 24,
+            marginBottom: overallPct !== null ? 10 : 0,
+          }}
+        >
+          <HeroStat label="Downloading" value={String(downloading.length)} />
+          <HeroStat label="Queued" value={String(active.filter((d) => d.status === 'pending').length)} />
+          {totalSpeed > 0 && (
+            <HeroStat label="Total Speed" value={formatSpeedFull(totalSpeed)} />
+          )}
+          {totalReceived > 0 && (
+            <HeroStat label="Received" value={formatBytes(totalReceived)} />
+          )}
+        </div>
+
+        {overallPct !== null && (
+          <div>
+            <div
+              style={{
+                height: 6,
+                borderRadius: 3,
+                background: 'rgba(124,58,237,0.2)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: `${overallPct}%`,
+                  background: 'linear-gradient(90deg, #7c3aed, #4f46e5)',
+                  borderRadius: 3,
+                  transition: 'width 0.5s ease-out',
+                }}
+              />
+            </div>
+            <span
+              style={{
+                color: '#94a3b8',
+                fontSize: 10,
+                fontFamily: '"JetBrains Mono", monospace',
+                display: 'block',
+                marginTop: 4,
+              }}
+            >
+              {overallPct}% overall
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function HeroStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p
+        style={{
+          color: '#64748b',
+          fontFamily: 'monospace',
+          fontSize: 9,
+          letterSpacing: '1px',
+          fontWeight: 600,
+          textTransform: 'uppercase',
+          marginBottom: 2,
+        }}
+      >
+        {label}
+      </p>
+      <p
+        style={{
+          color: '#a78bfa',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontWeight: 700,
+          fontSize: 16,
+          lineHeight: 1,
+        }}
+      >
+        {value}
+      </p>
+    </div>
+  )
+}
+
+/* ---- Stat card icons ---- */
+
+function SpeedIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M8 9L10.5 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M5.5 4.5l1 1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M10.5 4.5l-1 1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function RatioIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2 12l4-4 3 3 5-6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function DiskIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <ellipse cx="8" cy="12" rx="5" ry="2" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M3 5v7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M13 5v7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <ellipse cx="8" cy="5" rx="5" ry="2" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  )
+}
+
+function VersionIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M8 5v3l2 2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
