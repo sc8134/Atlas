@@ -492,6 +492,8 @@ function LLMStatusBadge({ status }: { status: LLMStatus['status'] }) {
     </span>
   )
 }
+
+interface EngineCardExtended extends EngineStatus {
   install_tip?: string | null
 }
 
