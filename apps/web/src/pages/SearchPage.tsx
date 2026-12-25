@@ -470,6 +470,27 @@ export default function SearchPage() {
             <p style={{ color: '#4a4a6a', fontSize: 11, marginTop: 12 }}>
               Press <kbd style={{ padding: '1px 5px', borderRadius: 4, border: '1px solid #1e1b4b', fontFamily: 'monospace', fontSize: 11, backgroundColor: '#13131f', color: '#a5b4fc' }}>Ctrl+K</kbd> to focus search
             </p>
+            {/* Coming-soon badge */}
+            <div
+              style={{
+                marginTop: 20,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '5px 14px',
+                borderRadius: 20,
+                border: '1px solid rgba(124,58,237,0.4)',
+                backgroundColor: 'rgba(124,58,237,0.1)',
+                color: '#c4b5fd',
+                fontSize: 11,
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: 600,
+                letterSpacing: '1px',
+              }}
+            >
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#8b5cf6', display: 'inline-block' }} />
+              More sources coming soon
+            </div>
           </div>
         )}
 

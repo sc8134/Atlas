@@ -504,6 +504,61 @@ export default function AnalyticsPage() {
             )}
           </Section>
         )}
+
+        {/* Coming-soon charts section */}
+        <Section title="Advanced Charts">
+          <div
+            className="bg-shell-surface border border-shell-border"
+            style={{
+              borderRadius: 10,
+              padding: '32px 24px',
+              textAlign: 'center',
+              boxShadow: '0 1px 6px rgba(0,0,0,0.3)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="4" y="28" width="8" height="16" rx="2" fill="rgba(124,58,237,0.3)" stroke="rgba(124,58,237,0.5)" strokeWidth="1.5" />
+                <rect x="16" y="18" width="8" height="26" rx="2" fill="rgba(124,58,237,0.3)" stroke="rgba(124,58,237,0.5)" strokeWidth="1.5" />
+                <rect x="28" y="8" width="8" height="36" rx="2" fill="rgba(124,58,237,0.3)" stroke="rgba(124,58,237,0.5)" strokeWidth="1.5" />
+                <rect x="40" y="22" width="4" height="22" rx="2" fill="rgba(74,74,106,0.3)" stroke="#4a4a6a" strokeWidth="1.5" strokeDasharray="3 2" />
+              </svg>
+            </div>
+            <p
+              style={{
+                color: '#e2e8f0',
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: 700,
+                fontSize: 15,
+                marginBottom: 6,
+              }}
+            >
+              Time-series &amp; trend charts
+            </p>
+            <p style={{ color: '#6d6d8a', fontSize: 13, marginBottom: 16 }}>
+              Download speed history, activity heatmaps, and storage growth charts are on the roadmap.
+            </p>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '5px 14px',
+                borderRadius: 20,
+                border: '1px solid rgba(124,58,237,0.4)',
+                backgroundColor: 'rgba(124,58,237,0.1)',
+                color: '#c4b5fd',
+                fontSize: 11,
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: 600,
+                letterSpacing: '1px',
+              }}
+            >
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#8b5cf6', display: 'inline-block' }} />
+              Coming soon
+            </span>
+          </div>
+        </Section>
       </main>
 
       <StatusBar downloads={downloads} version={health?.version ?? ''} />
