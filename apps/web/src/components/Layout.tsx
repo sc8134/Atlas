@@ -1,7 +1,6 @@
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Sidebar from './Sidebar'
-import ChatPanel from './ChatPanel'
 import AIAgentDrawer from './AIAgentDrawer'
 import {
   listAgents,
@@ -17,7 +16,6 @@ export default function Layout() {
   const [storageUsedBytes, setStorageUsedBytes] = useState(0)
   const [storageTotalBytes, setStorageTotalBytes] = useState(0)
   const [bandwidthBytesPerSec, setBandwidthBytesPerSec] = useState(0)
-  const [chatOpen, setChatOpen] = useState(false)
   const navigate = useNavigate()
 
   async function refreshTelemetry() {
@@ -50,25 +48,17 @@ export default function Layout() {
   }, [])
 
   function handleViewDownloads() {
-    setChatOpen(false)
     navigate('/downloads')
   }
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#0f0f1a',
-        display: 'flex',
-      }}
-    >
+    <div className="min-h-screen bg-shell-bg flex">
       {/* Left sidebar — fixed, 220px */}
       <Sidebar
         agentsCount={agentsCount}
         storageUsedBytes={storageUsedBytes}
         storageTotalBytes={storageTotalBytes}
         bandwidthBytesPerSec={bandwidthBytesPerSec}
-        onOpenChat={() => setChatOpen(true)}
       />
 
       {/* Main content area — offset by sidebar width, flex-grow */}
@@ -87,11 +77,6 @@ export default function Layout() {
 
       {/* Right panel — AI Agent drawer (collapsible, 280px open) */}
       <AIAgentDrawer onViewDownloads={handleViewDownloads} />
-
-      {/* Legacy ChatPanel: shown when user opens AI Chat from sidebar */}
-      {chatOpen && (
-        <ChatPanel onClose={() => setChatOpen(false)} onViewDownloads={handleViewDownloads} />
-      )}
     </div>
   )
 }

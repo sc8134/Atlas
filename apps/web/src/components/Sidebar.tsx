@@ -6,7 +6,6 @@ interface SidebarProps {
   storageUsedBytes: number
   storageTotalBytes: number
   bandwidthBytesPerSec: number
-  onOpenChat?: () => void
 }
 
 function formatStorageGB(bytes: number): string {
@@ -72,7 +71,6 @@ export default function Sidebar({
   storageUsedBytes,
   storageTotalBytes,
   bandwidthBytesPerSec,
-  onOpenChat,
 }: SidebarProps) {
   const storagePercent =
     storageTotalBytes > 0
@@ -81,14 +79,13 @@ export default function Sidebar({
 
   return (
     <aside
+      className="bg-shell-sidebar border-r border-shell-border"
       style={{
         width: 220,
         flexShrink: 0,
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#0c0c18',
-        borderRight: '1px solid #1e1b4b',
         position: 'fixed',
         left: 0,
         top: 0,
@@ -98,6 +95,7 @@ export default function Sidebar({
     >
       {/* Logo block */}
       <div
+        className="border-b border-shell-border"
         style={{
           height: 64,
           flexShrink: 0,
@@ -105,7 +103,6 @@ export default function Sidebar({
           alignItems: 'center',
           gap: 10,
           padding: '0 16px',
-          borderBottom: '1px solid #1e1b4b',
         }}
       >
         <Logo size={32} />
@@ -170,20 +167,22 @@ export default function Sidebar({
                 fontFamily: 'Inter, system-ui, sans-serif',
                 fontWeight: isActive ? 600 : 400,
                 color: isActive ? '#c4b5fd' : '#6d6d8a',
-                backgroundColor: isActive ? 'rgba(124,58,237,0.18)' : 'transparent',
+                /* active bg: purple-pill token (rgba(124,58,237,0.2)) */
+                backgroundColor: isActive ? 'rgba(124,58,237,0.2)' : 'transparent',
                 textDecoration: 'none',
                 transition: 'all 0.15s',
               })}
               onMouseEnter={(e) => {
                 const el = e.currentTarget
-                if (!el.dataset.active) {
+                if (el.getAttribute('aria-current') !== 'page') {
+                  /* hover bg: purple-muted token (rgba(124,58,237,0.15)) shifted lighter */
                   el.style.backgroundColor = 'rgba(124,58,237,0.08)'
                   el.style.color = '#a5b4fc'
                 }
               }}
               onMouseLeave={(e) => {
                 const el = e.currentTarget
-                if (!el.dataset.active) {
+                if (el.getAttribute('aria-current') !== 'page') {
                   el.style.backgroundColor = 'transparent'
                   el.style.color = '#6d6d8a'
                 }
@@ -212,7 +211,7 @@ export default function Sidebar({
         </nav>
 
         {/* Divider */}
-        <div style={{ height: 1, backgroundColor: '#1e1b4b', margin: '10px 4px' }} />
+        <div className="bg-shell-border" style={{ height: 1, margin: '10px 4px' }} />
 
         {/* System section */}
         <p style={{ ...SECTION_LABEL, padding: '0 8px', marginBottom: 4 }}>System</p>
@@ -231,7 +230,8 @@ export default function Sidebar({
                 fontFamily: 'Inter, system-ui, sans-serif',
                 fontWeight: isActive ? 600 : 400,
                 color: isActive ? '#c4b5fd' : '#6d6d8a',
-                backgroundColor: isActive ? 'rgba(124,58,237,0.18)' : 'transparent',
+                /* active bg: purple-pill token */
+                backgroundColor: isActive ? 'rgba(124,58,237,0.2)' : 'transparent',
                 textDecoration: 'none',
                 transition: 'all 0.15s',
               })}
@@ -253,9 +253,8 @@ export default function Sidebar({
       {/* Download Quota badge */}
       <div style={{ padding: '12px 12px 0', flexShrink: 0 }}>
         <div
+          className="bg-shell-surface border border-shell-border"
           style={{
-            backgroundColor: '#13131f',
-            border: '1px solid #1e1b4b',
             borderRadius: 10,
             padding: '10px 12px',
           }}

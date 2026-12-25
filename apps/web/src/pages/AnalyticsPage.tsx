@@ -39,9 +39,8 @@ interface StatCardProps {
 function StatCard({ label, value, sub, accent = '#e2e8f0', icon }: StatCardProps) {
   return (
     <div
+      className="bg-shell-surface border border-shell-border"
       style={{
-        backgroundColor: '#13131f',
-        border: '1px solid #1e1b4b',
         borderRadius: 10,
         padding: '16px 20px',
         boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
@@ -119,9 +118,8 @@ function BarChart({
   const max = Math.max(...data.map((d) => d.value), 1)
   return (
     <div
+      className="bg-shell-surface border border-shell-border"
       style={{
-        backgroundColor: '#13131f',
-        border: '1px solid #1e1b4b',
         borderRadius: 10,
         padding: '16px 20px',
         boxShadow: '0 1px 6px rgba(0,0,0,0.3)',
@@ -276,15 +274,15 @@ export default function AnalyticsPage() {
     <>
       {/* Fixed top bar */}
       <header
+        className="border-b border-shell-border"
         style={{
           position: 'fixed',
           top: 0,
           right: 0,
-          left: 280,
+          left: 220,
           height: 64,
           zIndex: 20,
           background: 'linear-gradient(180deg,#0c0c18 0%,#0f0f1a 100%)',
-          borderBottom: '1px solid #1e1b4b',
           display: 'flex',
           alignItems: 'center',
           padding: '0 24px',

@@ -23,12 +23,11 @@ export default function TopBar({
 
   return (
     <header
-      className="fixed top-0 right-0 flex items-center px-6 gap-4 z-20 border-b"
+      className="fixed top-0 right-0 flex items-center px-6 gap-4 z-20 border-b border-shell-border"
       style={{
-        left: 280,
+        left: 220,
         height: 64,
         background: 'linear-gradient(180deg, #ffffff 0%, #fefcf8 100%)',
-        borderColor: '#e2e8f0',
       }}
     >
       {/* Page title */}

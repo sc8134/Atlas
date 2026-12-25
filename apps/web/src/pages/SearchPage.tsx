@@ -207,15 +207,15 @@ export default function SearchPage() {
     <>
       {/* Fixed top bar */}
       <header
+        className="border-b border-shell-border"
         style={{
           position: 'fixed',
           top: 0,
-          left: 280,
+          left: 220,
           right: 0,
           height: 64,
           zIndex: 20,
           background: 'linear-gradient(180deg,#0c0c18 0%,#0f0f1a 100%)',
-          borderBottom: '1px solid #1e1b4b',
           display: 'flex',
           alignItems: 'center',
           padding: '0 24px',

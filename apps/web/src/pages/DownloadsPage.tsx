@@ -283,7 +283,7 @@ function HeroDecorative({ onNewDownload }: { onNewDownload: () => void }) {
           <p
             style={{
               color: 'rgba(167,139,250,0.9)',
-              fontFamily: '"Space Grotesk", sans-serif',
+              fontFamily: 'Inter, system-ui, sans-serif',
               fontWeight: 600,
               fontSize: 13,
               letterSpacing: '3px',
