@@ -156,7 +156,7 @@ export default function StatusPage() {
       <div className="pt-20 pb-20 px-6 page-fade">
         <div
           className="rounded-lg border p-4 text-sm"
-          style={{ backgroundColor: 'rgba(254,202,202,0.3)', borderColor: '#fecaca', color: '#991b1b' }}
+          style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderColor: 'rgba(239,68,68,0.3)', color: '#fca5a5' }}
         >
           {error}
         </div>
@@ -174,20 +174,20 @@ export default function StatusPage() {
   return (
     <div className="pt-20 pb-20 px-6 page-fade">
       <div className="mb-6">
-        <h1 className="text-xl font-bold" style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 }}>
+        <h1 className="text-xl font-bold" style={{ color: '#e2e8f0', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 }}>
           Service Status
         </h1>
-        <p className="text-sm" style={{ color: '#94a3b8' }}>System health and engine availability</p>
+        <p className="text-sm" style={{ color: '#6d6d8a' }}>System health and engine availability</p>
       </div>
 
       {/* Service health card */}
-      <div className="rounded-xl border p-5 mb-6" style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.07)' }}>
+      <div className="rounded-xl border p-5 mb-6" style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
         <div className="flex items-center gap-2 mb-4">
           <span
             className="w-2 h-2 rounded-full status-pulse-active"
             style={{ backgroundColor: health.status === 'ok' ? '#10b981' : '#ef4444' }}
           />
-          <h2 className="text-sm font-semibold" style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+          <h2 className="text-sm font-semibold" style={{ color: '#e2e8f0', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
             Atlas Service
           </h2>
         </div>
@@ -202,7 +202,7 @@ export default function StatusPage() {
       {/* Agents section */}
       {agents.length > 0 && (
         <div className="mb-6">
-          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#94a3b8' }}>
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
             AGENTS
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -221,10 +221,10 @@ export default function StatusPage() {
       {/* Bus stats card */}
       {busStats && (
         <div className="mb-6">
-          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#94a3b8' }}>
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
             MESSAGE BUS
           </h2>
-          <div className="rounded-xl border p-5" style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.07)' }}>
+          <div className="rounded-xl border p-5" style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-4">
               <InfoCell label="Published" value={String(busStats.total_published)} />
               <InfoCell label="Delivered" value={String(busStats.total_delivered)} />
@@ -241,7 +241,7 @@ export default function StatusPage() {
                   <span
                     key={t}
                     className="text-[9px] px-1.5 py-0.5 rounded"
-                    style={{ backgroundColor: '#f8fafc', color: '#94a3b8', border: '1px solid #e2e8f0' }}
+                    style={{ backgroundColor: '#0c0c18', color: '#6d6d8a', border: '1px solid #1e1b4b' }}
                   >
                     {t}
                   </span>
@@ -256,7 +256,7 @@ export default function StatusPage() {
       {engines.length > 0 && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-semibold tracking-widest" style={{ color: '#94a3b8' }}>
+            <h2 className="text-xs font-semibold tracking-widest" style={{ color: '#6d6d8a' }}>
               ENGINES
             </h2>
             <button
@@ -264,16 +264,16 @@ export default function StatusPage() {
               disabled={refreshing}
               className="text-xs px-2.5 py-1 rounded border transition-colors"
               style={{
-                borderColor: '#e2e8f0',
-                color: refreshing ? '#cbd5e1' : '#94a3b8',
-                backgroundColor: '#f8fafc',
+                borderColor: '#1e1b4b',
+                color: refreshing ? '#4a4a6a' : '#a5b4fc',
+                backgroundColor: '#0c0c18',
               }}
             >
               {refreshing ? 'Refreshing...' : 'Refresh Engines'}
             </button>
           </div>
           {refreshMsg && (
-            <p className="text-xs mb-2" style={{ color: '#10b981' }}>{refreshMsg}</p>
+            <p className="text-xs mb-2" style={{ color: '#34d399' }}>{refreshMsg}</p>
           )}
           <TaskProgressOverlay visible={refreshing} status="Refreshing engines…" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -286,11 +286,11 @@ export default function StatusPage() {
 
       {/* Diagnostics section */}
       <div className="mb-6">
-        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#94a3b8' }}>
+        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
           DIAGNOSTICS
         </h2>
-        <div className="rounded-xl border p-5" style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.07)' }}>
-          <p className="text-sm mb-3" style={{ color: '#64748b' }}>
+        <div className="rounded-xl border p-5" style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+          <p className="text-sm mb-3" style={{ color: '#a5b4fc' }}>
             Export a full diagnostic bundle (logs, bus stats, agent health, traces) for debugging.
           </p>
           <div className="flex items-center gap-3">
@@ -299,16 +299,16 @@ export default function StatusPage() {
               disabled={exportingDiag}
               className="text-xs px-3 py-1.5 rounded border transition-colors"
               style={{
-                borderColor: '#e2e8f0',
-                color: exportingDiag ? '#cbd5e1' : '#0f172a',
-                backgroundColor: exportingDiag ? '#f8fafc' : '#f1f5f9',
+                borderColor: '#1e1b4b',
+                color: exportingDiag ? '#4a4a6a' : '#e2e8f0',
+                backgroundColor: exportingDiag ? '#0c0c18' : '#1a1a2e',
                 fontWeight: 600,
               }}
             >
               {exportingDiag ? 'Exporting…' : 'Export Diagnostics'}
             </button>
             {exportDiagMsg && (
-              <span className="text-xs" style={{ color: '#10b981' }}>{exportDiagMsg}</span>
+              <span className="text-xs" style={{ color: '#34d399' }}>{exportDiagMsg}</span>
             )}
           </div>
         </div>
@@ -316,15 +316,15 @@ export default function StatusPage() {
 
       {/* Recent activity */}
       <div>
-        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#94a3b8' }}>
+        <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
           RECENT ACTIVITY
         </h2>
-        <div className="rounded-xl border divide-y" style={{ borderColor: '#e2e8f0' }}>
+        <div className="rounded-xl border divide-y" style={{ borderColor: '#1e1b4b' }}>
           {activity.map((item) => (
-            <div key={item.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: '#06b6d4' }} />
-              <span className="text-sm flex-1" style={{ color: '#64748b' }}>{item.message}</span>
-              <span className="text-xs" style={{ color: '#94a3b8' }}>{item.time}</span>
+            <div key={item.id} className="flex items-center gap-3 px-4 py-3" style={{ backgroundColor: '#13131f' }}>
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: '#8b5cf6' }} />
+              <span className="text-sm flex-1" style={{ color: '#a5b4fc' }}>{item.message}</span>
+              <span className="text-xs" style={{ color: '#6d6d8a' }}>{item.time}</span>
             </div>
           ))}
         </div>
@@ -340,10 +340,10 @@ interface InfoCellProps {
 }
 
 function InfoCell({ label, value, accent }: InfoCellProps) {
-  const valueColor = accent === 'green' ? '#166534' : accent === 'red' ? '#991b1b' : '#0f172a'
+  const valueColor = accent === 'green' ? '#34d399' : accent === 'red' ? '#f87171' : '#e2e8f0'
   return (
     <div>
-      <p className="text-[9px] font-semibold tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>
+      <p className="text-[9px] font-semibold tracking-widest mb-0.5" style={{ color: '#6d6d8a' }}>
         {label.toUpperCase()}
       </p>
       <p className="text-base font-semibold" style={{ color: valueColor, fontFamily: '"JetBrains Mono", monospace' }}>
@@ -364,10 +364,10 @@ function AgentCard({ agent, restarting, onRestart }: AgentCardProps) {
     agent.status === 'healthy' ? '#10b981' : agent.status === 'degraded' ? '#f59e0b' : '#ef4444'
   const badgeColor =
     agent.status === 'healthy'
-      ? { bg: 'rgba(16,185,129,0.12)', text: '#166534' }
+      ? { bg: 'rgba(16,185,129,0.15)', text: '#34d399' }
       : agent.status === 'degraded'
-      ? { bg: 'rgba(245,158,11,0.12)', text: '#b45309' }
-      : { bg: 'rgba(239,68,68,0.12)', text: '#991b1b' }
+      ? { bg: 'rgba(245,158,11,0.15)', text: '#fbbf24' }
+      : { bg: 'rgba(239,68,68,0.15)', text: '#f87171' }
 
   const processed = typeof agent.metrics.messages_processed === 'number'
     ? agent.metrics.messages_processed
@@ -379,11 +379,11 @@ function AgentCard({ agent, restarting, onRestart }: AgentCardProps) {
   return (
     <div
       className="rounded-xl border p-4"
-      style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+      style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}
     >
       <div className="flex items-center gap-2 mb-2">
         <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
-        <span className="text-sm font-semibold flex-1" style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+        <span className="text-sm font-semibold flex-1" style={{ color: '#e2e8f0', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
           {agent.name}
         </span>
         <span
@@ -393,19 +393,19 @@ function AgentCard({ agent, restarting, onRestart }: AgentCardProps) {
           {agent.status}
         </span>
       </div>
-      <p className="text-xs mb-2 truncate" style={{ color: '#94a3b8' }}>{agent.description}</p>
-      <div className="flex items-center justify-between text-[10px]" style={{ color: '#94a3b8' }}>
-        <span>msgs: <span style={{ color: '#64748b' }}>{processed}</span></span>
-        <span>checked: <span style={{ color: '#64748b' }}>{lastCheck}</span></span>
+      <p className="text-xs mb-2 truncate" style={{ color: '#6d6d8a' }}>{agent.description}</p>
+      <div className="flex items-center justify-between text-[10px]" style={{ color: '#6d6d8a' }}>
+        <span>msgs: <span style={{ color: '#a5b4fc' }}>{processed}</span></span>
+        <span>checked: <span style={{ color: '#a5b4fc' }}>{lastCheck}</span></span>
       </div>
       <button
         onClick={onRestart}
         disabled={restarting}
         className="mt-2 w-full text-[10px] px-2 py-1 rounded border transition-colors"
         style={{
-          borderColor: '#e2e8f0',
-          color: restarting ? '#cbd5e1' : '#94a3b8',
-          backgroundColor: '#f8fafc',
+          borderColor: '#1e1b4b',
+          color: restarting ? '#4a4a6a' : '#a5b4fc',
+          backgroundColor: '#0c0c18',
         }}
       >
         {restarting ? 'Restarting...' : 'Restart'}
@@ -424,21 +424,21 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
   return (
     <div
       className="rounded-xl border p-4 relative"
-      style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+      style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}
     >
       <div className="flex items-center gap-2 mb-2">
         <span
           className="w-2 h-2 rounded-full shrink-0"
           style={{ backgroundColor: engine.available ? '#10b981' : '#f59e0b' }}
         />
-        <span className="text-sm font-semibold" style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+        <span className="text-sm font-semibold" style={{ color: '#e2e8f0', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
           {engine.name}
         </span>
         <span
           className="ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded"
           style={{
-            backgroundColor: engine.available ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)',
-            color: engine.available ? '#166534' : '#b45309',
+            backgroundColor: engine.available ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
+            color: engine.available ? '#34d399' : '#fbbf24',
           }}
         >
           {engine.available ? 'Online' : 'Offline'}
@@ -446,7 +446,7 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
         {!engine.available && engine.install_tip && (
           <button
             className="ml-1 w-4 h-4 rounded-full text-[9px] flex items-center justify-center shrink-0"
-            style={{ backgroundColor: '#f1f5f9', color: '#94a3b8', fontWeight: 700, border: '1px solid #e2e8f0' }}
+            style={{ backgroundColor: '#0c0c18', color: '#6d6d8a', fontWeight: 700, border: '1px solid #1e1b4b' }}
             onClick={() => setShowTip((v) => !v)}
             aria-label={`Install tip for ${engine.name}`}
           >
@@ -457,7 +457,7 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
       {!engine.available && engine.install_tip && showTip && (
         <div
           className="text-xs mt-1 px-2 py-1.5 rounded border"
-          style={{ backgroundColor: '#fffbf0', borderColor: '#fde68a', color: '#94a3b8' }}
+          style={{ backgroundColor: 'rgba(139,92,246,0.1)', borderColor: 'rgba(139,92,246,0.3)', color: '#a5b4fc' }}
         >
           {engine.install_tip}
         </div>
@@ -465,7 +465,7 @@ function EngineCard({ engine }: { engine: EngineCardExtended }) {
       {engine.capabilities.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {engine.capabilities.map((cap) => (
-            <span key={cap} className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0' }}>
+            <span key={cap} className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: '#0c0c18', color: '#a5b4fc', border: '1px solid #1e1b4b' }}>
               {cap}
             </span>
           ))}

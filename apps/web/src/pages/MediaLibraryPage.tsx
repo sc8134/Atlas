@@ -81,15 +81,15 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(8px)' }}
+      style={{ backgroundColor: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)' }}
       onClick={onClose}
     >
       <div
         style={{
-          backgroundColor: '#ffffff',
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#13131f',
+          border: '1px solid #1e1b4b',
           borderRadius: 16,
-          boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
           padding: 28,
           width: '100%',
           maxWidth: 420,
@@ -98,24 +98,24 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h2 style={{ color: '#0f172a', fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: 17, margin: 0 }}>
+          <h2 style={{ color: '#e2e8f0', fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: 17, margin: 0 }}>
             Convert File
           </h2>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 20, lineHeight: 1, padding: '0 4px' }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6d6d8a', fontSize: 20, lineHeight: 1, padding: '0 4px' }}
             aria-label="Close"
           >
             &times;
           </button>
         </div>
 
-        <p style={{ color: '#94a3b8', fontSize: 12, marginBottom: 20, fontFamily: 'Inter, sans-serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <p style={{ color: '#6d6d8a', fontSize: 12, marginBottom: 20, fontFamily: 'Inter, sans-serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {item.filename}
         </p>
 
         <div style={{ marginBottom: 18 }}>
-          <p style={{ color: '#64748b', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
+          <p style={{ color: '#6d6d8a', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
             Format
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -130,9 +130,9 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
                   fontSize: 12,
                   fontFamily: 'Inter, sans-serif',
                   fontWeight: format === f ? 700 : 400,
-                  border: `1px solid ${format === f ? '#f59e0b' : '#e2e8f0'}`,
-                  backgroundColor: format === f ? 'rgba(245,158,11,0.1)' : '#f8fafc',
-                  color: format === f ? '#b45309' : '#64748b',
+                  border: `1px solid ${format === f ? '#7c3aed' : '#1e1b4b'}`,
+                  backgroundColor: format === f ? 'rgba(124,58,237,0.15)' : '#0c0c18',
+                  color: format === f ? '#c4b5fd' : '#6d6d8a',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
@@ -145,7 +145,7 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
 
         {isVideo && VIDEO_FORMATS.includes(format) && (
           <div style={{ marginBottom: 18 }}>
-            <p style={{ color: '#64748b', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
+            <p style={{ color: '#6d6d8a', fontSize: 10, letterSpacing: '1.5px', fontWeight: 600, marginBottom: 10, fontFamily: 'Inter, sans-serif', textTransform: 'uppercase' }}>
               Resolution
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -160,9 +160,9 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
                     fontSize: 12,
                     fontFamily: 'Inter, sans-serif',
                     fontWeight: resolution === r ? 700 : 400,
-                    border: `1px solid ${resolution === r ? '#f59e0b' : '#e2e8f0'}`,
-                    backgroundColor: resolution === r ? 'rgba(245,158,11,0.1)' : '#f8fafc',
-                    color: resolution === r ? '#b45309' : '#64748b',
+                    border: `1px solid ${resolution === r ? '#7c3aed' : '#1e1b4b'}`,
+                    backgroundColor: resolution === r ? 'rgba(124,58,237,0.15)' : '#0c0c18',
+                    color: resolution === r ? '#c4b5fd' : '#6d6d8a',
                     cursor: 'pointer',
                     transition: 'all 0.15s',
                   }}
@@ -176,25 +176,25 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
 
         {jobProgress !== null && (
           <div style={{ marginBottom: 16 }}>
-            <div style={{ height: 4, borderRadius: 2, backgroundColor: '#f1f5f9', overflow: 'hidden' }}>
+            <div style={{ height: 4, borderRadius: 2, backgroundColor: '#1e1b4b', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
                   borderRadius: 2,
-                  backgroundColor: '#f59e0b',
+                  background: 'linear-gradient(90deg, #7c3aed, #8b5cf6)',
                   width: `${jobProgress}%`,
                   transition: 'width 0.4s ease',
                 }}
               />
             </div>
-            <p style={{ color: '#94a3b8', fontSize: 10, marginTop: 4, fontFamily: 'Inter, sans-serif' }}>
+            <p style={{ color: '#6d6d8a', fontSize: 10, marginTop: 4, fontFamily: 'Inter, sans-serif' }}>
               {jobProgress < 100 ? 'Queuing...' : 'Queued!'}
             </p>
           </div>
         )}
 
         {error && (
-          <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>{error}</p>
+          <p style={{ color: '#f87171', fontSize: 12, marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>{error}</p>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
@@ -204,9 +204,9 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
             style={{
               padding: '8px 18px',
               borderRadius: 8,
-              border: '1px solid #e2e8f0',
-              backgroundColor: '#f8fafc',
-              color: '#64748b',
+              border: '1px solid #1e1b4b',
+              backgroundColor: '#0c0c18',
+              color: '#a5b4fc',
               fontSize: 13,
               fontFamily: 'Inter, sans-serif',
               cursor: 'pointer',
@@ -222,7 +222,7 @@ function ConvertModal({ item, onDone, onClose }: ConvertModalProps) {
               padding: '8px 20px',
               borderRadius: 8,
               border: 'none',
-              backgroundColor: loading ? '#fde68a' : '#f59e0b',
+              background: loading ? '#1e1b4b' : 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
               color: '#ffffff',
               fontSize: 13,
               fontWeight: 700,
@@ -251,15 +251,16 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+      style={{ backgroundColor: 'rgba(0,0,0,0.8)' }}
       onClick={onClose}
     >
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#13131f',
+          border: '1px solid #1e1b4b',
           borderRadius: 12,
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.3)',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
           maxWidth: '90vw',
           maxHeight: '90vh',
           width: isVideo ? 800 : 480,
@@ -270,16 +271,16 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
         <div
           style={{
             padding: '14px 16px',
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid #1e1b4b',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#f8fafc',
+            backgroundColor: '#0c0c18',
           }}
         >
           <span
             style={{
-              color: '#0f172a',
+              color: '#e2e8f0',
               fontFamily: 'Inter, sans-serif',
               fontWeight: 600,
               fontSize: 14,
@@ -297,7 +298,7 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              color: '#64748b',
+              color: '#6d6d8a',
               fontSize: 20,
               lineHeight: 1,
               padding: '0 4px',
@@ -322,7 +323,7 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
             </video>
           )}
           {isAudio && (
-            <div style={{ padding: 32, backgroundColor: '#1e293b' }}>
+            <div style={{ padding: 32, backgroundColor: '#0c0c18' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
                 {(() => {
                   const cfg = iconConfigForMediaType('audio')
@@ -340,17 +341,17 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
             </div>
           )}
           {!isVideo && !isAudio && (
-            <div style={{ padding: 32, backgroundColor: '#f8fafc' }}>
+            <div style={{ padding: 32, backgroundColor: '#0c0c18' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
                 {(() => {
                   const cfg = iconConfigForMediaType(item.media_type)
                   return <cfg.Icon color={cfg.color} size={56} />
                 })()}
               </div>
-              <p style={{ color: '#64748b', fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
+              <p style={{ color: '#a5b4fc', fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
                 {item.filename}
               </p>
-              <p style={{ color: '#94a3b8', fontSize: 12, textAlign: 'center' }}>
+              <p style={{ color: '#6d6d8a', fontSize: 12, textAlign: 'center' }}>
                 {formatFileSize(item.file_size_bytes)}
               </p>
             </div>
@@ -361,11 +362,11 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
         <div
           style={{
             padding: '12px 16px',
-            borderTop: '1px solid #e2e8f0',
+            borderTop: '1px solid #1e1b4b',
             display: 'flex',
             flexWrap: 'wrap',
             gap: 12,
-            backgroundColor: '#f8fafc',
+            backgroundColor: '#0c0c18',
           }}
         >
           <MetaPill label="Size" value={formatFileSize(item.file_size_bytes)} />
@@ -385,16 +386,16 @@ function MetaPill({ label, value }: { label: string; value: string }) {
   return (
     <span
       style={{
-        backgroundColor: '#f1f5f9',
-        border: '1px solid #e2e8f0',
+        backgroundColor: '#1a1a2e',
+        border: '1px solid #1e1b4b',
         borderRadius: 20,
         padding: '2px 10px',
         fontSize: 11,
-        color: '#475569',
+        color: '#a5b4fc',
         fontFamily: 'Inter, sans-serif',
       }}
     >
-      <span style={{ color: '#94a3b8' }}>{label}: </span>
+      <span style={{ color: '#6d6d8a' }}>{label}: </span>
       {value}
     </span>
   )
@@ -413,11 +414,11 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
   return (
     <div
       style={{
-        backgroundColor: '#ffffff',
-        border: `1px solid ${hovered ? '#f59e0b' : '#e2e8f0'}`,
+        backgroundColor: '#13131f',
+        border: `1px solid ${hovered ? '#7c3aed' : '#1e1b4b'}`,
         borderRadius: 10,
         overflow: 'hidden',
-        boxShadow: hovered ? '0 4px 20px rgba(245,158,11,0.15)' : '0 1px 6px rgba(0,0,0,0.06)',
+        boxShadow: hovered ? '0 4px 20px rgba(124,58,237,0.2)' : '0 1px 6px rgba(0,0,0,0.3)',
         transition: 'border-color 0.15s, box-shadow 0.15s',
         cursor: 'pointer',
         position: 'relative',
@@ -431,7 +432,7 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
           position: 'relative',
           width: '100%',
           paddingTop: '56.25%',
-          backgroundColor: '#f1f5f9',
+          backgroundColor: '#0c0c18',
           overflow: 'hidden',
         }}
         onClick={() => onPlay(item)}
@@ -445,8 +446,8 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
               position: 'absolute',
               bottom: 6,
               left: 6,
-              backgroundColor: 'rgba(0,0,0,0.7)',
-              color: '#ffffff',
+              backgroundColor: 'rgba(0,0,0,0.8)',
+              color: '#c4b5fd',
               fontSize: 10,
               fontFamily: '"JetBrains Mono", monospace',
               fontWeight: 600,
@@ -467,14 +468,14 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: 'rgba(0,0,0,0.3)',
+              backgroundColor: 'rgba(0,0,0,0.4)',
             }}
           >
             <div
               style={{
                 width: 40,
                 height: 40,
-                backgroundColor: 'rgba(245,158,11,0.9)',
+                background: 'rgba(124,58,237,0.9)',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
@@ -493,7 +494,7 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
       <div style={{ padding: '10px 12px' }}>
         <p
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, sans-serif',
             fontWeight: 500,
             fontSize: 12,
@@ -512,8 +513,8 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
           {(item.codec || item.resolution) && (
             <span
               style={{
-                backgroundColor: '#f1f5f9',
-                color: '#475569',
+                backgroundColor: 'rgba(139,92,246,0.15)',
+                color: '#c4b5fd',
                 fontSize: 9,
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: 600,
@@ -526,7 +527,7 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
               {item.resolution || item.codec}
             </span>
           )}
-          <span style={{ color: '#94a3b8', fontSize: 10, marginLeft: 'auto' }}>
+          <span style={{ color: '#6d6d8a', fontSize: 10, marginLeft: 'auto' }}>
             {formatFileSize(item.file_size_bytes)}
           </span>
         </div>
@@ -545,10 +546,10 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
             style={{
               flex: 1,
               padding: '4px 0',
-              backgroundColor: hovered ? 'rgba(245,158,11,0.1)' : '#f8fafc',
-              border: `1px solid ${hovered ? '#f59e0b' : '#e2e8f0'}`,
+              backgroundColor: hovered ? 'rgba(124,58,237,0.15)' : '#0c0c18',
+              border: `1px solid ${hovered ? '#7c3aed' : '#1e1b4b'}`,
               borderRadius: 6,
-              color: hovered ? '#b45309' : '#475569',
+              color: hovered ? '#c4b5fd' : '#6d6d8a',
               fontSize: 11,
               fontFamily: 'Inter, sans-serif',
               fontWeight: 500,
@@ -563,18 +564,18 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
             title="Convert"
             style={{
               padding: '4px 8px',
-              backgroundColor: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              backgroundColor: '#0c0c18',
+              border: '1px solid #1e1b4b',
               borderRadius: 6,
-              color: '#475569',
+              color: '#6d6d8a',
               fontSize: 11,
               cursor: 'pointer',
               transition: 'all 0.15s',
             }}
           >
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
-              <path d="M1 8a7 7 0 1 0 7-7" stroke="#475569" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M1 1v7h7" stroke="#475569" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M1 8a7 7 0 1 0 7-7" stroke="#6d6d8a" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M1 1v7h7" stroke="#6d6d8a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <button
@@ -582,17 +583,17 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
             title="Remove from library"
             style={{
               padding: '4px 8px',
-              backgroundColor: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              backgroundColor: '#0c0c18',
+              border: '1px solid #1e1b4b',
               borderRadius: 6,
-              color: '#94a3b8',
+              color: '#6d6d8a',
               fontSize: 11,
               cursor: 'pointer',
               transition: 'all 0.15s',
             }}
           >
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
-              <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9" stroke="#6d6d8a" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           {showConvert && (
@@ -696,9 +697,9 @@ export default function MediaLibraryPage() {
                 fontSize: 12,
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: filter === tab.value ? 600 : 400,
-                border: `1px solid ${filter === tab.value ? '#f59e0b' : '#e2e8f0'}`,
-                backgroundColor: filter === tab.value ? 'rgba(245,158,11,0.08)' : '#ffffff',
-                color: filter === tab.value ? '#b45309' : '#64748b',
+                border: `1px solid ${filter === tab.value ? '#7c3aed' : '#1e1b4b'}`,
+                backgroundColor: filter === tab.value ? 'rgba(124,58,237,0.15)' : '#13131f',
+                color: filter === tab.value ? '#c4b5fd' : '#6d6d8a',
                 cursor: 'pointer',
                 transition: 'all 0.15s',
               }}
@@ -717,9 +718,9 @@ export default function MediaLibraryPage() {
               fontSize: 12,
               fontFamily: 'Inter, sans-serif',
               fontWeight: 500,
-              border: '1px solid #e2e8f0',
-              backgroundColor: '#ffffff',
-              color: '#475569',
+              border: '1px solid #1e1b4b',
+              backgroundColor: '#13131f',
+              color: '#a5b4fc',
               cursor: scanning ? 'not-allowed' : 'pointer',
               opacity: scanning ? 0.6 : 1,
             }}
@@ -732,8 +733,8 @@ export default function MediaLibraryPage() {
         {lastJobId && (
           <div
             style={{
-              backgroundColor: 'rgba(245,158,11,0.08)',
-              border: '1px solid rgba(245,158,11,0.3)',
+              backgroundColor: 'rgba(124,58,237,0.1)',
+              border: '1px solid rgba(124,58,237,0.3)',
               borderRadius: 8,
               padding: '8px 12px',
               marginBottom: 12,
@@ -741,14 +742,14 @@ export default function MediaLibraryPage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: 12,
-              color: '#b45309',
+              color: '#c4b5fd',
               fontFamily: 'Inter, sans-serif',
             }}
           >
             <span>Conversion queued (job: {lastJobId.slice(0, 8)}...)</span>
             <button
               onClick={() => setLastJobId(null)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#b45309', fontSize: 16 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#c4b5fd', fontSize: 16 }}
             >
               &times;
             </button>
@@ -759,8 +760,8 @@ export default function MediaLibraryPage() {
         {error && (
           <div
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              border: '1px solid #fecaca',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              border: '1px solid rgba(239,68,68,0.3)',
               borderRadius: 8,
               padding: '8px 12px',
               marginBottom: 12,
@@ -768,13 +769,13 @@ export default function MediaLibraryPage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: 12,
-              color: '#991b1b',
+              color: '#fca5a5',
             }}
           >
             <span>{error}</span>
             <button
               onClick={() => setError(null)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b', fontSize: 16 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fca5a5', fontSize: 16 }}
             >
               &times;
             </button>
@@ -844,13 +845,13 @@ function MediaEmptyState({
       }}
     >
       <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true" style={{ marginBottom: 24 }}>
-        <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="1.5" />
-        <rect x="24" y="26" width="32" height="22" rx="3" fill="none" stroke="#e2e8f0" strokeWidth="1.5" />
-        <path d="M34 37l10 5-10 5V37z" fill="#f59e0b" opacity="0.5" />
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#2d2b5e" strokeWidth="1.5" />
+        <rect x="24" y="26" width="32" height="22" rx="3" fill="none" stroke="#2d2b5e" strokeWidth="1.5" />
+        <path d="M34 37l10 5-10 5V37z" fill="#8b5cf6" opacity="0.5" />
       </svg>
       <p
         style={{
-          color: '#0f172a',
+          color: '#e2e8f0',
           fontFamily: 'Inter, sans-serif',
           fontWeight: 800,
           fontSize: 18,
@@ -859,7 +860,7 @@ function MediaEmptyState({
       >
         {hasFilter ? 'No matching media' : 'Media library is empty'}
       </p>
-      <p style={{ color: '#94a3b8', fontSize: 14, marginBottom: 24 }}>
+      <p style={{ color: '#6d6d8a', fontSize: 14, marginBottom: 24 }}>
         {hasFilter
           ? 'Try adjusting the filter or search query'
           : 'Scan your downloads folder to index media files'}
@@ -869,7 +870,7 @@ function MediaEmptyState({
           onClick={onScan}
           style={{
             padding: '8px 20px',
-            backgroundColor: '#f59e0b',
+            background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
             color: '#ffffff',
             border: 'none',
             borderRadius: 8,

@@ -124,7 +124,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="pt-20 pb-20 px-6 page-fade">
-        <p style={{ color: '#94a3b8' }}>Loading...</p>
+        <p style={{ color: '#6d6d8a' }}>Loading...</p>
       </div>
     )
   }
@@ -135,9 +135,9 @@ export default function SettingsPage() {
         <div
           className="rounded-lg border p-4 text-sm"
           style={{
-            backgroundColor: 'rgba(254,202,202,0.3)',
-            borderColor: '#fecaca',
-            color: '#991b1b',
+            backgroundColor: 'rgba(239,68,68,0.1)',
+            borderColor: 'rgba(239,68,68,0.3)',
+            color: '#fca5a5',
           }}
         >
           {error ?? 'Could not load settings'}
@@ -153,14 +153,14 @@ export default function SettingsPage() {
         <h1
           className="text-xl"
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, system-ui, sans-serif',
             fontWeight: 800,
           }}
         >
           Settings
         </h1>
-        <p className="text-sm" style={{ color: '#94a3b8' }}>
+        <p className="text-sm" style={{ color: '#6d6d8a' }}>
           Configure Atlas behaviour
         </p>
       </div>
@@ -169,9 +169,9 @@ export default function SettingsPage() {
         <div
           className="rounded-lg border p-3 text-sm mb-4"
           style={{
-            backgroundColor: 'rgba(254,202,202,0.3)',
-            borderColor: '#fecaca',
-            color: '#991b1b',
+            backgroundColor: 'rgba(239,68,68,0.1)',
+            borderColor: 'rgba(239,68,68,0.3)',
+            color: '#fca5a5',
           }}
         >
           {error}
@@ -181,9 +181,9 @@ export default function SettingsPage() {
         <div
           className="rounded-lg border p-3 text-sm mb-4"
           style={{
-            backgroundColor: 'rgba(240,253,244,0.8)',
-            borderColor: '#bbf7d0',
-            color: '#166534',
+            backgroundColor: 'rgba(52,211,153,0.1)',
+            borderColor: 'rgba(52,211,153,0.3)',
+            color: '#6ee7b7',
           }}
         >
           Settings saved.
@@ -209,9 +209,9 @@ export default function SettingsPage() {
                   flexShrink: 0,
                   padding: '0 12px',
                   borderRadius: 8,
-                  border: '1px solid #e2e8f0',
-                  backgroundColor: '#f8fafc',
-                  color: '#64748b',
+                  border: '1px solid #1e1b4b',
+                  backgroundColor: '#0c0c18',
+                  color: '#a5b4fc',
                   fontSize: 11,
                   fontFamily: 'Inter, sans-serif',
                   cursor: browsing ? 'not-allowed' : 'pointer',
@@ -229,9 +229,9 @@ export default function SettingsPage() {
                   flexShrink: 0,
                   padding: '0 12px',
                   borderRadius: 8,
-                  border: '1px solid #e2e8f0',
-                  backgroundColor: '#f8fafc',
-                  color: '#64748b',
+                  border: '1px solid #1e1b4b',
+                  backgroundColor: '#0c0c18',
+                  color: '#a5b4fc',
                   fontSize: 11,
                   fontFamily: 'Inter, sans-serif',
                   cursor: 'pointer',
@@ -241,7 +241,7 @@ export default function SettingsPage() {
                 Reset to default
               </button>
             </div>
-            <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>
+            <p className="text-xs mt-1" style={{ color: '#6d6d8a' }}>
               Default: <span style={{ fontFamily: 'monospace' }}>{settings.download_directory}</span>. Files are saved here (sub-folders per category when auto-organise is on).
             </p>
           </Field>
@@ -268,14 +268,14 @@ export default function SettingsPage() {
         <Section title="Bandwidth">
           <Field label={`Global speed limit: ${formatLimit(globalLimit)}`}>
             <SpeedSlider value={globalLimit} onChange={setGlobalLimit} max={10_000_000} />
-            <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>
+            <p className="text-xs mt-1" style={{ color: '#6d6d8a' }}>
               0 = unlimited
             </p>
           </Field>
 
           <Field label={`Per-download speed limit: ${formatLimit(perLimit)}`}>
             <SpeedSlider value={perLimit} onChange={setPerLimit} max={10_000_000} />
-            <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>
+            <p className="text-xs mt-1" style={{ color: '#6d6d8a' }}>
               0 = unlimited
             </p>
           </Field>
@@ -318,15 +318,15 @@ export default function SettingsPage() {
               onChange={(e) => setEngine(e.target.value)}
               className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
               style={{
-                backgroundColor: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                color: '#0f172a',
+                backgroundColor: '#0c0c18',
+                border: '1px solid #1e1b4b',
+                color: '#e2e8f0',
               }}
               onFocus={(e) => {
-                e.currentTarget.style.borderColor = '#f59e0b'
+                e.currentTarget.style.borderColor = '#7c3aed'
               }}
               onBlur={(e) => {
-                e.currentTarget.style.borderColor = '#e2e8f0'
+                e.currentTarget.style.borderColor = '#1e1b4b'
               }}
             >
               {settings.engine_choices.map((choice) => (
@@ -352,20 +352,20 @@ export default function SettingsPage() {
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded text-xs"
               style={{
-                backgroundColor: '#fffbf0',
-                border: '1px solid #fde68a',
-                color: '#b45309',
+                backgroundColor: 'rgba(139,92,246,0.1)',
+                border: '1px solid rgba(139,92,246,0.3)',
+                color: '#c4b5fd',
               }}
             >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: '#f59e0b' }} />
-              Atlas Light (default)
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: '#8b5cf6' }} />
+              Atlas Dark (active)
             </div>
           </Field>
         </Section>
 
         <Section title="Feature Flags">
           {flagsError && (
-            <p className="text-xs" style={{ color: '#ef4444' }}>{flagsError}</p>
+            <p className="text-xs" style={{ color: '#f87171' }}>{flagsError}</p>
           )}
           {flags && (
             <>
@@ -421,13 +421,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div
       className="rounded-xl border p-5 space-y-4"
-      style={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+      style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}
     >
       <h2
         className="text-xs font-semibold tracking-widest border-b pb-2"
         style={{
-          color: '#94a3b8',
-          borderColor: '#f1f5f9',
+          color: '#6d6d8a',
+          borderColor: '#1e1b4b',
           fontFamily: 'Inter, system-ui, sans-serif',
         }}
       >
@@ -441,7 +441,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm mb-1.5" style={{ color: '#64748b' }}>
+      <label className="block text-sm mb-1.5" style={{ color: '#a5b4fc' }}>
         {label}
       </label>
       {children}
@@ -457,16 +457,16 @@ function AtlasInput(props: AtlasInputProps) {
       {...props}
       className="w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors"
       style={{
-        backgroundColor: '#f8fafc',
-        border: '1px solid #e2e8f0',
-        color: '#0f172a',
+        backgroundColor: '#0c0c18',
+        border: '1px solid #1e1b4b',
+        color: '#e2e8f0',
       }}
       onFocus={(e) => {
-        e.currentTarget.style.borderColor = '#f59e0b'
+        e.currentTarget.style.borderColor = '#7c3aed'
         props.onFocus?.(e)
       }}
       onBlur={(e) => {
-        e.currentTarget.style.borderColor = '#e2e8f0'
+        e.currentTarget.style.borderColor = '#1e1b4b'
         props.onBlur?.(e)
       }}
     />
@@ -484,7 +484,7 @@ function Toggle({ checked, onChange, label }: ToggleProps) {
     <label className="flex items-center gap-3 cursor-pointer">
       <div
         className="relative w-9 h-5 rounded-full transition-colors"
-        style={{ backgroundColor: checked ? '#f59e0b' : '#e2e8f0' }}
+        style={{ backgroundColor: checked ? '#7c3aed' : '#1e1b4b' }}
         onClick={() => onChange(!checked)}
       >
         <span
@@ -492,11 +492,11 @@ function Toggle({ checked, onChange, label }: ToggleProps) {
           style={{
             backgroundColor: '#ffffff',
             transform: checked ? 'translateX(16px)' : 'translateX(0)',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
           }}
         />
       </div>
-      <span className="text-sm" style={{ color: '#64748b' }}>
+      <span className="text-sm" style={{ color: '#a5b4fc' }}>
         {label}
       </span>
       <input
@@ -528,7 +528,7 @@ function SpeedSlider({ value, onChange, max }: SpeedSliderProps) {
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
         style={{
-          background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${pct}%, #e2e8f0 ${pct}%, #e2e8f0 100%)`,
+          background: `linear-gradient(to right, #7c3aed 0%, #7c3aed ${pct}%, #1e1b4b ${pct}%, #1e1b4b 100%)`,
         }}
       />
     </div>

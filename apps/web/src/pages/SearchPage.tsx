@@ -67,12 +67,12 @@ function AtlasGlobe() {
       height="80"
       viewBox="0 0 80 80"
       fill="none"
-      style={{ marginBottom: 16, opacity: 0.5 }}
+      style={{ marginBottom: 16, opacity: 0.6 }}
       aria-hidden="true"
     >
-      <circle cx="40" cy="40" r="30" stroke="#f59e0b" strokeWidth="2" />
-      <ellipse cx="40" cy="40" rx="16" ry="30" stroke="#f59e0b" strokeWidth="1.5" />
-      <line x1="10" y1="40" x2="70" y2="40" stroke="#f59e0b" strokeWidth="1.5" />
+      <circle cx="40" cy="40" r="30" stroke="#8b5cf6" strokeWidth="2" />
+      <ellipse cx="40" cy="40" rx="16" ry="30" stroke="#8b5cf6" strokeWidth="1.5" />
+      <line x1="10" y1="40" x2="70" y2="40" stroke="#8b5cf6" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -214,8 +214,8 @@ export default function SearchPage() {
           right: 0,
           height: 64,
           zIndex: 20,
-          background: 'linear-gradient(180deg,#ffffff 0%,#fefcf8 100%)',
-          borderBottom: '1px solid #e2e8f0',
+          background: 'linear-gradient(180deg,#0c0c18 0%,#0f0f1a 100%)',
+          borderBottom: '1px solid #1e1b4b',
           display: 'flex',
           alignItems: 'center',
           padding: '0 24px',
@@ -223,7 +223,7 @@ export default function SearchPage() {
       >
         <h1
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, sans-serif',
             fontWeight: 800,
             fontSize: 20,
@@ -241,18 +241,18 @@ export default function SearchPage() {
           paddingLeft: 24,
           paddingRight: 24,
           minHeight: '100vh',
-          background: 'linear-gradient(180deg,#ffffff 0%,#fefcf8 100%)',
+          background: 'transparent',
         }}
       >
         {/* Error banner */}
         {error && (
           <div
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              border: '1px solid #f59e0b',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              border: '1px solid rgba(239,68,68,0.3)',
               borderRadius: 8,
               padding: '8px 14px',
-              color: '#991b1b',
+              color: '#fca5a5',
               fontSize: 12,
               marginBottom: 16,
               display: 'flex',
@@ -263,7 +263,7 @@ export default function SearchPage() {
             <button
               type="button"
               onClick={() => setError(null)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b', fontSize: 16 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fca5a5', fontSize: 16 }}
             >
               &times;
             </button>
@@ -274,11 +274,11 @@ export default function SearchPage() {
         {toastMessage && (
           <div
             style={{
-              backgroundColor: 'rgba(240,253,244,0.9)',
-              border: '1px solid #bbf7d0',
+              backgroundColor: 'rgba(52,211,153,0.1)',
+              border: '1px solid rgba(52,211,153,0.3)',
               borderRadius: 8,
               padding: '8px 14px',
-              color: '#166534',
+              color: '#6ee7b7',
               fontSize: 12,
               marginBottom: 16,
             }}
@@ -306,18 +306,18 @@ export default function SearchPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                backgroundColor: '#ffffff',
-                border: `2px solid ${focused ? '#f59e0b' : '#e2e8f0'}`,
+                backgroundColor: '#13131f',
+                border: `2px solid ${focused ? '#7c3aed' : '#1e1b4b'}`,
                 borderRadius: 9999,
                 padding: '0 16px',
                 minHeight: 48,
-                boxShadow: focused ? '0 0 0 2px #f59e0b' : 'none',
+                boxShadow: focused ? '0 0 0 2px rgba(124,58,237,0.3)' : 'none',
                 transition: 'border-color 0.15s, box-shadow 0.15s',
               }}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
-                <circle cx="7" cy="7" r="4.5" stroke="#cbd5e1" strokeWidth="1.5" />
-                <path d="M10.5 10.5l3 3" stroke="#cbd5e1" strokeWidth="1.5" strokeLinecap="round" />
+                <circle cx="7" cy="7" r="4.5" stroke="#6d6d8a" strokeWidth="1.5" />
+                <path d="M10.5 10.5l3 3" stroke="#6d6d8a" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
               <input
                 ref={inputRef}
@@ -333,7 +333,7 @@ export default function SearchPage() {
                   border: 'none',
                   outline: 'none',
                   fontSize: 15,
-                  color: '#0f172a',
+                  color: '#e2e8f0',
                   fontFamily: 'Inter, sans-serif',
                   padding: '10px 0',
                 }}
@@ -342,7 +342,7 @@ export default function SearchPage() {
                 <button
                   type="button"
                   onClick={() => { setQuery(''); setResults([]); setSearched(false) }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 18, lineHeight: 1, padding: 0 }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6d6d8a', fontSize: 18, lineHeight: 1, padding: 0 }}
                 >
                   &times;
                 </button>
@@ -352,7 +352,9 @@ export default function SearchPage() {
                 disabled={searching || inspecting}
                 style={{
                   padding: '6px 20px',
-                  backgroundColor: searching || inspecting ? '#fde68a' : '#f59e0b',
+                  background: searching || inspecting
+                    ? '#1e1b4b'
+                    : 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: 9999,
@@ -361,7 +363,7 @@ export default function SearchPage() {
                   fontFamily: 'Inter, sans-serif',
                   cursor: searching || inspecting ? 'not-allowed' : 'pointer',
                   flexShrink: 0,
-                  transition: 'background-color 0.15s',
+                  transition: 'background 0.15s',
                 }}
               >
                 {searching ? 'Searching...' : inspecting ? 'Inspecting...' : 'Search'}
@@ -376,11 +378,11 @@ export default function SearchPage() {
                   top: 'calc(100% + 4px)',
                   left: 0,
                   right: 0,
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#13131f',
+                  border: '1px solid #1e1b4b',
                   borderRadius: 12,
                   padding: '8px 12px',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
                   zIndex: 30,
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -398,9 +400,9 @@ export default function SearchPage() {
                     style={{
                       padding: '4px 12px',
                       borderRadius: 20,
-                      border: '1px solid #f59e0b',
-                      backgroundColor: 'rgba(245,158,11,0.08)',
-                      color: '#b45309',
+                      border: '1px solid #7c3aed',
+                      backgroundColor: 'rgba(124,58,237,0.15)',
+                      color: '#c4b5fd',
                       fontSize: 12,
                       fontFamily: 'Inter, sans-serif',
                       cursor: 'pointer',
@@ -426,9 +428,9 @@ export default function SearchPage() {
                   fontSize: 12,
                   fontFamily: 'Inter, sans-serif',
                   fontWeight: platform === p.value ? 600 : 400,
-                  border: `1px solid ${platform === p.value ? '#f59e0b' : '#e2e8f0'}`,
-                  backgroundColor: platform === p.value ? 'rgba(245,158,11,0.1)' : '#f8fafc',
-                  color: platform === p.value ? '#b45309' : '#64748b',
+                  border: `1px solid ${platform === p.value ? '#7c3aed' : '#1e1b4b'}`,
+                  backgroundColor: platform === p.value ? 'rgba(124,58,237,0.15)' : '#13131f',
+                  color: platform === p.value ? '#c4b5fd' : '#6d6d8a',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
@@ -453,7 +455,7 @@ export default function SearchPage() {
             <AtlasGlobe />
             <p
               style={{
-                color: '#0f172a',
+                color: '#e2e8f0',
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: 700,
                 fontSize: 20,
@@ -462,25 +464,25 @@ export default function SearchPage() {
             >
               Discover and download anything
             </p>
-            <p style={{ color: '#94a3b8', fontSize: 14, maxWidth: 420 }}>
+            <p style={{ color: '#6d6d8a', fontSize: 14, maxWidth: 420 }}>
               Search for music and videos across YouTube, SoundCloud, and the web. Paste a URL to inspect available formats before downloading.
             </p>
-            <p style={{ color: '#cbd5e1', fontSize: 11, marginTop: 12 }}>
-              Press <kbd style={{ padding: '1px 5px', borderRadius: 4, border: '1px solid #e2e8f0', fontFamily: 'monospace', fontSize: 11 }}>Ctrl+K</kbd> to focus search
+            <p style={{ color: '#4a4a6a', fontSize: 11, marginTop: 12 }}>
+              Press <kbd style={{ padding: '1px 5px', borderRadius: 4, border: '1px solid #1e1b4b', fontFamily: 'monospace', fontSize: 11, backgroundColor: '#13131f', color: '#a5b4fc' }}>Ctrl+K</kbd> to focus search
             </p>
           </div>
         )}
 
         {/* Loading state */}
         {searching && (
-          <div style={{ textAlign: 'center', paddingTop: 20, color: '#94a3b8', fontSize: 14 }}>
+          <div style={{ textAlign: 'center', paddingTop: 20, color: '#6d6d8a', fontSize: 14 }}>
             Searching...
           </div>
         )}
 
-        {/* Inline inspect loading indicator (shown while inspecting before modal opens) */}
+        {/* Inline inspect loading indicator */}
         {inspecting && !inspectData && (
-          <div style={{ textAlign: 'center', paddingTop: 20, color: '#94a3b8', fontSize: 14 }}>
+          <div style={{ textAlign: 'center', paddingTop: 20, color: '#6d6d8a', fontSize: 14 }}>
             Inspecting URL...
           </div>
         )}
@@ -488,8 +490,8 @@ export default function SearchPage() {
         {/* No results */}
         {searched && !searching && results.length === 0 && (
           <div style={{ textAlign: 'center', paddingTop: 40 }}>
-            <p style={{ color: '#94a3b8', fontSize: 14 }}>
-              No results for <strong style={{ color: '#64748b' }}>&ldquo;{query}&rdquo;</strong>.
+            <p style={{ color: '#6d6d8a', fontSize: 14 }}>
+              No results for <strong style={{ color: '#a5b4fc' }}>&ldquo;{query}&rdquo;</strong>.
             </p>
           </div>
         )}
@@ -499,7 +501,7 @@ export default function SearchPage() {
           <>
             <p
               style={{
-                color: '#94a3b8',
+                color: '#6d6d8a',
                 fontSize: 11,
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: 600,

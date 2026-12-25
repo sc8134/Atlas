@@ -36,15 +36,15 @@ interface StatCardProps {
   icon: React.ReactNode
 }
 
-function StatCard({ label, value, sub, accent = '#0f172a', icon }: StatCardProps) {
+function StatCard({ label, value, sub, accent = '#e2e8f0', icon }: StatCardProps) {
   return (
     <div
       style={{
-        backgroundColor: '#ffffff',
-        border: '1px solid #e2e8f0',
+        backgroundColor: '#13131f',
+        border: '1px solid #1e1b4b',
         borderRadius: 10,
         padding: '16px 20px',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
@@ -53,7 +53,7 @@ function StatCard({ label, value, sub, accent = '#0f172a', icon }: StatCardProps
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span
           style={{
-            color: '#94a3b8',
+            color: '#6d6d8a',
             fontSize: 10,
             fontFamily: 'Inter, sans-serif',
             fontWeight: 600,
@@ -77,7 +77,7 @@ function StatCard({ label, value, sub, accent = '#0f172a', icon }: StatCardProps
         {value}
       </span>
       {sub && (
-        <span style={{ color: '#94a3b8', fontSize: 11, fontFamily: 'Inter, sans-serif' }}>
+        <span style={{ color: '#6d6d8a', fontSize: 11, fontFamily: 'Inter, sans-serif' }}>
           {sub}
         </span>
       )}
@@ -95,7 +95,7 @@ function Section({ title, children }: SectionProps) {
     <div style={{ marginBottom: 28 }}>
       <p
         style={{
-          color: '#94a3b8',
+          color: '#6d6d8a',
           fontSize: 10,
           fontFamily: 'Inter, sans-serif',
           fontWeight: 600,
@@ -120,11 +120,11 @@ function BarChart({
   return (
     <div
       style={{
-        backgroundColor: '#ffffff',
-        border: '1px solid #e2e8f0',
+        backgroundColor: '#13131f',
+        border: '1px solid #1e1b4b',
         borderRadius: 10,
         padding: '16px 20px',
-        boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
+        boxShadow: '0 1px 6px rgba(0,0,0,0.3)',
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -134,7 +134,7 @@ function BarChart({
               style={{
                 width: 80,
                 fontSize: 11,
-                color: '#64748b',
+                color: '#6d6d8a',
                 fontFamily: 'Inter, sans-serif',
                 flexShrink: 0,
                 textAlign: 'right',
@@ -146,7 +146,7 @@ function BarChart({
               style={{
                 flex: 1,
                 height: 20,
-                backgroundColor: '#f1f5f9',
+                backgroundColor: '#0c0c18',
                 borderRadius: 4,
                 overflow: 'hidden',
               }}
@@ -167,7 +167,7 @@ function BarChart({
                 width: 32,
                 fontSize: 11,
                 fontFamily: '"JetBrains Mono", monospace',
-                color: '#475569',
+                color: '#a5b4fc',
                 flexShrink: 0,
               }}
             >
@@ -267,7 +267,7 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div style={{ paddingTop: 88, paddingLeft: 24, paddingRight: 24 }}>
-        <p style={{ color: '#94a3b8' }}>Loading analytics...</p>
+        <p style={{ color: '#6d6d8a' }}>Loading analytics...</p>
       </div>
     )
   }
@@ -283,8 +283,8 @@ export default function AnalyticsPage() {
           left: 280,
           height: 64,
           zIndex: 20,
-          background: 'linear-gradient(180deg,#ffffff 0%,#fefcf8 100%)',
-          borderBottom: '1px solid #e2e8f0',
+          background: 'linear-gradient(180deg,#0c0c18 0%,#0f0f1a 100%)',
+          borderBottom: '1px solid #1e1b4b',
           display: 'flex',
           alignItems: 'center',
           padding: '0 24px',
@@ -294,7 +294,7 @@ export default function AnalyticsPage() {
         <div>
           <h1
             style={{
-              color: '#0f172a',
+              color: '#e2e8f0',
               fontFamily: 'Inter, sans-serif',
               fontWeight: 800,
               fontSize: 20,
@@ -303,7 +303,7 @@ export default function AnalyticsPage() {
           >
             Analytics
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: 12 }}>
+          <p style={{ color: '#6d6d8a', fontSize: 12 }}>
             Download stats, media library metrics and system health
           </p>
         </div>
@@ -313,9 +313,9 @@ export default function AnalyticsPage() {
             style={{
               padding: '5px 14px',
               borderRadius: 8,
-              border: '1px solid #e2e8f0',
-              backgroundColor: '#f8fafc',
-              color: '#475569',
+              border: '1px solid #1e1b4b',
+              backgroundColor: '#13131f',
+              color: '#a5b4fc',
               fontSize: 12,
               fontFamily: 'Inter, sans-serif',
               cursor: 'pointer',
@@ -339,11 +339,11 @@ export default function AnalyticsPage() {
         {error && (
           <div
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              border: '1px solid #fecaca',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              border: '1px solid rgba(239,68,68,0.3)',
               borderRadius: 8,
               padding: '8px 14px',
-              color: '#991b1b',
+              color: '#fca5a5',
               fontSize: 12,
               marginBottom: 16,
             }}
@@ -365,19 +365,19 @@ export default function AnalyticsPage() {
               <StatCard
                 label="Version"
                 value={health.version}
-                accent="#f59e0b"
+                accent="#fbbf24"
                 icon={<VersionIcon />}
               />
               <StatCard
                 label="Uptime"
                 value={formatUptime(health.uptime_seconds)}
-                accent="#06b6d4"
+                accent="#38bdf8"
                 icon={<ClockIcon />}
               />
               <StatCard
                 label="Status"
                 value={health.status.toUpperCase()}
-                accent={health.status === 'ok' ? '#10b981' : '#ef4444'}
+                accent={health.status === 'ok' ? '#34d399' : '#f87171'}
                 icon={<PulseIcon />}
               />
               {queue && (
@@ -385,7 +385,7 @@ export default function AnalyticsPage() {
                   label="Active Workers"
                   value={String(queue.active_workers)}
                   sub={`${queue.queued_items} queued`}
-                  accent="#8b5cf6"
+                  accent="#c4b5fd"
                   icon={<WorkerIcon />}
                 />
               )}
@@ -403,35 +403,35 @@ export default function AnalyticsPage() {
               marginBottom: 16,
             }}
           >
-            <StatCard label="Total" value={String(totalDownloads)} icon={<DownloadIcon />} />
+            <StatCard label="Total" value={String(totalDownloads)} accent="#e2e8f0" icon={<DownloadIcon />} />
             <StatCard
               label="Completed"
               value={String(completed)}
-              accent="#10b981"
+              accent="#34d399"
               icon={<CheckIcon />}
             />
             <StatCard
               label="Active"
               value={String(active)}
-              accent="#06b6d4"
+              accent="#38bdf8"
               icon={<SpinnerIcon />}
             />
             <StatCard
               label="Failed"
               value={String(failed)}
-              accent={failed > 0 ? '#ef4444' : '#0f172a'}
+              accent={failed > 0 ? '#f87171' : '#e2e8f0'}
               icon={<ErrorIcon />}
             />
             <StatCard
               label="Success Rate"
               value={`${successRate}%`}
-              accent={successRate >= 80 ? '#10b981' : successRate >= 50 ? '#f59e0b' : '#ef4444'}
+              accent={successRate >= 80 ? '#34d399' : successRate >= 50 ? '#fbbf24' : '#f87171'}
               icon={<RateIcon />}
             />
             <StatCard
               label="Data Received"
               value={formatBytes(totalBytes)}
-              accent="#475569"
+              accent="#a5b4fc"
               icon={<DataIcon />}
             />
           </div>
@@ -440,7 +440,7 @@ export default function AnalyticsPage() {
             <div>
               <p
                 style={{
-                  color: '#94a3b8',
+                  color: '#6d6d8a',
                   fontSize: 10,
                   fontFamily: 'Inter, sans-serif',
                   fontWeight: 600,
@@ -470,19 +470,19 @@ export default function AnalyticsPage() {
               <StatCard
                 label="Total Items"
                 value={String(media.total_media_items)}
-                accent="#f59e0b"
+                accent="#fbbf24"
                 icon={<MediaIcon />}
               />
               <StatCard
                 label="Library Size"
                 value={formatBytes(media.total_media_size_bytes)}
-                accent="#06b6d4"
+                accent="#38bdf8"
                 icon={<DataIcon />}
               />
               <StatCard
                 label="Conversions"
                 value={String(media.conversion_count)}
-                accent="#8b5cf6"
+                accent="#c4b5fd"
                 icon={<ConvertIcon />}
               />
             </div>
@@ -490,7 +490,7 @@ export default function AnalyticsPage() {
               <div>
                 <p
                   style={{
-                    color: '#94a3b8',
+                    color: '#6d6d8a',
                     fontSize: 10,
                     fontFamily: 'Inter, sans-serif',
                     fontWeight: 600,

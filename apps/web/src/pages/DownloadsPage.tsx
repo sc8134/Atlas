@@ -77,18 +77,18 @@ function StatCard({ label, value, unit, valueColor, icon }: StatCardProps) {
     <div
       className="flex flex-col justify-between flex-1 min-w-0 px-4 py-3"
       style={{
-        backgroundColor: '#ffffff',
-        border: '1px solid #e2e8f0',
+        backgroundColor: '#13131f',
+        border: '1px solid #1e1b4b',
         borderRadius: 8,
-        boxShadow: '0 2px 10px rgba(0,0,0,0.07)',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
         height: 80,
       }}
     >
       <div className="flex items-center gap-1.5">
-        <span style={{ color: '#94a3b8' }}>{icon}</span>
+        <span style={{ color: '#6d6d8a' }}>{icon}</span>
         <span
           style={{
-            color: '#94a3b8',
+            color: '#6d6d8a',
             fontFamily: 'monospace',
             fontSize: 9,
             letterSpacing: '1px',
@@ -112,7 +112,7 @@ function StatCard({ label, value, unit, valueColor, icon }: StatCardProps) {
           {value}
         </span>
         {unit && (
-          <span style={{ color: '#94a3b8', fontSize: 11 }}>{unit}</span>
+          <span style={{ color: '#6d6d8a', fontSize: 11 }}>{unit}</span>
         )}
       </div>
     </div>
@@ -564,26 +564,26 @@ export default function DownloadsPage() {
             label="Internet Speed"
             value={totalBandwidth > 0 ? formatSpeed(totalBandwidth) : '0'}
             unit={totalBandwidth > 0 ? speedUnit(totalBandwidth) : 'B/s'}
-            valueColor="#7c3aed"
+            valueColor="#a78bfa"
             icon={<SpeedIcon />}
           />
           <StatCard
             label="Download Ratio"
             value={ratioText}
-            valueColor="#0369a1"
+            valueColor="#60a5fa"
             icon={<RatioIcon />}
           />
           <StatCard
             label="Disk Space"
             value={diskFreeGB}
             unit={diskTotalGB ? `/ ${diskTotalGB} GB free` : 'GB free'}
-            valueColor="#166534"
+            valueColor="#34d399"
             icon={<DiskIcon />}
           />
           <StatCard
             label="Version"
             value={serviceVersion}
-            valueColor="#0f172a"
+            valueColor="#e2e8f0"
             icon={<VersionIcon />}
           />
         </div>
@@ -598,16 +598,16 @@ export default function DownloadsPage() {
           <div
             className="rounded-lg border p-3 text-sm mb-4 flex items-center justify-between gap-3"
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              borderColor: '#fecaca',
-              color: '#991b1b',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              borderColor: 'rgba(239,68,68,0.3)',
+              color: '#fca5a5',
             }}
           >
             <span>{error}</span>
             <button
               onClick={() => setError(null)}
               style={{
-                color: '#991b1b',
+                color: '#fca5a5',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
@@ -628,9 +628,9 @@ export default function DownloadsPage() {
           <div
             className="rounded-lg border p-3 text-sm mb-4"
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              borderColor: '#fecaca',
-              color: '#991b1b',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              borderColor: 'rgba(239,68,68,0.3)',
+              color: '#fca5a5',
             }}
           >
             {addError}
@@ -702,15 +702,15 @@ function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="relative mb-6">
         <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
-          <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="1.5" />
-          <ellipse cx="40" cy="40" rx="30" ry="12" fill="none" stroke="#e2e8f0" strokeWidth="1" />
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#2d2b5e" strokeWidth="1.5" />
+          <ellipse cx="40" cy="40" rx="30" ry="12" fill="none" stroke="#2d2b5e" strokeWidth="1" />
           <ellipse
             cx="40"
             cy="40"
             rx="34"
             ry="12"
             fill="none"
-            stroke="#f59e0b"
+            stroke="#8b5cf6"
             strokeWidth="1.5"
             opacity="0.4"
             transform="rotate(-20 40 40)"
@@ -722,7 +722,7 @@ function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
             fontFamily="'Inter', sans-serif"
             fontWeight="800"
             fontSize="20"
-            fill="#cbd5e1"
+            fill="#6d6d8a"
           >
             A
           </text>
@@ -730,11 +730,11 @@ function EmptyState({ hasFilter, onNewDownload }: EmptyStateProps) {
       </div>
       <p
         className="text-lg font-semibold mb-1"
-        style={{ color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 }}
+        style={{ color: '#e2e8f0', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 }}
       >
         {hasFilter ? 'No downloads match' : 'No downloads yet'}
       </p>
-      <p className="text-sm mb-6" style={{ color: '#94a3b8' }}>
+      <p className="text-sm mb-6" style={{ color: '#6d6d8a' }}>
         {hasFilter
           ? 'Try changing the filter or search query'
           : 'Start by adding a URL to download'}

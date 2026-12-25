@@ -162,9 +162,9 @@ describe('SearchPage (MediaSearchHub)', () => {
     await act(async () => {
       fireEvent.click(ytBtn)
     })
-    // After clicking YouTube the border should be amber (jsdom normalizes hex to rgb)
+    // After clicking YouTube the border should be purple (jsdom normalizes hex to rgb)
     const border = ytBtn.style.border
-    expect(border.includes('#f59e0b') || border.includes('rgb(245, 158, 11)')).toBe(true)
+    expect(border.includes('#7c3aed') || border.includes('rgb(124, 58, 237)')).toBe(true)
   })
 
   it('URL paste calls inspectUrl immediately', async () => {
