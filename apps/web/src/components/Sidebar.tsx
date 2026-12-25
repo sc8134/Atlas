@@ -19,6 +19,7 @@ const NAV_ITEMS: {
   { to: '/downloads', label: 'Files', icon: (a) => <DashboardIcon active={a} /> },
   { to: '/media', label: 'Medias', icon: (a) => <MediaIcon active={a} /> },
   { to: '/search', label: 'Search Hub', icon: (a) => <SearchIcon active={a} /> },
+  { to: '/file-downloads', label: 'File Downloads', icon: (a) => <FileDownloadIcon active={a} /> },
   { to: '/analytics', label: 'Analytics', icon: (a) => <AnalyticsIcon active={a} /> },
 ]
 
@@ -402,6 +403,16 @@ function StatusIcon({ active }: { active: boolean }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  )
+}
+
+function FileDownloadIcon({ active }: { active: boolean }) {
+  const c = active ? '#8b5cf6' : '#4a4a6a'
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <path d="M3 12h10" stroke={c} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8 3v7M5 7l3 3 3-3" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

@@ -268,32 +268,7 @@ const SUPPORTED_SITES: SiteInfo[] = [
   },
 ]
 
-// ─── File Types Data ───────────────────────────────────────────────────────
-
-interface FileTypeInfo {
-  ext: string
-  color: string
-  darkText?: boolean
-}
-
-const FILE_TYPES: FileTypeInfo[] = [
-  { ext: 'PDF',  color: '#E74C3C' },
-  { ext: 'ZIP',  color: '#F39C12' },
-  { ext: 'RAR',  color: '#8E44AD' },
-  { ext: 'TAR',  color: '#16A085' },
-  { ext: 'EXE',  color: '#2980B9' },
-  { ext: 'MSI',  color: '#1ABC9C' },
-  { ext: 'ISO',  color: '#34495E' },
-  { ext: 'DOCX', color: '#2B579A' },
-  { ext: 'XLSX', color: '#217346' },
-  { ext: 'JSON', color: '#F0DB4F', darkText: true },
-  { ext: 'CSV',  color: '#27AE60' },
-  { ext: 'MP3',  color: '#FF6B35' },
-  { ext: 'MP4',  color: '#E50914' },
-  { ext: 'MKV',  color: '#5C6BC0' },
-]
-
-// ─── Sub-components ────────────────────────────────────────────────────────
+// ─── Main Page ─────────────────────────────────────────────────────────────
 
 function SupportedSitesBanner() {
   return (
@@ -315,7 +290,7 @@ function SupportedSitesBanner() {
           marginBottom: 4,
         }}
       >
-        Video &amp; Audio — Supported Sites
+        Video &amp; Audio: Supported Sites
       </h2>
       <p style={{ color: '#6d6d8a', fontSize: 12, marginBottom: 16 }}>
         Search Hub works with these platforms via yt-dlp. my-dl can download from any site.
@@ -360,92 +335,6 @@ function SupportedSitesBanner() {
       <p style={{ color: '#4a4a6a', fontSize: 11, marginTop: 14 }}>
         Search Hub is for video &amp; audio. my-dl can download from any site without violating terms.
       </p>
-    </div>
-  )
-}
-
-function FileDownloadsSection() {
-  return (
-    <div
-      style={{
-        backgroundColor: '#13131f',
-        border: '1px solid #1e1b4b',
-        borderRadius: 16,
-        padding: '20px 24px',
-        marginTop: 24,
-      }}
-    >
-      <h2
-        style={{
-          color: '#e2e8f0',
-          fontFamily: 'Inter, sans-serif',
-          fontWeight: 700,
-          fontSize: 14,
-          marginBottom: 4,
-        }}
-      >
-        Direct File Downloads — paste any direct link
-      </h2>
-      <p style={{ color: '#6d6d8a', fontSize: 12, marginBottom: 16 }}>
-        my-dl can download these file types directly from any URL:
-      </p>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 8,
-        }}
-      >
-        {FILE_TYPES.map((ft) => (
-          <div
-            key={ft.ext}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '5px 10px',
-              borderRadius: 6,
-              backgroundColor: '#0c0c18',
-              border: '1px solid #1e1b4b',
-            }}
-          >
-            <div
-              style={{
-                width: 18,
-                height: 18,
-                borderRadius: 3,
-                backgroundColor: ft.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 7,
-                  fontWeight: 800,
-                  color: ft.darkText ? '#1a1a1a' : '#ffffff',
-                  fontFamily: 'Inter, sans-serif',
-                  letterSpacing: '-0.3px',
-                }}
-              >
-                {ft.ext.length <= 3 ? ft.ext : ft.ext.slice(0, 3)}
-              </span>
-            </div>
-            <span
-              style={{
-                color: '#e2e8f0',
-                fontSize: 12,
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: 500,
-              }}
-            >
-              {ft.ext}
-            </span>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }
@@ -739,8 +628,6 @@ export default function SearchPage() {
                 More sources coming soon
               </div>
             </div>
-
-            <FileDownloadsSection />
           </>
         )}
 
@@ -834,8 +721,6 @@ export default function SearchPage() {
               </>
             )}
 
-            {/* File Downloads section at bottom */}
-            <FileDownloadsSection />
           </>
         )}
       </main>
