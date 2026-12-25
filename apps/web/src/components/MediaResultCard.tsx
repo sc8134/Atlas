@@ -68,13 +68,13 @@ export default function MediaResultCard({
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       style={{
-        backgroundColor: '#ffffff',
-        border: `1px solid ${hovering ? '#f59e0b' : '#e2e8f0'}`,
+        backgroundColor: '#13131f',
+        border: `1px solid ${hovering ? '#7c3aed' : '#1e1b4b'}`,
         borderRadius: 12,
         overflow: 'hidden',
         boxShadow: hovering
-          ? '0 4px 16px rgba(245,158,11,0.15)'
-          : '0 1px 6px rgba(0,0,0,0.06)',
+          ? '0 4px 16px rgba(124,58,237,0.15)'
+          : '0 1px 6px rgba(0,0,0,0.3)',
         transition: 'border-color 0.15s, box-shadow 0.15s',
         position: 'relative',
       }}
@@ -85,7 +85,7 @@ export default function MediaResultCard({
           position: 'relative',
           width: '100%',
           paddingTop: '56.25%',
-          backgroundColor: '#f1f5f9',
+          backgroundColor: '#0c0c18',
         }}
       >
         {result.thumbnail_url && !imgErr ? (
@@ -110,14 +110,14 @@ export default function MediaResultCard({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: '#f1f5f9',
+              backgroundColor: '#0c0c18',
             }}
           >
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="#cbd5e1" strokeWidth="1.5" />
+              <circle cx="12" cy="12" r="10" stroke="#4a4a6a" strokeWidth="1.5" />
               <path
                 d="M10 8l6 4-6 4V8z"
-                fill="#cbd5e1"
+                fill="#4a4a6a"
               />
             </svg>
           </div>
@@ -172,7 +172,7 @@ export default function MediaResultCard({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              backgroundColor: 'rgba(0,0,0,0.3)',
+              backgroundColor: 'rgba(0,0,0,0.5)',
             }}
           >
             {/* Inspect button */}
@@ -229,7 +229,7 @@ export default function MediaResultCard({
       <div style={{ padding: '10px 12px' }}>
         <p
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, sans-serif',
             fontWeight: 600,
             fontSize: 12,
@@ -249,7 +249,7 @@ export default function MediaResultCard({
         {result.channel && (
           <p
             style={{
-              color: '#64748b',
+              color: '#6d6d8a',
               fontSize: 12,
               fontFamily: 'Inter, sans-serif',
               marginBottom: 4,
@@ -265,7 +265,7 @@ export default function MediaResultCard({
         {views && (
           <p
             style={{
-              color: '#94a3b8',
+              color: '#4a4a6a',
               fontSize: 11,
               fontFamily: '"JetBrains Mono", monospace',
             }}

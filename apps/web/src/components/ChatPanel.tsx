@@ -70,9 +70,9 @@ function TypingIndicator() {
         gap: 4,
         padding: '12px 14px',
         borderRadius: '4px 16px 16px 16px',
-        backgroundColor: '#ffffff',
-        border: '1px solid #f1f5f9',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+        backgroundColor: '#13131f',
+        border: '1px solid #1e1b4b',
+        boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
         width: 'fit-content',
       }}
       aria-label="Atlas is thinking"
@@ -387,9 +387,9 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
       className="fixed top-0 right-0 h-screen flex flex-col z-50"
       style={{
         width: 'min(420px, 100vw)',
-        backgroundColor: '#ffffff',
-        borderLeft: '1px solid #e2e8f0',
-        boxShadow: '-8px 0 32px rgba(0,0,0,0.08)',
+        backgroundColor: '#13131f',
+        borderLeft: '1px solid #1e1b4b',
+        boxShadow: '-8px 0 32px rgba(0,0,0,0.5)',
       }}
     >
       {/* Header */}
@@ -401,15 +401,15 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           justifyContent: 'space-between',
           padding: '0 16px',
           flexShrink: 0,
-          backgroundColor: '#ffffff',
-          borderBottom: '1px solid #f1f5f9',
+          backgroundColor: '#13131f',
+          borderBottom: '1px solid #1e1b4b',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <AtlasIcon />
           <span
             style={{
-              color: '#0f172a',
+              color: '#e2e8f0',
               fontWeight: 700,
               fontSize: 15,
               fontFamily: '"Inter", sans-serif',
@@ -489,7 +489,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
             cursor: 'pointer',
             color: '#94a3b8',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#0f172a' }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = '#e2e8f0' }}
           onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8' }}
         >
           <CloseIcon />
@@ -547,7 +547,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           flex: 1,
           overflowY: 'auto',
           padding: 16,
-          backgroundColor: '#fafafa',
+          backgroundColor: '#0c0c18',
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
@@ -568,7 +568,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
             <AtlasIconLarge />
             <p
               style={{
-                color: '#0f172a',
+                color: '#e2e8f0',
                 fontWeight: 600,
                 fontSize: 15,
                 margin: '8px 0 0 0',
@@ -596,24 +596,24 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
                     borderRadius: 8,
                     fontSize: 12,
                     textAlign: 'left',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    color: '#475569',
+                    backgroundColor: '#13131f',
+                    border: '1px solid #1e1b4b',
+                    color: '#a5b4fc',
                     cursor: 'pointer',
                     transition: 'all 0.15s',
                     lineHeight: 1.4,
                   }}
                   onMouseEnter={(e) => {
                     const el = e.currentTarget
-                    el.style.borderColor = '#f59e0b'
-                    el.style.color = '#b45309'
-                    el.style.backgroundColor = '#fffbf0'
+                    el.style.borderColor = '#7c3aed'
+                    el.style.color = '#c4b5fd'
+                    el.style.backgroundColor = 'rgba(124,58,237,0.15)'
                   }}
                   onMouseLeave={(e) => {
                     const el = e.currentTarget
-                    el.style.borderColor = '#e2e8f0'
-                    el.style.color = '#475569'
-                    el.style.backgroundColor = '#ffffff'
+                    el.style.borderColor = '#1e1b4b'
+                    el.style.color = '#a5b4fc'
+                    el.style.backgroundColor = '#13131f'
                   }}
                 >
                   {prompt}
@@ -664,10 +664,10 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
                   maxWidth: '85%',
                   padding: '12px 14px',
                   borderRadius: '4px 16px 16px 16px',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #f1f5f9',
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
-                  color: '#1e293b',
+                  backgroundColor: '#13131f',
+                  border: '1px solid #1e1b4b',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+                  color: '#e2e8f0',
                   fontSize: 13,
                   lineHeight: 1.6,
                 }}
@@ -713,8 +713,8 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          backgroundColor: '#ffffff',
-          borderTop: '1px solid #e2e8f0',
+          backgroundColor: '#13131f',
+          borderTop: '1px solid #1e1b4b',
         }}
       >
         <input
@@ -728,22 +728,22 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
           aria-label="Chat message input"
           style={{
             flex: 1,
-            backgroundColor: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            backgroundColor: '#0c0c18',
+            border: '1px solid #1e1b4b',
             borderRadius: 24,
             padding: '10px 16px',
             fontSize: 13,
-            color: '#0f172a',
+            color: '#e2e8f0',
             outline: 'none',
             transition: 'border-color 0.15s, background-color 0.15s',
           }}
           onFocus={(e) => {
-            e.currentTarget.style.borderColor = '#f59e0b'
-            e.currentTarget.style.backgroundColor = '#fffbf0'
+            e.currentTarget.style.borderColor = '#7c3aed'
+            e.currentTarget.style.backgroundColor = 'rgba(124,58,237,0.1)'
           }}
           onBlur={(e) => {
-            e.currentTarget.style.borderColor = '#e2e8f0'
-            e.currentTarget.style.backgroundColor = '#f8fafc'
+            e.currentTarget.style.borderColor = '#1e1b4b'
+            e.currentTarget.style.backgroundColor = '#0c0c18'
           }}
         />
         <button

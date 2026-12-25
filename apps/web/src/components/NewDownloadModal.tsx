@@ -46,9 +46,9 @@ function isMediaUrl(url: string): boolean {
 function priorityStyle(p: Priority, selected: boolean): React.CSSProperties {
   if (!selected) {
     return {
-      backgroundColor: '#f8fafc',
-      color: '#94a3b8',
-      border: '1px solid #e2e8f0',
+      backgroundColor: '#0c0c18',
+      color: '#4a4a6a',
+      border: '1px solid #1e1b4b',
     }
   }
   const map: Record<Priority, React.CSSProperties> = {
@@ -79,9 +79,9 @@ function priorityStyle(p: Priority, selected: boolean): React.CSSProperties {
 }
 
 const inputStyle: React.CSSProperties = {
-  backgroundColor: '#f8fafc',
-  border: '1px solid #e2e8f0',
-  color: '#0f172a',
+  backgroundColor: '#0c0c18',
+  border: '1px solid #1e1b4b',
+  color: '#e2e8f0',
   borderRadius: 8,
   padding: '10px 14px',
   width: '100%',
@@ -144,10 +144,10 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
         style={{
           maxWidth: 460,
           margin: '0 16px',
-          backgroundColor: '#ffffff',
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#13131f',
+          border: '1px solid #1e1b4b',
           borderRadius: 16,
-          boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
           padding: 28,
         }}
         onClick={(e) => e.stopPropagation()}
@@ -160,7 +160,7 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
               style={{
                 fontSize: 18,
                 fontWeight: 800,
-                color: '#0f172a',
+                color: '#e2e8f0',
                 fontFamily: '"Inter", sans-serif',
                 margin: 0,
               }}
@@ -202,8 +202,8 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
               required
               autoFocus
               style={inputStyle}
-              onFocus={(e) => { e.currentTarget.style.borderColor = '#f59e0b' }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0' }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#7c3aed' }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#1e1b4b' }}
             />
           </div>
 
@@ -283,9 +283,9 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
                             borderRadius: 6,
                             fontSize: 12,
                             cursor: 'pointer',
-                            backgroundColor: '#f8fafc',
-                            color: '#94a3b8',
-                            border: '1px solid #e2e8f0',
+                            backgroundColor: '#0c0c18',
+                            color: '#4a4a6a',
+                            border: '1px solid #1e1b4b',
                           }
                     }
                   >
@@ -318,8 +318,8 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
               onChange={(e) => setFilename(e.target.value)}
               placeholder="Leave blank to auto-detect"
               style={inputStyle}
-              onFocus={(e) => { e.currentTarget.style.borderColor = '#f59e0b' }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0' }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#7c3aed' }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#1e1b4b' }}
             />
           </div>
 
@@ -328,7 +328,7 @@ export default function NewDownloadModal({ onSubmit, onClose, initialUrl = '' }:
           )}
 
           {/* Divider */}
-          <div style={{ borderTop: '1px solid #f1f5f9', marginBottom: 16 }} />
+          <div style={{ borderTop: '1px solid #1e1b4b', marginBottom: 16 }} />
 
           {/* Actions */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }}>
