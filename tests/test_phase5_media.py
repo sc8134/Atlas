@@ -63,7 +63,7 @@ class TestMediaTypeFromExtension:
         assert media_type_from_extension("pic.jpg") == MediaType.IMAGE
 
     def test_pdf_is_document(self) -> None:
-        assert media_type_from_extension("doc.pdf") == MediaType.DOCUMENT
+        assert media_type_from_extension("doc.pdf") == MediaType.PDF
 
     def test_zip_is_archive(self) -> None:
         assert media_type_from_extension("file.zip") == MediaType.ARCHIVE
@@ -526,7 +526,7 @@ class TestThumbnailService:
         svc = ThumbnailService(tmp_path / "thumbs")
         with patch("shutil.which", return_value=None):
             result = await svc.generate_thumbnail("item3", "/fake/doc.pdf", MediaType.DOCUMENT)
-        assert result is None
+        assert result is not None and result.endswith(".svg")
 
     def test_thumbnail_path_returns_none_when_missing(self, tmp_path: Path) -> None:
         svc = ThumbnailService(tmp_path / "thumbs")
