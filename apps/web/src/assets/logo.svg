@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <!-- Outer amber ring -->
-  <circle cx="32" cy="32" r="31" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.6"/>
+  <circle cx="32" cy="32" r="31" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.9"/>
   <!-- Dark navy background circle -->
   <circle cx="32" cy="32" r="28" fill="#070d1a"/>
-  <!-- Globe grid lines (cyan) -->
+  <!-- Globe grid lines (cyan) — higher opacity for crispness at small sizes -->
   <!-- Longitude line vertical -->
-  <ellipse cx="32" cy="32" rx="1" ry="18" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.7"/>
+  <ellipse cx="32" cy="32" rx="1" ry="18" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.9"/>
   <!-- Longitude line tilted left -->
-  <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.5" transform="rotate(-30 32 32)"/>
+  <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.75" transform="rotate(-30 32 32)"/>
   <!-- Longitude line tilted right -->
-  <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.5" transform="rotate(30 32 32)"/>
+  <ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.75" transform="rotate(30 32 32)"/>
   <!-- Latitude line horizontal -->
-  <ellipse cx="32" cy="32" rx="18" ry="1" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.7"/>
+  <ellipse cx="32" cy="32" rx="18" ry="1" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.9"/>
   <!-- Latitude upper -->
-  <ellipse cx="32" cy="23" rx="13" ry="1" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.5"/>
+  <ellipse cx="32" cy="23" rx="13" ry="1" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.75"/>
   <!-- Latitude lower -->
-  <ellipse cx="32" cy="41" rx="13" ry="1" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.5"/>
+  <ellipse cx="32" cy="41" rx="13" ry="1" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.75"/>
   <!-- Outer globe circle outline -->
-  <circle cx="32" cy="32" r="18" fill="none" stroke="#06b6d4" stroke-width="1.2" opacity="0.8"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#06b6d4" stroke-width="1.5" opacity="1.0"/>
   <!-- Amber orbit ellipse (tilted) -->
-  <ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke="#f59e0b" stroke-width="1.8" opacity="0.9" transform="rotate(-20 32 32)" filter="url(#glow)"/>
+  <ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke="#f59e0b" stroke-width="2" opacity="1.0" transform="rotate(-20 32 32)" filter="url(#glow)"/>
   <!-- White A letterform -->
   <text x="32" y="38" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="18" fill="#f1f5f9">A</text>
   <!-- Amber satellite dot on orbit -->
-  <circle cx="54" cy="26" r="2.5" fill="#f59e0b" opacity="0.9"/>
+  <circle cx="54" cy="26" r="3" fill="#f59e0b" opacity="1.0"/>
   <!-- Glow filter -->
   <defs>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
