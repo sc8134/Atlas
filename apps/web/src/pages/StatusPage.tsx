@@ -5,10 +5,12 @@ import {
   listAgents,
   getBusStats,
   restartAgent,
+  getLLMStatus,
   ServiceHealth,
   EngineStatus,
   AgentHealthInfo,
   BusStats,
+  LLMStatus,
   AtlasApiError,
 } from '../api/client'
 import TaskProgressOverlay from '../components/TaskProgressOverlay'
@@ -52,6 +54,7 @@ export default function StatusPage() {
   const [engines, setEngines] = useState<EngineStatus[]>([])
   const [agents, setAgents] = useState<AgentHealthInfo[]>([])
   const [busStats, setBusStats] = useState<BusStats | null>(null)
+  const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -85,6 +88,12 @@ export default function StatusPage() {
     try {
       const stats = await getBusStats()
       setBusStats(stats)
+    } catch {
+      // non-fatal
+    }
+    try {
+      const llm = await getLLMStatus()
+      setLlmStatus(llm)
     } catch {
       // non-fatal
     }
@@ -198,6 +207,52 @@ export default function StatusPage() {
           <InfoCell label="Uptime" value={formatUptime(health.uptime_seconds)} />
         </div>
       </div>
+
+      {/* AI MODEL section */}
+      {llmStatus && (
+        <div className="mb-6">
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
+            AI MODEL
+          </h2>
+          <div className="rounded-xl border p-5" style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+            <div className="flex items-center gap-3 mb-2">
+              <LLMStatusBadge status={llmStatus.status} />
+              {llmStatus.model && (
+                <span className="text-sm" style={{ color: '#a5b4fc', fontFamily: '"JetBrains Mono", monospace', fontSize: 12 }}>
+                  {llmStatus.model}
+                </span>
+              )}
+            </div>
+            {llmStatus.status === 'downloading' && (
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs" style={{ color: '#6d6d8a' }}>Downloading model…</span>
+                  <span className="text-xs" style={{ color: '#fbbf24', fontFamily: '"JetBrains Mono", monospace' }}>
+                    {llmStatus.download_progress.toFixed(0)}%
+                  </span>
+                </div>
+                <div style={{ width: '100%', height: 4, borderRadius: 2, backgroundColor: '#1e1b4b', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      height: '100%',
+                      borderRadius: 2,
+                      background: 'linear-gradient(90deg,#f59e0b,#fbbf24)',
+                      width: `${Math.min(100, llmStatus.download_progress)}%`,
+                      transition: 'width 0.4s ease-out',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+            {llmStatus.status === 'error' && llmStatus.error && (
+              <p className="text-xs mt-2" style={{ color: '#f87171' }}>{llmStatus.error}</p>
+            )}
+            {llmStatus.groq_available && (
+              <p className="text-xs mt-2" style={{ color: '#34d399' }}>Groq cloud inference available</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Agents section */}
       {agents.length > 0 && (
@@ -415,6 +470,28 @@ function AgentCard({ agent, restarting, onRestart }: AgentCardProps) {
 }
 
 interface EngineCardExtended extends EngineStatus {
+  install_tip?: string | null
+}
+
+function LLMStatusBadge({ status }: { status: LLMStatus['status'] }) {
+  const map: Record<LLMStatus['status'], { bg: string; text: string; label: string }> = {
+    ready:          { bg: 'rgba(16,185,129,0.15)',  text: '#34d399', label: 'Ready' },
+    downloading:    { bg: 'rgba(245,158,11,0.15)',  text: '#fbbf24', label: 'Installing…' },
+    loading:        { bg: 'rgba(99,102,241,0.15)',  text: '#a5b4fc', label: 'Loading…' },
+    not_downloaded: { bg: 'rgba(100,116,139,0.15)', text: '#94a3b8', label: 'Not installed' },
+    error:          { bg: 'rgba(239,68,68,0.15)',   text: '#f87171', label: 'Error' },
+    disabled:       { bg: 'rgba(100,116,139,0.1)',  text: '#6d6d8a', label: 'Disabled' },
+  }
+  const s = map[status] ?? map.disabled
+  return (
+    <span
+      className="text-xs font-semibold px-2 py-0.5 rounded"
+      style={{ backgroundColor: s.bg, color: s.text }}
+    >
+      {s.label}
+    </span>
+  )
+}
   install_tip?: string | null
 }
 
