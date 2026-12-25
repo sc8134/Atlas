@@ -95,10 +95,10 @@ export default function TaskProgressOverlay({
       <div
         className="animate-fade-slide-up"
         style={{
-          backgroundColor: '#ffffff',
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#13131f',
+          border: '1px solid #1e1b4b',
           borderRadius: 16,
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.10)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
           padding: '32px 40px',
           display: 'flex',
           flexDirection: 'column',
@@ -114,7 +114,7 @@ export default function TaskProgressOverlay({
         {/* Status text */}
         <p
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, system-ui, sans-serif',
             fontWeight: 600,
             fontSize: 14,
@@ -131,7 +131,7 @@ export default function TaskProgressOverlay({
             width: '100%',
             height: 4,
             borderRadius: 2,
-            backgroundColor: '#f1f5f9',
+            backgroundColor: '#1e1b4b',
             overflow: 'hidden',
             position: 'relative',
           }}

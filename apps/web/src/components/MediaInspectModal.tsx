@@ -54,8 +54,8 @@ function FormatRow({
         justifyContent: 'space-between',
         padding: '8px 12px',
         borderRadius: 6,
-        border: selected ? '1px solid #f59e0b' : '1px solid #f1f5f9',
-        backgroundColor: selected ? 'rgba(245,158,11,0.08)' : '#fafafa',
+        border: selected ? '1px solid #7c3aed' : '1px solid #1e1b4b',
+        backgroundColor: selected ? 'rgba(124,58,237,0.15)' : '#0c0c18',
         cursor: 'pointer',
         marginBottom: 4,
         transition: 'background-color 0.1s, border-color 0.1s',
@@ -64,7 +64,7 @@ function FormatRow({
       <div>
         <span
           style={{
-            color: '#0f172a',
+            color: selected ? '#c4b5fd' : '#e2e8f0',
             fontFamily: 'Inter, sans-serif',
             fontWeight: 600,
             fontSize: 12,
@@ -73,12 +73,12 @@ function FormatRow({
         >
           {fmt.label}
         </span>
-        <span style={{ color: '#64748b', fontSize: 11 }}>
+        <span style={{ color: '#6d6d8a', fontSize: 11 }}>
           {[fmt.vcodec, fmt.acodec].filter(Boolean).join(' / ')}
           {fmt.tbr_kbps ? ` · ${Math.round(fmt.tbr_kbps)} kbps` : ''}
         </span>
       </div>
-      <span style={{ color: '#94a3b8', fontSize: 11, fontFamily: '"JetBrains Mono", monospace' }}>
+      <span style={{ color: '#4a4a6a', fontSize: 11, fontFamily: '"JetBrains Mono", monospace' }}>
         {formatFilesize(fmt.filesize_approx)}
       </span>
     </div>
@@ -150,7 +150,7 @@ export default function MediaInspectModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'rgba(0,0,0,0.6)',
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
@@ -161,32 +161,33 @@ export default function MediaInspectModal({
     >
       <div
         style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#13131f',
+          border: '1px solid #1e1b4b',
           borderRadius: 16,
           padding: 24,
           maxWidth: 680,
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
         }}
       >
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-          <h2 style={{ color: '#0f172a', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 16, margin: 0 }}>
+          <h2 style={{ color: '#e2e8f0', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 16, margin: 0 }}>
             Inspect Media
           </h2>
           <button
             type="button"
             onClick={onClose}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 20, lineHeight: 1, padding: 0 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4a4a6a', fontSize: 20, lineHeight: 1, padding: 0 }}
           >
             &times;
           </button>
         </div>
 
         {loading && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#94a3b8', fontSize: 14 }}>
+          <div style={{ textAlign: 'center', padding: '40px 0', color: '#4a4a6a', fontSize: 14 }}>
             Inspecting...
           </div>
         )}
@@ -194,11 +195,11 @@ export default function MediaInspectModal({
         {error && !loading && (
           <div
             style={{
-              backgroundColor: 'rgba(254,202,202,0.3)',
-              border: '1px solid #fecaca',
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              border: '1px solid rgba(239,68,68,0.3)',
               borderRadius: 8,
               padding: '12px 16px',
-              color: '#991b1b',
+              color: '#fca5a5',
               fontSize: 13,
             }}
           >
@@ -223,18 +224,18 @@ export default function MediaInspectModal({
               />
             )}
 
-            <p style={{ color: '#0f172a', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
+            <p style={{ color: '#e2e8f0', fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
               {data.title}
             </p>
 
             <div style={{ display: 'flex', gap: 16, marginBottom: 8, flexWrap: 'wrap' }}>
               {data.uploader && (
-                <span style={{ color: '#64748b', fontSize: 12 }}>
+                <span style={{ color: '#6d6d8a', fontSize: 12 }}>
                   {data.uploader}
                 </span>
               )}
               {data.duration_seconds && (
-                <span style={{ color: '#94a3b8', fontSize: 12, fontFamily: '"JetBrains Mono", monospace' }}>
+                <span style={{ color: '#4a4a6a', fontSize: 12, fontFamily: '"JetBrains Mono", monospace' }}>
                   {formatDuration(data.duration_seconds)}
                 </span>
               )}
@@ -243,7 +244,7 @@ export default function MediaInspectModal({
             {data.description && (
               <p
                 style={{
-                  color: '#64748b',
+                  color: '#6d6d8a',
                   fontSize: 12,
                   lineHeight: 1.5,
                   overflow: 'hidden',
@@ -261,7 +262,7 @@ export default function MediaInspectModal({
             {videoFormats.length > 0 && (
               <div style={{ marginBottom: 12 }}>
                 <p style={{
-                  color: '#94a3b8',
+                  color: '#4a4a6a',
                   fontSize: 10,
                   fontFamily: 'Inter, sans-serif',
                   fontWeight: 600,
@@ -285,7 +286,7 @@ export default function MediaInspectModal({
             {audioFormats.length > 0 && (
               <div style={{ marginBottom: 16 }}>
                 <p style={{
-                  color: '#94a3b8',
+                  color: '#4a4a6a',
                   fontSize: 10,
                   fontFamily: 'Inter, sans-serif',
                   fontWeight: 600,
@@ -307,7 +308,7 @@ export default function MediaInspectModal({
             )}
 
             {data.formats.length === 0 && (
-              <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 16 }}>
+              <p style={{ color: '#4a4a6a', fontSize: 13, marginBottom: 16 }}>
                 No downloadable formats found.
               </p>
             )}
@@ -316,11 +317,11 @@ export default function MediaInspectModal({
             {downloadSuccess && (
               <div
                 style={{
-                  backgroundColor: 'rgba(240,253,244,0.9)',
-                  border: '1px solid #bbf7d0',
+                  backgroundColor: 'rgba(16,185,129,0.1)',
+                  border: '1px solid rgba(16,185,129,0.3)',
                   borderRadius: 8,
                   padding: '8px 14px',
-                  color: '#166534',
+                  color: '#6ee7b7',
                   fontSize: 12,
                   marginBottom: 12,
                 }}
@@ -338,9 +339,10 @@ export default function MediaInspectModal({
                 width: '100%',
                 padding: '12px 0',
                 background: !selectedFormatId || downloading
-                  ? '#e2e8f0'
+                  ? undefined
                   : 'linear-gradient(135deg,#f59e0b,#d97706)',
-                color: !selectedFormatId || downloading ? '#94a3b8' : '#ffffff',
+                backgroundColor: !selectedFormatId || downloading ? '#1e1b4b' : undefined,
+                color: !selectedFormatId || downloading ? '#4a4a6a' : '#ffffff',
                 border: 'none',
                 borderRadius: 8,
                 fontSize: 14,
