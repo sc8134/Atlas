@@ -14,6 +14,14 @@ vi.mock('../api/client', () => ({
     active_topics: [],
     topic_counts: {},
   }),
+  getLLMStatus: vi.fn().mockResolvedValue({
+    status: 'ready',
+    model: 'test-model',
+    ready: true,
+    download_progress: 0,
+    error: null,
+    groq_available: false,
+  }),
   restartAgent: vi.fn(),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
