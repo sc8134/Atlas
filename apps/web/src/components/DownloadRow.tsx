@@ -1,4 +1,5 @@
 import { DownloadItem } from '../api/client'
+import { DownloadFileThumbnail } from './FileThumbnail'
 
 type RowAction = 'pause' | 'resume' | 'cancel' | 'retry' | 'remove' | 'open-folder'
 
@@ -40,12 +41,6 @@ function extractDomain(url: string): string {
   } catch {
     return url
   }
-}
-
-function getFileExtension(filename: string): string {
-  const dot = filename.lastIndexOf('.')
-  if (dot === -1 || dot === filename.length - 1) return 'FILE'
-  return filename.slice(dot + 1).toUpperCase()
 }
 
 /* ---- Status-driven color system ---- */
@@ -179,7 +174,6 @@ function isActive(status: string): boolean {
 
 export default function DownloadRow({ item, onAction }: DownloadRowProps) {
   const pct = progressPercent(item)
-  const ext = getFileExtension(item.filename)
   const domain = extractDomain(item.url)
   const active = isActive(item.status)
   const theme = getTheme(item.status)
@@ -206,25 +200,15 @@ export default function DownloadRow({ item, onAction }: DownloadRowProps) {
         <div className="flex items-start gap-3">
           {/* Thumbnail slot */}
           <div
-            className="shrink-0 flex items-center justify-center rounded"
+            className="shrink-0 rounded overflow-hidden"
             style={{
               width: 50,
               height: 46,
-              backgroundColor: theme.thumbBg,
               border: `1px solid ${theme.thumbBorder}`,
               borderRadius: 6,
             }}
           >
-            <span
-              style={{
-                color: theme.extText,
-                fontSize: 10,
-                fontFamily: '"JetBrains Mono", monospace',
-                fontWeight: 700,
-              }}
-            >
-              {ext}
-            </span>
+            <DownloadFileThumbnail filename={item.filename} size={22} />
           </div>
 
           {/* File info */}

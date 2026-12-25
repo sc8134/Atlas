@@ -16,14 +16,89 @@ logger = logging.getLogger(__name__)
 
 AUDIO_PLACEHOLDER_SVG = """\
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
-  <rect width="100" height="100" fill="#f8fafc"/>
-  <circle cx="50" cy="45" r="18" fill="none" stroke="#f59e0b" stroke-width="3"/>
-  <circle cx="50" cy="45" r="6" fill="#f59e0b"/>
-  <line x1="68" y1="27" x2="68" y2="45" stroke="#b45309" stroke-width="3"/>
-  <text x="50" y="80" font-family="sans-serif" font-size="10" fill="#64748b"
-        text-anchor="middle">AUDIO</text>
+  <rect width="100" height="100" fill="#ede9fe"/>
+  <path d="M38 65 L38 42 L62 36 L62 59" fill="none" stroke="#8b5cf6" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="67" r="6" fill="none" stroke="#8b5cf6" stroke-width="3"/>
+  <circle cx="58" cy="61" r="6" fill="none" stroke="#8b5cf6" stroke-width="3"/>
+  <text x="50" y="86" font-family="sans-serif" font-size="9" fill="#5b21b6"
+        text-anchor="middle" font-weight="bold">AUDIO</text>
 </svg>
 """
+
+DOCUMENT_PLACEHOLDER_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+  <rect width="100" height="100" fill="#eff6ff"/>
+  <path d="M28 20 L28 80 L72 80 L72 38 L54 20 Z" fill="none" stroke="#3b82f6" stroke-width="3"
+        stroke-linejoin="round"/>
+  <path d="M54 20 L54 38 L72 38" fill="none" stroke="#3b82f6" stroke-width="3"
+        stroke-linejoin="round"/>
+  <line x1="36" y1="52" x2="64" y2="52" stroke="#3b82f6" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <line x1="36" y1="60" x2="64" y2="60" stroke="#3b82f6" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <line x1="36" y1="68" x2="52" y2="68" stroke="#3b82f6" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <text x="50" y="93" font-family="sans-serif" font-size="9" fill="#1d4ed8"
+        text-anchor="middle" font-weight="bold">DOC</text>
+</svg>
+"""
+
+ARCHIVE_PLACEHOLDER_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+  <rect width="100" height="100" fill="#fef3c7"/>
+  <rect x="20" y="30" width="60" height="12" rx="3" fill="none" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M24 42 L24 72 L76 72 L76 42" fill="none" stroke="#f59e0b" stroke-width="3"
+        stroke-linejoin="round"/>
+  <line x1="38" y1="54" x2="62" y2="54" stroke="#f59e0b" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <line x1="50" y1="48" x2="50" y2="60" stroke="#f59e0b" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <text x="50" y="87" font-family="sans-serif" font-size="9" fill="#b45309"
+        text-anchor="middle" font-weight="bold">ARCHIVE</text>
+</svg>
+"""
+
+PDF_PLACEHOLDER_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+  <rect width="100" height="100" fill="#fee2e2"/>
+  <path d="M28 20 L28 80 L72 80 L72 38 L54 20 Z" fill="none" stroke="#ef4444" stroke-width="3"
+        stroke-linejoin="round"/>
+  <path d="M54 20 L54 38 L72 38" fill="none" stroke="#ef4444" stroke-width="3"
+        stroke-linejoin="round"/>
+  <text x="50" y="66" font-family="sans-serif" font-size="14" fill="#ef4444"
+        text-anchor="middle" font-weight="bold">PDF</text>
+  <text x="50" y="93" font-family="sans-serif" font-size="9" fill="#991b1b"
+        text-anchor="middle" font-weight="bold">PDF</text>
+</svg>
+"""
+
+OTHER_PLACEHOLDER_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+  <rect width="100" height="100" fill="#f1f5f9"/>
+  <path d="M28 20 L28 80 L72 80 L72 38 L54 20 Z" fill="none" stroke="#94a3b8" stroke-width="3"
+        stroke-linejoin="round"/>
+  <path d="M54 20 L54 38 L72 38" fill="none" stroke="#94a3b8" stroke-width="3"
+        stroke-linejoin="round"/>
+  <text x="50" y="93" font-family="sans-serif" font-size="9" fill="#64748b"
+        text-anchor="middle" font-weight="bold">FILE</text>
+</svg>
+"""
+
+_PLACEHOLDER_BY_TYPE: dict[MediaType, str] = {
+    MediaType.AUDIO: AUDIO_PLACEHOLDER_SVG,
+    MediaType.DOCUMENT: DOCUMENT_PLACEHOLDER_SVG,
+    MediaType.ARCHIVE: ARCHIVE_PLACEHOLDER_SVG,
+    MediaType.OTHER: OTHER_PLACEHOLDER_SVG,
+}
+
+
+def _svg_for_extension(ext: str) -> str:
+    """Return an appropriate placeholder SVG based on file extension."""
+    e = ext.lower().lstrip(".")
+    if e == "pdf":
+        return PDF_PLACEHOLDER_SVG
+    return OTHER_PLACEHOLDER_SVG
 
 
 class ThumbnailService:
@@ -67,15 +142,20 @@ class ThumbnailService:
         if thumb_svg.is_file():
             return str(thumb_svg)
 
-        if media_type == MediaType.AUDIO:
-            return self._write_audio_placeholder(str(thumb_svg))
+        # Types that get a static SVG placeholder (no real preview needed).
+        if media_type in _PLACEHOLDER_BY_TYPE:
+            svg_content = _PLACEHOLDER_BY_TYPE[media_type]
+            return self._write_svg_placeholder(str(thumb_svg), svg_content)
 
         if media_type == MediaType.IMAGE:
             thumb = self._write_image_thumbnail(str(thumb_jpg), file_path)
             return thumb
 
         if media_type != MediaType.VIDEO:
-            return None
+            # Unknown/other type: generate a generic placeholder.
+            ext = Path(file_path).suffix
+            svg_content = _svg_for_extension(ext)
+            return self._write_svg_placeholder(str(thumb_svg), svg_content)
 
         if self._extractor is None:
             logger.warning("Cannot generate thumbnail for %s: FFmpeg unavailable", file_path)
@@ -91,9 +171,13 @@ class ThumbnailService:
             logger.warning("Thumbnail extraction failed for %s: %s", file_path, exc)
             return None
 
-    def _write_audio_placeholder(self, path: str) -> str:
-        Path(path).write_text(AUDIO_PLACEHOLDER_SVG, encoding="utf-8")
+    def _write_svg_placeholder(self, path: str, svg_content: str) -> str:
+        Path(path).write_text(svg_content, encoding="utf-8")
         return path
+
+    def _write_audio_placeholder(self, path: str) -> str:
+        """Kept for backward compatibility."""
+        return self._write_svg_placeholder(path, AUDIO_PLACEHOLDER_SVG)
 
     def _write_image_thumbnail(self, thumb_path: str, source_path: str) -> str | None:
         """Produce a small JPEG copy of an image so cards get real previews."""

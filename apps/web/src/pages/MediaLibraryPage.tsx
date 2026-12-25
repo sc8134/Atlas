@@ -5,13 +5,13 @@ import {
   deleteMediaItem,
   listMedia,
   mediaStreamUrl,
-  mediaThumbnailUrl,
   requestConversion,
   scanMedia,
 } from '../api/client'
 import TopBar from '../components/TopBar'
 import StatusBar from '../components/StatusBar'
 import TaskProgressOverlay from '../components/TaskProgressOverlay'
+import { MediaItemThumbnail, iconConfigForMediaType } from '../components/FileThumbnail'
 
 type MediaFilter = '' | 'video' | 'audio' | 'image' | 'document' | 'archive' | 'other'
 
@@ -39,53 +39,6 @@ function formatDuration(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-interface PlaceholderIconProps {
-  type: MediaItem['media_type']
-  size?: number
-}
-
-function PlaceholderIcon({ type, size = 40 }: PlaceholderIconProps) {
-  const color = '#94a3b8'
-  if (type === 'video') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <rect x="1" y="4" width="15" height="14" rx="2" stroke={color} strokeWidth="1.5" />
-        <path d="M16 9l5-3v10l-5-3V9z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-  if (type === 'audio') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <path d="M9 19H6a2 2 0 01-2-2v-1a2 2 0 012-2h3V6l8-2v10" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="17" cy="16" r="2" stroke={color} strokeWidth="1.5" />
-        <circle cx="7" cy="17" r="2" stroke={color} strokeWidth="1.5" />
-      </svg>
-    )
-  }
-  if (type === 'image') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="3" width="18" height="18" rx="2" stroke={color} strokeWidth="1.5" />
-        <circle cx="8.5" cy="8.5" r="1.5" stroke={color} strokeWidth="1.5" />
-        <path d="M21 15l-5-5L5 21" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    )
-  }
-  if (type === 'document') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    )
-  }
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path d="M21 10H3M21 6H3M21 14H3M21 18H3" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const AUDIO_FORMATS = ['mp3', 'aac', 'flac', 'wav']
@@ -371,7 +324,10 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
           {isAudio && (
             <div style={{ padding: 32, backgroundColor: '#1e293b' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
-                <PlaceholderIcon type="audio" size={64} />
+                {(() => {
+                  const cfg = iconConfigForMediaType('audio')
+                  return <cfg.Icon color={cfg.color} size={64} />
+                })()}
               </div>
               <audio
                 controls
@@ -386,7 +342,10 @@ function MediaPlayerModal({ item, onClose }: MediaPlayerModalProps) {
           {!isVideo && !isAudio && (
             <div style={{ padding: 32, backgroundColor: '#f8fafc' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-                <PlaceholderIcon type={item.media_type} size={56} />
+                {(() => {
+                  const cfg = iconConfigForMediaType(item.media_type)
+                  return <cfg.Icon color={cfg.color} size={56} />
+                })()}
               </div>
               <p style={{ color: '#64748b', fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
                 {item.filename}
@@ -451,7 +410,6 @@ interface MediaCardProps {
 function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
   const [hovered, setHovered] = useState(false)
   const [showConvert, setShowConvert] = useState(false)
-  const [imgError, setImgError] = useState(false)
   return (
     <div
       style={{
@@ -478,33 +436,7 @@ function MediaCard({ item, onPlay, onDelete, onConvertDone }: MediaCardProps) {
         }}
         onClick={() => onPlay(item)}
       >
-        {!imgError ? (
-          <img
-            src={mediaThumbnailUrl(item.id)}
-            alt={item.filename}
-            onError={() => setImgError(true)}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: '#f1f5f9',
-            }}
-          >
-            <PlaceholderIcon type={item.media_type} size={36} />
-          </div>
-        )}
+        <MediaItemThumbnail item={item} iconSize={36} />
 
         {/* Duration badge */}
         {item.duration_seconds != null && (
