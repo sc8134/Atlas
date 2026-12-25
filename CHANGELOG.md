@@ -11,6 +11,30 @@ are not reconstructed here.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-25
+
+### Added
+- Full UI redesign: new shell layout with collapsible sidebar, main content area, and AI Agent drawer (`AIAgentDrawer.tsx`).
+- Dashboard hero section, stats bar, and header action buttons.
+- Reskinned Downloads, Settings, Status, Analytics, Media Library, and Search pages to the new dark design system with Space Grotesk and JetBrains Mono fonts.
+- New page shells for Search Hub and Analytics with live-data wiring.
+- File thumbnail component (`FileThumbnail.tsx`) covering all supported media types.
+- Task progress overlay (`TaskProgressOverlay.tsx`) with animated terminal-output UI.
+- Animated terminal output hidden behind the new frontend progress overlay.
+- Correct file-type thumbnails for all supported formats via `atlas_media` thumbnail service.
+- Improved Atlas app icon (multi-resolution ICO rebuilt from vector source).
+
+### Changed
+- CSS design tokens (`tokens.css`) migrated to new palette; Tailwind config extended with brand colours and fonts.
+- Sidebar navigation refactored to new theme with hover-guard and active-route highlighting.
+- `TopBar` and `StatusBar` updated to match new header layout.
+- `Logo` component updated to render the proprietary vector logo.
+
+### Fixed
+- Unused imports and dead `bandwidth` prop removed from `DownloadRow` and related components (TypeScript build errors resolved).
+- Header offset, dead `ChatPanel` wiring, nav hover guard, and Space Grotesk font-loading issues addressed.
+- Failing tests hardened; documented bugs resolved across API routes and agent layer.
+
 ## [0.12.0] - 2026-12-25
 
 ### Added
