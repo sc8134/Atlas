@@ -47,6 +47,28 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 ## What's New
 
+### v0.13.0: New UI & Hardening
+
+**Complete UI redesign.** New dark navy + purple shell with collapsible sidebar, AI Agent drawer, animated progress overlays, and a live stats bar (internet speed, download ratio, disk space, version). Every page — Downloads, Media Library, Search Hub, Analytics, Settings, Status — reskinned to the new design system.
+
+**File thumbnails everywhere.** Every file in the library shows the correct icon: video, audio, image, PDF, JSON, code, archive, executable. Real image/video previews where available, coloured SVG icons for everything else.
+
+**Terminal output hidden.** Long-running backend tasks (scans, downloads, engine ops) now run silently. The frontend shows an animated progress overlay instead of a raw terminal window.
+
+**Improved Atlas icon.** Multi-resolution ICO rebuilt from vector source (16 → 256 px, all frames sharp).
+
+**Hardening.** 6 previously failing tests fixed, NLP classifier auto-trains on first run if the joblib file is missing, search API parallelised with per-backend timeouts, test coverage raised above 50%.
+
+### v0.12.0: CI, Licensing & Reliability
+
+**CI pipeline.** GitHub Actions workflow running pytest, mypy, ruff, tsc, eslint, and vitest on every push and pull request.
+
+**Proprietary licence.** `LICENSE` file added; licence badge in README.
+
+**Reliability fixes.** SSE streaming exits on client disconnect (no orphaned tasks), conversion-queue worker survives failing jobs, 204 DELETE endpoints declare `response_model=None`.
+
+**Code-signing support.** `build-installer.ps1` signs both `atlas-service.exe` and `Atlas-Setup.exe` when signing env vars are set.
+
 ### v0.11.0: Media Search Hub
 
 **Search across YouTube, SoundCloud, and the web.** The Search page is now a media search hub: platform pills (All / YouTube / SoundCloud / Web), result cards with thumbnails, durations, and channel names, recent searches kept locally, and a Ctrl+K shortcut to focus the bar.
