@@ -406,8 +406,13 @@ export default function SettingsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2 rounded-lg text-sm font-semibold btn-amber-glow transition-all disabled:opacity-50"
-          style={{ color: '#ffffff' }}
+          className="px-6 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50"
+          style={{
+            background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+            color: '#ffffff',
+            border: 'none',
+            boxShadow: '0 2px 8px rgba(124,58,237,0.4)',
+          }}
         >
           {saving ? 'Saving...' : 'Save Settings'}
         </button>

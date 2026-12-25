@@ -27,7 +27,7 @@ export default function TopBar({
       style={{
         left: 220,
         height: 64,
-        background: 'linear-gradient(180deg, #ffffff 0%, #fefcf8 100%)',
+        background: 'linear-gradient(180deg, #0c0c18 0%, #0f0f1a 100%)',
       }}
     >
       {/* Page title */}
@@ -35,14 +35,14 @@ export default function TopBar({
         <h1
           className="text-xl leading-tight"
           style={{
-            color: '#0f172a',
+            color: '#e2e8f0',
             fontFamily: 'Inter, system-ui, sans-serif',
             fontWeight: 800,
           }}
         >
           {title}
         </h1>
-        <p className="text-xs" style={{ color: '#94a3b8' }}>
+        <p className="text-xs" style={{ color: '#6d6d8a' }}>
           {subtitle}
         </p>
       </div>
@@ -52,14 +52,14 @@ export default function TopBar({
         <div
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
           style={{
-            backgroundColor: '#f8fafc',
-            border: `1px solid ${focused ? '#7c3aed' : '#e2e8f0'}`,
+            backgroundColor: '#13131f',
+            border: `1px solid ${focused ? '#7c3aed' : '#1e1b4b'}`,
             transition: 'border-color 0.15s',
           }}
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" stroke="#cbd5e1" strokeWidth="1.5" />
-            <path d="M10.5 10.5l3 3" stroke="#cbd5e1" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="7" cy="7" r="4.5" stroke="#4a4a6a" strokeWidth="1.5" />
+            <path d="M10.5 10.5l3 3" stroke="#4a4a6a" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           <input
             type="text"
@@ -69,7 +69,7 @@ export default function TopBar({
             onBlur={() => setFocused(false)}
             placeholder="Search downloads, paste link, or ask Atlas..."
             className="flex-1 bg-transparent text-sm outline-none"
-            style={{ color: '#0f172a' }}
+            style={{ color: '#e2e8f0' }}
           />
         </div>
       </form>
@@ -81,10 +81,10 @@ export default function TopBar({
         onClick={onNewDownload}
         className="px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0"
         style={{
-          background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
+          background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
           color: '#ffffff',
           border: 'none',
-          boxShadow: '0 2px 8px rgba(124,58,237,0.35)',
+          boxShadow: '0 2px 8px rgba(124,58,237,0.4)',
         }}
       >
         + New Download
@@ -95,7 +95,7 @@ export default function TopBar({
         aria-label="Notifications"
         title="Notifications"
         className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors shrink-0"
-        style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', color: '#64748b' }}
+        style={{ backgroundColor: '#13131f', border: '1px solid #1e1b4b', color: '#6d6d8a' }}
       >
         <BellIcon />
       </button>
@@ -105,7 +105,7 @@ export default function TopBar({
         aria-label="Profile"
         title="Profile"
         className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors shrink-0"
-        style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', color: '#64748b' }}
+        style={{ backgroundColor: '#13131f', border: '1px solid #1e1b4b', color: '#6d6d8a' }}
       >
         <UserIcon />
       </button>

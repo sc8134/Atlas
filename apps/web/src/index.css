@@ -46,16 +46,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: #0c0c18;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #2d2b5e;
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: #4a4a6a;
 }
 
 /* Custom range input thumb */
@@ -65,18 +65,18 @@ input[type='range']::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: #7c3aed;
   cursor: pointer;
-  border: 2px solid #ffffff;
+  border: 2px solid #0c0c18;
 }
 
 input[type='range']::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: #7c3aed;
   cursor: pointer;
-  border: 2px solid #ffffff;
+  border: 2px solid #0c0c18;
 }
 
 /* Visually hidden but accessible */

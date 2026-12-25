@@ -48,13 +48,12 @@ export default function StatusBar({ downloads, version, llmReady = false }: Stat
 
   return (
     <footer
-      className="fixed right-0 z-20 flex items-center border-t"
+      className="fixed right-0 z-20 flex items-center border-t border-shell-border"
       style={{
         left: 280,
         bottom: 0,
         height: 60,
-        backgroundColor: '#ffffff',
-        borderColor: '#e2e8f0',
+        background: 'linear-gradient(180deg, #0c0c18 0%, #0a0a16 100%)',
         paddingLeft: 24,
         paddingRight: 24,
       }}
@@ -63,28 +62,28 @@ export default function StatusBar({ downloads, version, llmReady = false }: Stat
         label="DOWNLOADING"
         value={String(activeDownloads.length)}
         sublabel="active"
-        valueColor="#b45309"
+        valueColor="#a78bfa"
       />
       <Divider />
       <StatCell
         label="TOTAL SPEED"
         value={formatSpeed(totalSpeedBps)}
         sublabel={speedUnit(totalSpeedBps)}
-        valueColor="#b45309"
+        valueColor="#a78bfa"
       />
       <Divider />
       <StatCell
         label="TRANSFERRED"
         value={formatGB(downloadedTodayBytes)}
         sublabel="GB"
-        valueColor="#0f172a"
+        valueColor="#e2e8f0"
       />
       <Divider />
       <StatCell
         label="COMPLETED"
         value={String(completedToday.length)}
         sublabel="files"
-        valueColor="#166534"
+        valueColor="#34d399"
       />
       <Divider />
 
@@ -138,7 +137,7 @@ function Divider() {
   return (
     <div
       className="self-stretch w-px my-3"
-      style={{ backgroundColor: '#e2e8f0' }}
+      style={{ backgroundColor: '#1e1b4b' }}
     />
   )
 }
