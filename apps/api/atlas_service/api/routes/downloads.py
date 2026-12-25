@@ -69,7 +69,7 @@ def downloads_router(
     async def create_download(payload: CreateDownloadRequest) -> DownloadResponse:
         priority = DownloadPriority(payload.priority)
         return download_response(
-            downloads.enqueue(str(payload.url), priority, payload.format_option)
+            downloads.enqueue(payload.url, priority, payload.format_option)
         )
 
     @router.get("", response_model=list[DownloadResponse])
