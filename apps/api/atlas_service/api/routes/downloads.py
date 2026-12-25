@@ -51,7 +51,10 @@ class VerificationResponse(BaseModel):
 def _open_folder_windows(file_path: Path) -> None:
     """Open Explorer with the given path selected (Windows only)."""
     # /select, makes Explorer highlight the file rather than just opening the folder.
-    subprocess.Popen(["explorer", f"/select,{file_path}"])
+    subprocess.Popen(
+        ["explorer", f"/select,{file_path}"],
+        creationflags=0x08000000,  # CREATE_NO_WINDOW – suppress console flash
+    )
 
 
 def downloads_router(

@@ -59,13 +59,13 @@ describe('DownloadsPage', () => {
     await act(async () => {
       render(<DownloadsPage />)
     })
-    expect(screen.getByText('Loading...')).toBeInTheDocument()
+    expect(screen.getByText('Loading downloads…')).toBeInTheDocument()
   })
 
   it('shows empty state when no downloads', async () => {
     mockList.mockResolvedValue([])
     render(<DownloadsPage />)
-    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('Loading downloads…')).not.toBeInTheDocument())
     expect(screen.getByText(/No downloads/)).toBeInTheDocument()
   })
 

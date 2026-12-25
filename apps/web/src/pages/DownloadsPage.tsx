@@ -20,6 +20,7 @@ import FilterTabs, { FilterStatus } from '../components/FilterTabs'
 import DownloadRow, { LegacyProgressBar } from '../components/DownloadRow'
 import StatusBar from '../components/StatusBar'
 import NewDownloadModal from '../components/NewDownloadModal'
+import TaskProgressOverlay from '../components/TaskProgressOverlay'
 
 const POLL_INTERVAL_MS = 1000
 const SSE_PATH = '/api/v1/downloads/stream'
@@ -372,7 +373,7 @@ export default function DownloadsPage() {
 
         {/* Download list */}
         {loading ? (
-          <p style={{ color: '#94a3b8' }}>Loading...</p>
+          <TaskProgressOverlay visible status="Loading downloads…" />
         ) : visibleDownloads.length === 0 ? (
           <EmptyState
             hasFilter={!!statusFilter || !!searchQuery}

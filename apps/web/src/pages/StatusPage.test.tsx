@@ -34,7 +34,7 @@ describe('StatusPage', () => {
   it('shows loading state initially', () => {
     mockFetchHealth.mockImplementation(() => new Promise(() => {}))
     render(<StatusPage />)
-    expect(screen.getByText('Loading...')).toBeInTheDocument()
+    expect(screen.getByText('Loading service status…')).toBeInTheDocument()
   })
 
   it('renders health data after load', async () => {
@@ -45,7 +45,7 @@ describe('StatusPage', () => {
       uptime_seconds: 3665,
     })
     render(<StatusPage />)
-    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('Loading service status…')).not.toBeInTheDocument())
     expect(screen.getByText('ok')).toBeInTheDocument()
     expect(screen.getByText('0.1.0')).toBeInTheDocument()
     expect(screen.getByText('1h 1m 5s')).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe('StatusPage', () => {
     const { AtlasApiError } = await import('../api/client')
     mockFetchHealth.mockRejectedValue(new AtlasApiError(503, 'unavailable', 'service down'))
     render(<StatusPage />)
-    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('Loading service status…')).not.toBeInTheDocument())
     expect(screen.getByText('service down')).toBeInTheDocument()
   })
 })

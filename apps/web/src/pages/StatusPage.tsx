@@ -11,6 +11,7 @@ import {
   BusStats,
   AtlasApiError,
 } from '../api/client'
+import TaskProgressOverlay from '../components/TaskProgressOverlay'
 
 async function triggerDiagnosticsExport(): Promise<void> {
   const url = `${window.location.origin}/api/v1/diagnostics/export`
@@ -145,7 +146,7 @@ export default function StatusPage() {
   if (loading) {
     return (
       <div className="pt-20 pb-20 px-6 page-fade">
-        <p style={{ color: '#94a3b8' }}>Loading...</p>
+        <TaskProgressOverlay visible status="Loading service status…" />
       </div>
     )
   }
@@ -274,6 +275,7 @@ export default function StatusPage() {
           {refreshMsg && (
             <p className="text-xs mb-2" style={{ color: '#10b981' }}>{refreshMsg}</p>
           )}
+          <TaskProgressOverlay visible={refreshing} status="Refreshing engines…" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {engines.map((eng) => (
               <EngineCard key={eng.name} engine={eng} />

@@ -11,6 +11,7 @@ import {
 } from '../api/client'
 import TopBar from '../components/TopBar'
 import StatusBar from '../components/StatusBar'
+import TaskProgressOverlay from '../components/TaskProgressOverlay'
 
 type MediaFilter = '' | 'video' | 'audio' | 'image' | 'document' | 'archive' | 'other'
 
@@ -850,7 +851,7 @@ export default function MediaLibraryPage() {
 
         {/* Grid */}
         {loading ? (
-          <p style={{ color: '#94a3b8' }}>Loading...</p>
+          <TaskProgressOverlay visible status="Loading media library…" />
         ) : items.length === 0 ? (
           <MediaEmptyState onScan={handleScan} hasFilter={!!(filter || search)} />
         ) : (
@@ -879,6 +880,14 @@ export default function MediaLibraryPage() {
       {playing && (
         <MediaPlayerModal item={playing} onClose={() => setPlaying(null)} />
       )}
+
+      {/* Overlay shown while scanning the download directory */}
+      <TaskProgressOverlay
+        visible={scanning}
+        status="Scanning downloads folder…"
+        detail="Indexing media files in the background"
+        fullscreen
+      />
     </>
   )
 }

@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import re
 import shutil
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -110,11 +111,18 @@ class Aria2Engine:
         received = 0
         total: int | None = None
 
+        # On Windows, CREATE_NO_WINDOW suppresses the console window that would
+        # otherwise flash open when aria2c is launched from a non-frozen process.
+        creation_flags = 0
+        if sys.platform == "win32":
+            creation_flags = 0x08000000  # CREATE_NO_WINDOW
+
         try:
             process = await asyncio.create_subprocess_exec(
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
+                creationflags=creation_flags,
             )
 
             if process.stdout is None:
