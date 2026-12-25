@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendChatMessage, type ChatResponse } from '../api/chat'
-import { getLLMStatus, initLLM, type LLMStatus } from '../api/client'
+import { getLLMStatus, type LLMStatus } from '../api/client'
 import { useTypewriter } from '../hooks/useTypewriter'
 
 const LLM_STATUS_POLL_MS = 5_000

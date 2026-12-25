@@ -4,31 +4,16 @@ import Sidebar from './Sidebar'
 import AIAgentDrawer from './AIAgentDrawer'
 import {
   listAgents,
-  listDownloads,
   getStorageAnalytics,
 } from '../api/client'
 
-const LIVE_TELEMETRY_INTERVAL_MS = 3000
 const SIDEBAR_WIDTH = 220
 
 export default function Layout() {
   const [agentsCount, setAgentsCount] = useState(0)
   const [storageUsedBytes, setStorageUsedBytes] = useState(0)
   const [storageTotalBytes, setStorageTotalBytes] = useState(0)
-  const [bandwidthBytesPerSec, setBandwidthBytesPerSec] = useState(0)
   const navigate = useNavigate()
-
-  async function refreshTelemetry() {
-    try {
-      const items = await listDownloads()
-      const speed = items
-        .filter((d) => d.status === 'downloading')
-        .reduce((sum, d) => sum + d.speed_bytes_per_second, 0)
-      setBandwidthBytesPerSec(speed)
-    } catch {
-      // telemetry only; keep the previous value
-    }
-  }
 
   useEffect(() => {
     listAgents()
@@ -41,10 +26,6 @@ export default function Layout() {
         setStorageTotalBytes(storage.total_bytes)
       })
       .catch(() => {})
-
-    refreshTelemetry()
-    const timer = setInterval(refreshTelemetry, LIVE_TELEMETRY_INTERVAL_MS)
-    return () => clearInterval(timer)
   }, [])
 
   function handleViewDownloads() {
@@ -58,7 +39,6 @@ export default function Layout() {
         agentsCount={agentsCount}
         storageUsedBytes={storageUsedBytes}
         storageTotalBytes={storageTotalBytes}
-        bandwidthBytesPerSec={bandwidthBytesPerSec}
       />
 
       {/* Main content area — offset by sidebar width, flex-grow */}

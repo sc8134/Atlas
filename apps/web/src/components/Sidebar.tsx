@@ -5,7 +5,6 @@ interface SidebarProps {
   agentsCount: number
   storageUsedBytes: number
   storageTotalBytes: number
-  bandwidthBytesPerSec: number
 }
 
 function formatStorageGB(bytes: number): string {
@@ -70,7 +69,6 @@ export default function Sidebar({
   agentsCount,
   storageUsedBytes,
   storageTotalBytes,
-  bandwidthBytesPerSec,
 }: SidebarProps) {
   const storagePercent =
     storageTotalBytes > 0
