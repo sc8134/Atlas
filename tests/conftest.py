@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -32,6 +33,58 @@ MIGRATIONS_PATH = REPOSITORY_ROOT / "database" / "migrations"
 
 # Tests must never attempt the 2.3 GB first-run model download.
 os.environ.setdefault("ATLAS_DISABLE_LLM_DOWNLOAD", "1")
+
+_NLP_MODEL_PATH = (
+    REPOSITORY_ROOT
+    / "packages"
+    / "ai-core"
+    / "atlas_ai"
+    / "nlp"
+    / "model"
+    / "intent_classifier.joblib"
+)
+_DATASET_DIR = REPOSITORY_ROOT / "datasets"
+_DATASET_FILES = [
+    "greetings.json",
+    "download_commands.json",
+    "media_commands.json",
+    "search_commands.json",
+    "system_commands.json",
+    "troubleshooting_commands.json",
+]
+
+
+@pytest.fixture(scope="session", autouse=True)
+def trained_nlp_model() -> None:
+    """Train the intent classifier once per session if the model file is absent.
+
+    Several tests (test_ai_core, test_reliability_pass, test_integration_pipelines)
+    require the trained joblib model on disk.  When the model is missing – e.g. in a
+    fresh checkout or a new worktree – this fixture builds it from the datasets so
+    those tests can run without a manual pre-step.
+    """
+    if _NLP_MODEL_PATH.exists():
+        return
+
+    from atlas_ai.nlp.classifier import IntentClassifier  # noqa: PLC0415
+
+    texts: list[str] = []
+    labels: list[str] = []
+    for filename in _DATASET_FILES:
+        path = _DATASET_DIR / filename
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as fh:
+            entries = json.load(fh)
+        for entry in entries:
+            texts.append(entry["input"])
+            labels.append(entry["intent"])
+
+    if not texts:
+        return  # Cannot train; individual tests will skip/fail with a clear message.
+
+    classifier = IntentClassifier.train(texts, labels)
+    classifier.save(_NLP_MODEL_PATH)
 
 
 class _PayloadHandler(BaseHTTPRequestHandler):

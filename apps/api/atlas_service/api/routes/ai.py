@@ -665,6 +665,10 @@ def search_router(bus: MessageBus) -> APIRouter:
 
     router = APIRouter(prefix="/search", tags=["search"])
 
+    # Search can hit multiple external backends; give it more time than the
+    # default ACTION_WAIT_SECONDS to avoid timing out before the agent replies.
+    _SEARCH_WAIT_SECONDS = 20.0
+
     @router.get("", response_model=SearchResponse)
     async def search(
         q: str = Query(..., min_length=1, max_length=500),
@@ -678,6 +682,7 @@ def search_router(bus: MessageBus) -> APIRouter:
             "event.search.completed",
             {"query": q, "source": source},
             correlation_id,
+            timeout=_SEARCH_WAIT_SECONDS,
             source_agent="api.search",
         )
         results = list((captured or {}).get("results", []))

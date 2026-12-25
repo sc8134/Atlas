@@ -43,3 +43,18 @@ The service builds to `build/service/atlas-service.exe` as a one-file frozen
 executable with the Alembic migrations bundled. Code signing and an auto update
 channel for that executable are still undecided. Deciding the signing and
 update story early avoids reworking the spec as the release matrix grows.
+
+## Needs product decision: real-client upgrade path (Hardening item I)
+
+Upgrading existing real-client installations — deciding the update channel,
+silent vs. prompted upgrades, rollback, and compatibility guarantees — requires
+a product decision before implementation. No code work can proceed here without
+agreement on the release and distribution model.
+
+## Needs product decision: AI/agent quality verification (Hardening item V)
+
+Defining how AI pipeline quality is measured and verified in CI (e.g. benchmark
+datasets, regression thresholds, human review cadence) and what "good enough"
+looks like for each intent and action type is a product-level call. It
+intersects with training data ownership, eval set curation, and acceptable
+false-positive rates, all of which require product input before coding begins.

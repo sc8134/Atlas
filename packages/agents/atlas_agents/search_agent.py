@@ -277,25 +277,60 @@ class SearchAgent(BaseAgent):
             results: list[SearchResult] = []
             t0 = time.monotonic()
 
+            # Backend per-call timeout: external backends (DDG, YT, SC) should
+            # not delay the reply beyond what the API caller is willing to wait.
+            # Local search is fast; external ones are capped individually so a
+            # single slow backend cannot block local results from being returned.
+            # Keep this well below ACTION_WAIT_SECONDS (10s) so the reply always
+            # arrives before the API caller times out.
+            EXTERNAL_BACKEND_TIMEOUT = 5.0
+
+            async def _safe_local() -> list[SearchResult]:
+                return await asyncio.to_thread(self._search_local, query)
+
+            async def _safe_ddg() -> list[SearchResult]:
+                try:
+                    return await asyncio.wait_for(
+                        self._search_duckduckgo(query),
+                        timeout=EXTERNAL_BACKEND_TIMEOUT,
+                    )
+                except (TimeoutError, asyncio.TimeoutError):
+                    self._logger.warning("DuckDuckGo search timed out")
+                    return []
+
+            async def _safe_yt() -> list[SearchResult]:
+                try:
+                    return await asyncio.wait_for(
+                        asyncio.to_thread(self._youtube_search, query, min(limit, 8)),
+                        timeout=EXTERNAL_BACKEND_TIMEOUT,
+                    )
+                except (TimeoutError, asyncio.TimeoutError):
+                    self._logger.warning("YouTube search timed out")
+                    return []
+
+            async def _safe_sc() -> list[SearchResult]:
+                try:
+                    return await asyncio.wait_for(
+                        asyncio.to_thread(self._soundcloud_search, query, min(limit, 8)),
+                        timeout=EXTERNAL_BACKEND_TIMEOUT,
+                    )
+                except (TimeoutError, asyncio.TimeoutError):
+                    self._logger.warning("SoundCloud search timed out")
+                    return []
+
+            tasks = []
             if source_filter in ("all", "local"):
-                local = await asyncio.to_thread(self._search_local, query)
-                results.extend(local)
-
+                tasks.append(_safe_local())
             if source_filter in ("all", "duckduckgo", "web"):
-                ddg = await self._search_duckduckgo(query)
-                results.extend(ddg)
-
+                tasks.append(_safe_ddg())
             if source_filter in ("all", "youtube"):
-                yt = await asyncio.to_thread(
-                    self._youtube_search, query, min(limit, 8)
-                )
-                results.extend(yt)
-
+                tasks.append(_safe_yt())
             if source_filter in ("all", "soundcloud"):
-                sc = await asyncio.to_thread(
-                    self._soundcloud_search, query, min(limit, 8)
-                )
-                results.extend(sc)
+                tasks.append(_safe_sc())
+
+            backend_results = await asyncio.gather(*tasks, return_exceptions=False)
+            for batch in backend_results:
+                results.extend(batch)
 
             duration = time.monotonic() - t0
             self._record_duration(duration)

@@ -49,6 +49,14 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-q --cov=apps/api/atlas_service --cov=packages --cov-report=term-missing --cov-fail-under=45"
 
 [tool.coverage.run]
+source_pkgs = [
+    "atlas_service",
+    "atlas_agents",
+    "atlas_ai",
+    "atlas_media",
+    "my_engine",
+    "my_dl",
+]
 omit = [
     "*/migrations/*",
     "*/test_*",
