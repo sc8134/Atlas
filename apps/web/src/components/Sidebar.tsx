@@ -16,7 +16,7 @@ const NAV_ITEMS: {
   label: string
   icon: (active: boolean) => React.ReactNode
 }[] = [
-  { to: '/downloads', label: 'Files', icon: (a) => <DashboardIcon active={a} /> },
+  { to: '/downloads', label: 'Home', icon: (a) => <DashboardIcon active={a} /> },
   { to: '/media', label: 'Medias', icon: (a) => <MediaIcon active={a} /> },
   { to: '/search', label: 'Search Hub', icon: (a) => <SearchIcon active={a} /> },
   { to: '/file-downloads', label: 'File Downloads', icon: (a) => <FileDownloadIcon active={a} /> },
