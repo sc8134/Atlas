@@ -49,7 +49,7 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 ### v0.13.0: New UI & Hardening
 
-**Complete UI redesign.** New dark navy + purple shell with collapsible sidebar, AI Agent drawer, animated progress overlays, and a live stats bar (internet speed, download ratio, disk space, version). Every page — Downloads, Media Library, Search Hub, Analytics, Settings, Status — reskinned to the new design system.
+**Complete UI redesign.** New dark navy + purple shell with collapsible sidebar, AI Agent drawer, animated progress overlays, and a live stats bar (internet speed, download ratio, disk space, version). Every page (Downloads, Media Library, Search Hub, Analytics, Settings, Status) reskinned to the new design system.
 
 **File thumbnails everywhere.** Every file in the library shows the correct icon: video, audio, image, PDF, JSON, code, archive, executable. Real image/video previews where available, coloured SVG icons for everything else.
 
