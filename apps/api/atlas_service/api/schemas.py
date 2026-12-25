@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AnyHttpUrl, BaseModel, Field
+from pydantic import BaseModel, Field
 
 from atlas_service.domain.downloads import Download
 from atlas_service.domain.settings import AppSettings, EnginePreference, SettingsUpdate
@@ -16,7 +16,7 @@ PriorityName = Literal["low", "normal", "high", "critical"]
 class CreateDownloadRequest(BaseModel):
     """Body accepted when enqueueing a new download."""
 
-    url: AnyHttpUrl
+    url: str
     priority: PriorityName = "normal"
     format_option: str | None = None
 
