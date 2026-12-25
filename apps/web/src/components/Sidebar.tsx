@@ -233,6 +233,20 @@ export default function Sidebar({
                 textDecoration: 'none',
                 transition: 'all 0.15s',
               })}
+              onMouseEnter={(e) => {
+                const el = e.currentTarget
+                if (el.getAttribute('aria-current') !== 'page') {
+                  el.style.backgroundColor = 'rgba(124,58,237,0.08)'
+                  el.style.color = '#a5b4fc'
+                }
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget
+                if (el.getAttribute('aria-current') !== 'page') {
+                  el.style.backgroundColor = 'transparent'
+                  el.style.color = '#6d6d8a'
+                }
+              }}
             >
               {({ isActive }) => (
                 <>

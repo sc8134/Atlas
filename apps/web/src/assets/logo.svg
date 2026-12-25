@@ -21,7 +21,7 @@
   <!-- Amber orbit ellipse (tilted) -->
   <ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke="#f59e0b" stroke-width="2" opacity="1.0" transform="rotate(-20 32 32)" filter="url(#glow)"/>
   <!-- White A letterform -->
-  <text x="32" y="38" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="18" fill="#f1f5f9">A</text>
+  <text x="32" y="38" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="18" fill="#f1f5f9">A</text>
   <!-- Amber satellite dot on orbit -->
   <circle cx="54" cy="26" r="3" fill="#f59e0b" opacity="1.0"/>
   <!-- Glow filter -->

@@ -64,7 +64,7 @@ export default function Logo({ size = 40 }: LogoProps) {
       <text
         x="32" y="38"
         textAnchor="middle"
-        fontFamily="'Space Grotesk', sans-serif"
+        fontFamily="Inter, system-ui, sans-serif"
         fontWeight="700"
         fontSize="18"
         fill="#f1f5f9"
