@@ -1,5 +1,9 @@
 import { NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo'
+import { getModelDownloadStatus, type ModelDownloadStatus } from '../api/client'
+
+const MINI_BAR_POLL_MS = 3000
 
 interface SidebarProps {
   agentsCount: number
@@ -75,6 +79,47 @@ export default function Sidebar({
     storageTotalBytes > 0
       ? Math.min(100, Math.round((storageUsedBytes / storageTotalBytes) * 100))
       : 0
+
+  // ---- AI Model MiniBar state -------------------------------------------
+  const [modelStatus, setModelStatus] = useState<ModelDownloadStatus | null>(null)
+  const [showReady, setShowReady] = useState(false)
+  const readyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    function poll() {
+      getModelDownloadStatus()
+        .then((data) => {
+          if (cancelled) return
+          setModelStatus((prev) => {
+            if (data.state === 'ready' && prev?.state === 'downloading') {
+              // Transition to "ready" flash: show "AI Ready ✓" for 5 seconds.
+              setShowReady(true)
+              if (readyTimerRef.current) clearTimeout(readyTimerRef.current)
+              readyTimerRef.current = setTimeout(() => {
+                if (!cancelled) setShowReady(false)
+              }, 5000)
+            }
+            return data
+          })
+        })
+        .catch(() => {})
+    }
+
+    poll()
+    const id = window.setInterval(poll, MINI_BAR_POLL_MS)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+      if (readyTimerRef.current) clearTimeout(readyTimerRef.current)
+    }
+  }, [])
+
+  const showMiniBar =
+    modelStatus !== null &&
+    (modelStatus.state === 'downloading' || showReady)
+  // -----------------------------------------------------------------------
 
   return (
     <aside
@@ -262,6 +307,86 @@ export default function Sidebar({
 
         <div style={{ flex: 1 }} />
       </div>
+
+      {/* AI Model MiniBar — only visible while downloading or just-ready */}
+      {showMiniBar && (
+        <div style={{ padding: '0 12px 10px', flexShrink: 0 }}>
+          <div
+            className="bg-shell-surface border border-shell-border"
+            style={{
+              borderRadius: 10,
+              padding: '10px 12px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: showReady ? 0 : 6,
+              }}
+            >
+              {showReady ? (
+                <span
+                  style={{
+                    color: '#34d399',
+                    fontSize: 11,
+                    fontFamily: 'Inter, system-ui, sans-serif',
+                    fontWeight: 600,
+                  }}
+                >
+                  AI Ready ✓
+                </span>
+              ) : (
+                <>
+                  <span
+                    style={{
+                      color: '#6d6d8a',
+                      fontSize: 9,
+                      fontFamily: 'Inter, system-ui, sans-serif',
+                      fontWeight: 600,
+                      letterSpacing: '1.5px',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    AI Model
+                  </span>
+                  <span
+                    style={{
+                      color: '#8b5cf6',
+                      fontSize: 9,
+                      fontFamily: '"JetBrains Mono", monospace',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {(modelStatus?.progress_pct ?? 0).toFixed(0)}%
+                  </span>
+                </>
+              )}
+            </div>
+            {!showReady && (
+              <div
+                style={{
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: '#1e1b4b',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    borderRadius: 2,
+                    width: `${modelStatus?.progress_pct ?? 0}%`,
+                    background: 'linear-gradient(90deg, #7c3aed, #8b5cf6)',
+                    transition: 'width 0.5s ease',
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Download Quota badge */}
       <div style={{ padding: '12px 12px 0', flexShrink: 0 }}>
