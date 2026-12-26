@@ -14,6 +14,29 @@ export interface DownloadCard {
   priority: string
 }
 
+export interface SearchResultItem {
+  title: string
+  url: string
+  platform?: string
+  duration?: string
+}
+
+export interface DownloadListItem {
+  id: string
+  filename: string
+  status: string
+  progress: number
+  speed?: string
+}
+
+export interface SystemStatusPayload {
+  health: string
+  active_downloads: number
+  queued: number
+  disk_free_gb: number
+  disk_total_gb: number
+}
+
 export interface ChatResponse {
   intent: string
   confidence: number
@@ -23,6 +46,11 @@ export interface ChatResponse {
   clarification_question: string | null
   download_card: DownloadCard | null
   session_id: string
+  tool_name?: string | null
+  tool_result?: Record<string, unknown> | null
+  search_results?: SearchResultItem[] | null
+  downloads_list?: DownloadListItem[] | null
+  system_status?: SystemStatusPayload | null
 }
 
 export interface SessionSlots {

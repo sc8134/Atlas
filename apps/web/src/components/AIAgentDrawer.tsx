@@ -12,13 +12,18 @@ interface Message {
   content: string
   timestamp: Date
   downloadCard?: ChatResponse['download_card']
+  toolName?: string
+  toolResult?: Record<string, unknown>
+  searchResults?: ChatResponse['search_results']
+  downloadsList?: ChatResponse['downloads_list']
+  systemStatus?: ChatResponse['system_status']
 }
 
 const QUICK_ACTIONS = [
-  { label: 'Download a video', prompt: 'Download a YouTube video' },
-  { label: 'Search media', prompt: 'Search for a movie' },
-  { label: 'Convert a file', prompt: 'Convert a file to MP4' },
-  { label: 'System info', prompt: 'Show system status' },
+  { label: 'Download a video', prompt: 'Download this video: ' },
+  { label: 'Search media', prompt: 'Search YouTube for ' },
+  { label: 'Convert a file', prompt: 'Convert my file to ' },
+  { label: 'System info', prompt: 'What is the system status?' },
 ]
 
 function formatTime(d: Date): string {
@@ -137,6 +142,239 @@ interface AIAgentDrawerProps {
   onViewDownloads?: () => void
 }
 
+function _truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text
+}
+
+const SEARCH_PLATFORM_COLORS: Record<string, string> = {
+  youtube: '#f43f5e',
+  vimeo: '#22d3ee',
+  web: '#818cf8',
+}
+
+function SearchResultsCard({
+  results,
+  onDownload,
+}: {
+  results: NonNullable<ChatResponse['search_results']>
+  onDownload: (url: string) => void
+}) {
+  return (
+    <div
+      style={{
+        marginTop: 8,
+        padding: 8,
+        borderRadius: 6,
+        backgroundColor: '#13131f',
+        border: '1px solid #2d2b6b',
+        fontSize: 11,
+        color: '#a5b4fc',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+      }}
+    >
+      {results.slice(0, 5).map((r, i) => (
+        <div key={`${r.url}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {_truncate(r.title || r.url, 30)}
+          </span>
+          <span
+            style={{
+              flexShrink: 0,
+              padding: '1px 5px',
+              borderRadius: 8,
+              fontSize: 9,
+              color: '#e2e8f0',
+              backgroundColor: SEARCH_PLATFORM_COLORS[(r.platform ?? 'web').toLowerCase()] ?? '#818cf8',
+            }}
+          >
+            {r.platform ?? 'web'}
+          </span>
+          <button
+            onClick={() => onDownload(r.url)}
+            style={{
+              flexShrink: 0,
+              fontSize: 10,
+              color: '#8b5cf6',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 0,
+              textDecoration: 'underline',
+            }}
+          >
+            Download
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const STATUS_DOT_COLORS: Record<string, string> = {
+  downloading: '#10b981',
+  paused: '#eab308',
+  completed: '#3b82f6',
+  failed: '#ef4444',
+}
+
+function DownloadsListCard({ downloads }: { downloads: NonNullable<ChatResponse['downloads_list']> }) {
+  return (
+    <div
+      style={{
+        marginTop: 8,
+        padding: 8,
+        borderRadius: 6,
+        backgroundColor: '#13131f',
+        border: '1px solid #2d2b6b',
+        fontSize: 11,
+        color: '#a5b4fc',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+      }}
+    >
+      {downloads.slice(0, 5).map((d) => (
+        <div key={d.id} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {_truncate(d.filename || d.id, 30)}
+            </span>
+            <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10 }}>
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  backgroundColor: STATUS_DOT_COLORS[d.status] ?? '#818cf8',
+                  display: 'inline-block',
+                }}
+              />
+              {d.status}
+            </span>
+          </div>
+          <div style={{ height: 4, borderRadius: 2, backgroundColor: '#1e1b4b', overflow: 'hidden' }}>
+            <div
+              style={{
+                height: '100%',
+                width: `${Math.max(0, Math.min(100, d.progress ?? 0))}%`,
+                backgroundColor: '#7c3aed',
+              }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function SystemStatusCard({ status }: { status: NonNullable<ChatResponse['system_status']> }) {
+  const cells: Array<{ label: string; value: React.ReactNode }> = [
+    {
+      label: 'Health',
+      value: (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              backgroundColor: status.health === 'ok' ? '#10b981' : '#ef4444',
+              display: 'inline-block',
+            }}
+          />
+          {status.health}
+        </span>
+      ),
+    },
+    { label: 'Active Downloads', value: status.active_downloads },
+    { label: 'Disk Free', value: `${status.disk_free_gb.toFixed(1)} GB free of ${status.disk_total_gb.toFixed(1)} GB` },
+    { label: 'Queue', value: status.queued },
+  ]
+  return (
+    <div
+      style={{
+        marginTop: 8,
+        padding: 8,
+        borderRadius: 6,
+        backgroundColor: '#13131f',
+        border: '1px solid #2d2b6b',
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: 6,
+      }}
+    >
+      {cells.map((c) => (
+        <div key={c.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ color: '#6d6d8a', fontSize: 11 }}>{c.label}</span>
+          <span style={{ color: '#e2e8f0', fontSize: 11 }}>{c.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DownloadStartCard({
+  card,
+  onViewDownloads,
+}: {
+  card: NonNullable<ChatResponse['download_card']>
+  onViewDownloads?: () => void
+}) {
+  return (
+    <div
+      style={{
+        marginTop: 8,
+        padding: '8px 10px',
+        borderRadius: 6,
+        backgroundColor: '#1e1b4b',
+        border: '1px solid #3730a3',
+        fontSize: 11,
+        color: '#a5b4fc',
+      }}
+    >
+      <div style={{ fontWeight: 600, fontFamily: '"JetBrains Mono", monospace', color: '#e2e8f0' }}>
+        {card.filename}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+        <span
+          style={{
+            padding: '1px 5px',
+            borderRadius: 8,
+            fontSize: 9,
+            color: '#e2e8f0',
+            backgroundColor: '#7c3aed',
+          }}
+        >
+          Queued
+        </span>
+        <span style={{ color: '#6d6d8a', fontFamily: '"JetBrains Mono", monospace' }}>
+          {_truncate(card.download_id, 12)}
+        </span>
+      </div>
+      {onViewDownloads && (
+        <button
+          onClick={onViewDownloads}
+          style={{
+            marginTop: 4,
+            fontSize: 10,
+            color: '#8b5cf6',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 0,
+            textDecoration: 'underline',
+          }}
+        >
+          View Downloads
+        </button>
+      )}
+    </div>
+  )
+}
+
+
 export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
   const [open, setOpen] = useState<boolean>(loadDrawerState)
   const [messages, setMessages] = useState<Message[]>([])
@@ -202,6 +440,11 @@ export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
         content: reply,
         timestamp: new Date(),
         downloadCard: response.download_card ?? undefined,
+        toolName: response.tool_name ?? undefined,
+        toolResult: response.tool_result ?? undefined,
+        searchResults: response.search_results ?? undefined,
+        downloadsList: response.downloads_list ?? undefined,
+        systemStatus: response.system_status ?? undefined,
       }
       setMessages((prev) => [...prev, aiMsg])
     } catch {
@@ -388,7 +631,14 @@ export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
                 {QUICK_ACTIONS.map(({ label, prompt }) => (
                   <button
                     key={label}
-                    onClick={() => sendMessage(prompt)}
+                    onClick={() => {
+                      if (label === 'System info') {
+                        sendMessage(prompt)
+                      } else {
+                        setInput(prompt)
+                        inputRef.current?.focus()
+                      }
+                    }}
                     style={{
                       padding: '8px 6px',
                       borderRadius: 8,
@@ -460,43 +710,15 @@ export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
                   }}
                 >
                   <TypewriterBubble content={msg.content} live={isLastAssistant} />
-                  {msg.downloadCard && (
-                    <div
-                      style={{
-                        marginTop: 8,
-                        padding: '8px 10px',
-                        borderRadius: 6,
-                        backgroundColor: '#1e1b4b',
-                        border: '1px solid #3730a3',
-                        fontSize: 11,
-                        color: '#a5b4fc',
-                      }}
-                    >
-                      <div style={{ fontWeight: 600, fontFamily: '"JetBrains Mono", monospace', color: '#e2e8f0' }}>
-                        {msg.downloadCard.filename}
-                      </div>
-                      <div style={{ color: '#6d6d8a', marginTop: 2 }}>
-                        {msg.downloadCard.download_id.slice(0, 8)}
-                      </div>
-                      {onViewDownloads && (
-                        <button
-                          onClick={onViewDownloads}
-                          style={{
-                            marginTop: 4,
-                            fontSize: 10,
-                            color: '#8b5cf6',
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                            padding: 0,
-                            textDecoration: 'underline',
-                          }}
-                        >
-                          View Downloads
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  {msg.searchResults ? (
+                    <SearchResultsCard results={msg.searchResults} onDownload={(url) => sendMessage(`download ${url}`)} />
+                  ) : msg.downloadsList ? (
+                    <DownloadsListCard downloads={msg.downloadsList} />
+                  ) : msg.systemStatus ? (
+                    <SystemStatusCard status={msg.systemStatus} />
+                  ) : msg.downloadCard ? (
+                    <DownloadStartCard card={msg.downloadCard} onViewDownloads={onViewDownloads} />
+                  ) : null}
                 </div>
                 <span style={{ fontSize: 9, color: '#4a4a6a', marginTop: 2, fontFamily: '"JetBrains Mono", monospace' }}>
                   {formatTime(msg.timestamp)}
