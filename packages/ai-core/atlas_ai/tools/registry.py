@@ -363,7 +363,7 @@ class ToolRegistry:
                 "media_type": item.media_type.value
                 if hasattr(item.media_type, "value")
                 else str(item.media_type),
-                "size_bytes": item.size_bytes if hasattr(item, "size_bytes") else 0,
+                "size_bytes": item.file_size_bytes if hasattr(item, "file_size_bytes") else 0,
             }
             for item in raw_items
             if not type
