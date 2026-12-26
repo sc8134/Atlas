@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from atlas_service.domain.downloads import Download
 from atlas_service.domain.settings import AppSettings, EnginePreference, SettingsUpdate
@@ -19,6 +19,17 @@ class CreateDownloadRequest(BaseModel):
     url: str
     priority: PriorityName = "normal"
     format_option: str | None = None
+
+    @field_validator("url")
+    @classmethod
+    def url_must_have_scheme(cls, v: str) -> str:
+        from urllib.parse import urlparse  # noqa: PLC0415
+        parsed = urlparse(v)
+        if parsed.scheme not in ("http", "https", "ftp", "magnet"):
+            raise ValueError(
+                f"URL must start with http://, https://, ftp://, or magnet:. Got: {v!r}"
+            )
+        return v
 
 
 class DownloadResponse(BaseModel):

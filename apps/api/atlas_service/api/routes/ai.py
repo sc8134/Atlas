@@ -123,6 +123,17 @@ class ChatResponse(BaseModel):
     used_fallback: bool = False
 
 
+class ModelStatusResponse(BaseModel):
+    """Download/load state of the AI model for the UI banner."""
+
+    state: str
+    progress_pct: float
+    downloaded_mb: float
+    total_mb: float
+    speed_mbps: float
+    eta_seconds: int
+
+
 class LLMStatusResponse(BaseModel):
     """Current state of the local LLM provider."""
 
@@ -547,13 +558,50 @@ def ai_router(
                 groq_available=False,
             )
         error_value = info.get("error")
+        # Reflect aria2 download state so the existing AI card shows progress.
+        reported_status = str(info["status"])
+        reported_progress = float(str(info.get("download_progress", 0)))
         return LLMStatusResponse(
-            status=str(info["status"]),
+            status=reported_status,
             model=str(info["model"]),
             ready=bool(info["ready"]),
-            download_progress=float(str(info["download_progress"])),
+            download_progress=reported_progress,
             error=str(error_value) if error_value else None,
             groq_available=bool(info["groq_available"]),
+        )
+
+    @router.get("/model-status", response_model=ModelStatusResponse)
+    async def model_status_v2() -> ModelStatusResponse:
+        """GET /api/v1/ai/model-status -- richer download progress for the UI splash."""
+        info = pipeline.llm_status()
+        if info is None:
+            return ModelStatusResponse(
+                state="ready",
+                progress_pct=100.0,
+                downloaded_mb=0.0,
+                total_mb=0.0,
+                speed_mbps=0.0,
+                eta_seconds=0,
+            )
+        raw_state = str(info["status"])
+        # Map internal states to the four states the UI expects.
+        state_map = {
+            "not_downloaded": "not_started",
+            "downloading": "downloading",
+            "loading": "downloading",
+            "ready": "ready",
+            "failed": "error",
+            "error": "error",
+            "disabled": "ready",
+        }
+        state = state_map.get(raw_state, raw_state)
+        return ModelStatusResponse(
+            state=state,
+            progress_pct=float(str(info.get("download_progress", 0))),
+            downloaded_mb=float(str(info.get("downloaded_mb", 0))),
+            total_mb=float(str(info.get("total_mb", 0))),
+            speed_mbps=float(str(info.get("speed_mbps", 0))),
+            eta_seconds=int(str(info.get("eta_seconds", 0))),
         )
 
     @router.get("/model/status")

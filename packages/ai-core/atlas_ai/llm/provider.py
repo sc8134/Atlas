@@ -20,6 +20,14 @@ LLM is PRIMARY. NLP dataset is the FALLBACK.
 The system prompt is built from the loaded KnowledgeStore at startup so the
 LLM knows all Atlas engine rules, site rules, error solutions and commands.
 Its replies match Atlas tone and terminology exactly.
+
+Download strategy
+-----------------
+If ARIA2C_PATH is set (pointing to vendor/aria2/aria2c.exe), the model is
+downloaded via aria2c with --continue=true for full resume support and
+real-time progress tracking (progress_pct, downloaded_mb, total_mb,
+speed_mbps, eta_seconds).  Falls back to urllib.request.urlretrieve when
+aria2c is unavailable.
 """
 
 from __future__ import annotations
@@ -37,6 +45,11 @@ from urllib.request import urlretrieve
 if TYPE_CHECKING:
     from atlas_ai.knowledge.store import KnowledgeStore
 
+from atlas_ai.llm.aria2_download_manager import (
+    Aria2cDownloadManager,
+    DownloadState,
+)
+
 logger = logging.getLogger(__name__)
 
 MODEL_FILENAME = "phi-4-mini-q4_k_m.gguf"
@@ -44,6 +57,9 @@ MODEL_DOWNLOAD_URL = (
     "https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/"
     "Phi-4-mini-instruct-Q4_K_M.gguf"
 )
+
+# Default aria2c path; can be overridden via ATLAS_ARIA2C_PATH env var.
+_DEFAULT_ARIA2C_PATH = Path(__file__).resolve().parents[6] / "vendor" / "aria2" / "aria2c.exe"
 
 # The retired "llama3-70b-8192" id must not be hardcoded; allow overriding the
 # Groq model through the environment so the free cloud fallback keeps working
@@ -170,6 +186,7 @@ class LocalLLMProvider:
         n_threads: int = 4,
         groq_api_key: str | None = None,
         knowledge: KnowledgeStore | None = None,
+        aria2c_path: Path | None = None,
     ) -> None:
         self._models_dir = models_dir
         self._model_filename = model_filename
@@ -190,18 +207,64 @@ class LocalLLMProvider:
         if self._model_path.is_file():
             self._status = LLMStatus.LOADING
 
+        # Aria2c download manager (used when aria2c is available)
+        resolved_aria2c = aria2c_path or Path(
+            os.environ.get("ATLAS_ARIA2C_PATH", str(_DEFAULT_ARIA2C_PATH))
+        )
+        self._aria2c_manager: Aria2cDownloadManager | None = None
+        if resolved_aria2c.is_file():
+            self._aria2c_manager = Aria2cDownloadManager(
+                model_path=self._model_path,
+                download_url=self._download_url,
+                aria2c_path=resolved_aria2c,
+            )
+
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
 
     def status_info(self) -> dict[str, object]:
         """Return current provider state for the status endpoint."""
+        # When aria2c manager is active, prefer its richer progress data.
+        if self._aria2c_manager is not None:
+            prog = self._aria2c_manager.get_progress()
+            # Map aria2 DownloadState to LLMStatus for compatibility.
+            state_map = {
+                DownloadState.NOT_STARTED: LLMStatus.NOT_DOWNLOADED,
+                DownloadState.DOWNLOADING: LLMStatus.DOWNLOADING,
+                DownloadState.READY: LLMStatus.READY,
+                DownloadState.ERROR: LLMStatus.ERROR,
+            }
+            # LLM loading/ready overrides the manager state once download done.
+            with self._lock:
+                llm_status = self._status
+            if llm_status in (LLMStatus.LOADING, LLMStatus.READY, LLMStatus.ERROR):
+                reported_status = llm_status
+            else:
+                reported_status = state_map.get(prog.state, LLMStatus.NOT_DOWNLOADED)
+            return {
+                "status": reported_status.value,
+                "model": self._model_filename,
+                "model_path": str(self._model_path),
+                "ready": reported_status == LLMStatus.READY,
+                "download_progress": round(prog.progress_pct, 1),
+                "downloaded_mb": round(prog.downloaded_mb, 2),
+                "total_mb": round(prog.total_mb, 2),
+                "speed_mbps": round(prog.speed_mbps, 3),
+                "eta_seconds": prog.eta_seconds,
+                "error": prog.error_message if prog.state == DownloadState.ERROR else self._error,
+                "groq_available": bool(self._groq_api_key),
+            }
         return {
             "status": self._status.value,
             "model": self._model_filename,
             "model_path": str(self._model_path),
             "ready": self._status == LLMStatus.READY,
             "download_progress": round(self._download_progress, 1),
+            "downloaded_mb": 0.0,
+            "total_mb": 0.0,
+            "speed_mbps": 0.0,
+            "eta_seconds": 0,
             "error": self._error,
             "groq_available": bool(self._groq_api_key),
         }
@@ -219,9 +282,36 @@ class LocalLLMProvider:
             ):
                 return
         if not self._model_path.is_file():
-            asyncio.create_task(self._download_and_load())
+            if self._aria2c_manager is not None:
+                # Use aria2c for download; monitor completion in background task.
+                await self._aria2c_manager.ensure_started()
+                asyncio.create_task(self._wait_for_aria2c_then_load())
+            else:
+                asyncio.create_task(self._download_and_load())
         else:
             asyncio.create_task(self._load_model())
+
+    async def _wait_for_aria2c_then_load(self) -> None:
+        """Poll the aria2c manager until download finishes, then load the model."""
+        assert self._aria2c_manager is not None
+        with self._lock:
+            self._status = LLMStatus.DOWNLOADING
+            self._download_progress = 0.0
+
+        while True:
+            await asyncio.sleep(1.0)
+            prog = self._aria2c_manager.get_progress()
+            with self._lock:
+                self._download_progress = prog.progress_pct
+            if prog.state == DownloadState.READY:
+                break
+            if prog.state == DownloadState.ERROR:
+                with self._lock:
+                    self._status = LLMStatus.ERROR
+                    self._error = prog.error_message or "aria2c download failed"
+                return
+
+        await self._load_model()
 
     async def chat(
         self,
