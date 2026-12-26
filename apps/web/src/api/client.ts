@@ -378,6 +378,21 @@ export function initLLM(): Promise<{ status: string; message: string }> {
   return request<{ status: string; message: string }>('/api/v1/ai/llm/init', { method: 'POST' })
 }
 
+// --- Model download status ------------------------------------------------
+
+export interface ModelDownloadStatus {
+  state: 'not_started' | 'downloading' | 'ready' | 'error'
+  progress_pct: number
+  downloaded_mb: number
+  total_mb: number
+  speed_mbps: number
+  eta_seconds: number
+}
+
+export function getModelDownloadStatus(): Promise<ModelDownloadStatus> {
+  return request<ModelDownloadStatus>('/api/v1/ai/model-status')
+}
+
 // --- Agents ---------------------------------------------------------------
 
 export interface AgentHealthInfo {
