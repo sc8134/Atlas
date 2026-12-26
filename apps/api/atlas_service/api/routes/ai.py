@@ -17,11 +17,13 @@ for a reply keyed by correlation_id.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 import uuid
 from typing import TYPE_CHECKING, Any
 
+from atlas_ai.llm.provider import LLMStatus
 from atlas_ai.pipeline import AIPipeline
 from atlas_ai.routing.actions import (
     ActionType,
@@ -34,6 +36,7 @@ from atlas_ai.routing.actions import (
     SearchContentAction,
     StartDownloadAction,
 )
+from atlas_ai.tools.registry import ToolRegistry
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 
@@ -121,6 +124,11 @@ class ChatResponse(BaseModel):
     session_id: str
     used_llm: bool = False
     used_fallback: bool = False
+    tool_name: str | None = None
+    tool_result: dict | None = None
+    search_results: list | None = None
+    downloads_list: list | None = None
+    system_status: dict | None = None
 
 
 class ModelStatusResponse(BaseModel):
@@ -206,10 +214,47 @@ def ai_router(
     bus: MessageBus,
     media_library: MediaLibraryService | None = None,
     conversion_queue: ConversionQueue | None = None,
+    tool_registry: ToolRegistry | None = None,
 ) -> APIRouter:
     """Build the AI router around a fully initialized AIPipeline."""
 
     router = APIRouter(prefix="/ai", tags=["ai"])
+
+    async def chat_with_tools(
+        session_id: str,
+        message: str,
+        pipeline: AIPipeline,
+        tool_registry: ToolRegistry,
+    ) -> tuple[str, str | None, dict | None] | None:
+        """Try LLM tool-calling path. Returns (reply, tool_name, tool_result) or None."""
+        llm = pipeline.llm
+        if llm is None:
+            return None
+        if llm._status != LLMStatus.READY:
+            return None
+
+        tool_system_prompt = tool_registry.build_tool_system_prompt(llm._system_prompt)
+        messages_first: list[dict[str, str]] = [
+            {"role": "system", "content": tool_system_prompt},
+            {"role": "user", "content": message},
+        ]
+        first_response = await llm.chat(messages=messages_first)
+
+        parsed = tool_registry.parse_tool_call(first_response)
+        if parsed is None:
+            return (first_response, None, None)
+
+        tool_name, args = parsed
+        result_dict = await tool_registry.execute(tool_name, args)
+
+        messages_second: list[dict[str, str]] = [
+            {"role": "system", "content": tool_system_prompt},
+            {"role": "user", "content": message},
+            {"role": "assistant", "content": first_response},
+            {"role": "user", "content": f"Tool result: {json.dumps(result_dict)}"},
+        ]
+        natural_reply = await llm.chat(messages=messages_second)
+        return (natural_reply, tool_name, result_dict)
 
     @router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
     async def chat(payload: ChatRequest) -> ChatResponse:
@@ -221,6 +266,51 @@ def ai_router(
         action = result.action
         action_type_str = action.action_type.value
         used_llm = result.used_llm
+
+        # --- Tool-calling path (LLM ready + tool_registry wired) ---
+        tool_name_out: str | None = None
+        tool_result_out: dict | None = None
+        search_results_out: list | None = None
+        downloads_list_out: list | None = None
+        system_status_out: dict | None = None
+
+        if tool_registry is not None:
+            tools_result = await chat_with_tools(
+                payload.session_id, payload.message, pipeline, tool_registry
+            )
+            if tools_result is not None:
+                llm_reply, tool_name_out, tool_result_out = tools_result
+                # Populate card fields based on tool used
+                if tool_name_out == "list_downloads" and tool_result_out:
+                    downloads_list_out = tool_result_out.get("downloads")
+                elif tool_name_out == "get_system_status" and tool_result_out:
+                    system_status_out = tool_result_out
+                elif tool_name_out == "search_media" and tool_result_out:
+                    search_results_out = tool_result_out.get("results")
+                elif tool_name_out == "start_download" and tool_result_out:
+                    download_card = DownloadCardData(
+                        download_id=str(tool_result_out.get("download_id", "")),
+                        filename=str(tool_result_out.get("filename", "")),
+                        engine=None,
+                        priority="normal",
+                    )
+                return ChatResponse(
+                    intent=result.intent,
+                    confidence=result.confidence,
+                    action_type=action_type_str,
+                    reply=llm_reply,
+                    clarification_needed=False,
+                    clarification_question=None,
+                    download_card=download_card,
+                    session_id=payload.session_id,
+                    used_llm=True,
+                    used_fallback=False,
+                    tool_name=tool_name_out,
+                    tool_result=tool_result_out,
+                    search_results=search_results_out,
+                    downloads_list=downloads_list_out,
+                    system_status=system_status_out,
+                )
 
         if result.clarification_needed:
             return ChatResponse(
@@ -234,6 +324,11 @@ def ai_router(
                 session_id=payload.session_id,
                 used_llm=used_llm,
                 used_fallback=result.used_fallback,
+                tool_name=None,
+                tool_result=None,
+                search_results=None,
+                downloads_list=None,
+                system_status=None,
             )
 
         # The classifier occasionally files a plain "download <url>" sentence
@@ -504,6 +599,11 @@ def ai_router(
             session_id=payload.session_id,
             used_llm=used_llm,
             used_fallback=result.used_fallback,
+            tool_name=None,
+            tool_result=None,
+            search_results=None,
+            downloads_list=None,
+            system_status=None,
         )
 
     async def _handle_media_convert(

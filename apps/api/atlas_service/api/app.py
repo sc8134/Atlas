@@ -88,6 +88,7 @@ def create_app(
         container.bus,
         media_library=container.media_library,
         conversion_queue=container.conversion_queue,
+        tool_registry=container.tool_registry,
     ))
     api.include_router(search_router(container.bus))
     api.include_router(media_search_router(container.bus))

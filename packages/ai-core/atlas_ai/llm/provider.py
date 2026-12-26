@@ -450,12 +450,16 @@ class LocalLLMProvider:
         max_tokens: int,
         temperature: float,
     ) -> str:
-        full_messages: list[dict[str, str]] = [
-            {"role": "system", "content": self._system_prompt}
-        ]
-        for m in messages:
-            if m.get("role") != "system":
-                full_messages.append(m)
+        # If the caller already provided a system message, honour it instead of
+        # prepending the stored self._system_prompt (used for tool catalogue injection).
+        has_system = any(m.get("role") == "system" for m in messages)
+        if has_system:
+            full_messages: list[dict[str, str]] = list(messages)
+        else:
+            full_messages = [{"role": "system", "content": self._system_prompt}]
+            for m in messages:
+                if m.get("role") != "system":
+                    full_messages.append(m)
 
         try:
             response = self._llm.create_chat_completion(
@@ -479,12 +483,16 @@ class LocalLLMProvider:
         """Groq cloud API (Option B) -- uses same Atlas system prompt."""
         import urllib.request  # noqa: PLC0415
 
-        full_messages: list[dict[str, str]] = [
-            {"role": "system", "content": self._system_prompt}
-        ]
-        for m in messages:
-            if m.get("role") != "system":
-                full_messages.append(m)
+        # If the caller already provided a system message, honour it instead of
+        # prepending the stored self._system_prompt (used for tool catalogue injection).
+        has_system = any(m.get("role") == "system" for m in messages)
+        if has_system:
+            full_messages: list[dict[str, str]] = list(messages)
+        else:
+            full_messages = [{"role": "system", "content": self._system_prompt}]
+            for m in messages:
+                if m.get("role") != "system":
+                    full_messages.append(m)
 
         payload = json.dumps({
             "model": GROQ_MODEL,

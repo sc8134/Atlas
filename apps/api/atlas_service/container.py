@@ -20,6 +20,7 @@ from atlas_ai.knowledge.store import KnowledgeStore
 from atlas_ai.llm.provider import LocalLLMProvider
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 from atlas_ai.pipeline import AIPipeline
+from atlas_ai.tools.registry import ToolRegistry
 from atlas_media.application.library_service import MediaLibraryService
 from atlas_media.conversion.queue import ConversionQueue
 from atlas_media.infrastructure.repository import MediaRepository
@@ -74,6 +75,7 @@ class ServiceContainer:
     verification_manager: VerificationManager
     chunk_manager: ChunkManager
     ai_pipeline: AIPipeline
+    tool_registry: ToolRegistry
     bus: MessageBus
     agent_registry: AgentRegistry
     media_library: MediaLibraryService
@@ -217,6 +219,15 @@ def build_container(
     for agent in agents_to_register:
         registry.register(agent)
 
+    # --- LLM tool registry (chat tool-calling) ---
+    tool_registry = ToolRegistry(
+        downloads=downloads,
+        bus=bus,
+        media_library=media_library,
+        conversion_queue=conversion_queue,
+        settings_service=settings_service,
+    )
+
     return ServiceContainer(
         settings=settings,
         settings_service=settings_service,
@@ -232,6 +243,7 @@ def build_container(
         verification_manager=verification_manager,
         chunk_manager=chunk_manager,
         ai_pipeline=ai_pipeline,
+        tool_registry=tool_registry,
         bus=bus,
         agent_registry=registry,
         media_library=media_library,
