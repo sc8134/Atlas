@@ -193,8 +193,19 @@ class Aria2cDownloadManager:
             "--out=" + filename,
             "--console-log-level=notice",
             "--summary-interval=1",
-            self._download_url,
         ]
+
+        hf_token = os.environ.get("HUGGINGFACE_TOKEN") or os.environ.get("HF_TOKEN")
+        if hf_token:
+            cmd.append(f"--header=Authorization: Bearer {hf_token}")
+            logger.info("Using Hugging Face token for authenticated download")
+        else:
+            logger.warning(
+                "No HUGGINGFACE_TOKEN or HF_TOKEN env var found. "
+                "Download may fail with 401 for gated models."
+            )
+
+        cmd.append(self._download_url)
 
         logger.info("Starting aria2c download: %s", self._download_url)
         try:
