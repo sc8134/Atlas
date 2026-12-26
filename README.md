@@ -100,11 +100,11 @@ Atlas understands intent and acts. No buttons, no settings to configure, no engi
 
 **Search page.** Search media across YouTube, SoundCloud, and the web; paste any URL to inspect its downloadable formats and queue the chosen one.
 
-**Local AI model.** The AI Chat panel now uses Phi-4 Mini (Microsoft) running entirely on your machine via llama-cpp-python. No internet, no API key, no Ollama required. The 2.3 GB model downloads silently in the background after installation and loads automatically.
+**Local AI model.** The AI Chat panel now uses Phi-4 Mini (Microsoft) running entirely on your machine via llama-cpp-python. No internet, no API key, no Ollama required. The model downloads in the background the first time you open the AI Agent drawer, then loads automatically on later launches.
 
 **Auto-provisioned engines.** aria2c is bundled inside the installer. FFmpeg downloads itself silently on first launch. Users never need to install anything manually.
 
-**Windows installer.** `Atlas-Setup.exe` installs the app, creates shortcuts, registers with Windows Add/Remove Programs, and silently downloads the AI model in the background. The user just runs one file.
+**Windows installer.** `Atlas-Setup.exe` installs the app, creates shortcuts, registers with Windows Add/Remove Programs, and defers the AI model download to the first time the AI drawer is opened. The user just runs one file.
 
 ---
 
@@ -267,7 +267,7 @@ These limitations are evidenced by the code and docs in this repository; they ar
 
 - **Windows only.** Atlas ships as a Windows installer (`Atlas-Setup.exe`, NSIS) and requires Windows 10 or later with WebView2. The bundled engine binary (`vendor/aria2c.exe`) and the native folder picker (`POST /settings/browse-folder`, backed by a PowerShell `FolderBrowserDialog`) are Windows-specific. There is no macOS or Linux build.
 - **Local, single-user scope.** The service binds to `127.0.0.1` on a dynamic port with session-cookie auth. It is designed for one machine and one local user, not for exposure to a network. Accounts, sync, remote downloads, and the cloud dashboard (Phase 6) are planned, not implemented.
-- **First-launch network and disk dependency.** FFmpeg downloads itself silently on first launch, and the 2.3 GB Phi-4 Mini model downloads in the background after installation. Until the model is ready the chat falls back to the NLP classifier and rule-based router; the optional Groq fallback requires `ATLAS_GROQ_API_KEY`.
+- **First-launch network and disk dependency.** FFmpeg downloads itself silently on first launch; the Phi-4 Mini model download is deferred until the user first opens the AI Agent drawer. Until the model is ready the chat falls back to the NLP classifier and rule-based router; the optional Groq fallback requires `ATLAS_GROQ_API_KEY`.
 - **Engine availability is environmental.** MY-DL is optional and only used when its path is configured in Settings. Conversion depends on FFmpeg availability, and download engine choice depends on what is provisioned on the machine; the graceful-degradation matrix in `docs/hardening-maturity-plan.md` documents the intended behaviour per missing dependency.
 - **Installer is not code-signed.** Signing (and deterministic builds) are tracked as open items in `docs/hardening-maturity-plan.md` (release and packaging maturity), so the executable and installer currently carry no signature.
 - **Untested ceilings.** Large media libraries (1k to 10k items), concurrent download/conversion limits, and memory ceilings for the LLM plus multiple FFmpeg jobs are documented as open hardening items rather than tested guarantees.

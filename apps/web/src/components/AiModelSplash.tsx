@@ -24,7 +24,7 @@ export default function AiModelSplash() {
       // Auto-dismiss without touching localStorage
       setVisible(false)
     } else if (
-      (data.state === 'not_started' || data.state === 'downloading') &&
+      data.state === 'downloading' &&
       !localStorage.getItem(STORAGE_KEY)
     ) {
       setVisible(true)

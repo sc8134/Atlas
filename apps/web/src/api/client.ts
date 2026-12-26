@@ -393,6 +393,10 @@ export function getModelDownloadStatus(): Promise<ModelDownloadStatus> {
   return request<ModelDownloadStatus>('/api/v1/ai/model-status')
 }
 
+export function startModelDownload(): Promise<{ started: boolean }> {
+  return request<{ started: boolean }>('/api/v1/ai/model-start', { method: 'POST' })
+}
+
 // --- Agents ---------------------------------------------------------------
 
 export interface AgentHealthInfo {

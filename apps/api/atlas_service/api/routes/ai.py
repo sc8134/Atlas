@@ -760,6 +760,15 @@ def ai_router(
             eta_seconds=int(str(info.get("eta_seconds", 0))),
         )
 
+    @router.post("/model-start")
+    async def model_start() -> dict[str, bool]:
+        """POST /api/v1/ai/model-start -- lazy trigger for the model download."""
+        llm = pipeline.llm
+        if llm is None:
+            return {"started": False}
+        await llm.ensure_ready()
+        return {"started": True}
+
     @router.get("/model/status")
     async def model_status() -> dict[str, object]:
         """GET /api/v1/ai/model/status -- LLM state for the UI banner."""

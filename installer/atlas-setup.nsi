@@ -1,6 +1,6 @@
 ; Atlas AI Installer
-; Installs atlas-service.exe, creates shortcuts, and silently
-; downloads the Phi-4 Mini AI model in the background after install.
+; Installs atlas-service.exe, creates shortcuts, and defers the
+; Phi-4 Mini AI model download to the first time the AI drawer is opened.
 ;
 ; Build with:  makensis installer\atlas-setup.nsi
 ; Output:      installer\Atlas-Setup.exe
@@ -39,11 +39,11 @@ ShowInstDetails hide
 !define MUI_ICON '..\installer\atlas.ico'
 !define MUI_UNICON '..\installer\atlas.ico'
 !define MUI_WELCOMEPAGE_TITLE "Welcome to Atlas AI ${APP_VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Atlas AI is your intelligent download manager.$\r$\n$\r$\nThis setup will install Atlas AI on your computer.$\r$\n$\r$\nThe AI model (2.3 GB) will download silently in the background after installation so Atlas starts immediately.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "Atlas AI is your intelligent download manager.$\r$\n$\r$\nThis setup will install Atlas AI on your computer.$\r$\n$\r$\nAtlas starts immediately; the AI model downloads in the background the first time you open the AI drawer.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch Atlas AI now"
 !define MUI_FINISHPAGE_SHOWREADME ""
-!define MUI_FINISHPAGE_TEXT "Atlas AI has been installed.$\r$\n$\r$\nThe AI assistant model will finish downloading in the background when you first launch Atlas. Everything else works immediately."
+!define MUI_FINISHPAGE_TEXT "Atlas AI has been installed.$\r$\n$\r$\nThe AI assistant model downloads in the background the first time you open the AI drawer. Everything else works immediately."
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -110,7 +110,9 @@ Section "Atlas AI (required)" SecMain
     ; Write uninstaller
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    ; The AI model is downloaded on first launch by LocalLLMProvider.ensure_ready.
+    ; The AI model download is triggered lazily (POST /api/v1/ai/model-start)
+    ; the first time the user opens the AI drawer; startup only loads an
+    ; already-present model file.
     ; If the user wants to pre-download the model at install time, the script
     ; below uses the bundled aria2c for a resumable, checksummed download.
     ;
@@ -118,7 +120,7 @@ Section "Atlas AI (required)" SecMain
     ;
     ; DetailPrint "Downloading AI model in background (2.3 GB)..."
     ; nsExec::ExecToLog '"$INSTDIR\aria2c.exe" --dir="${MODELS_DIR}" --out="${MODEL_FILE}" --max-connection-per-server=4 --split=4 --continue=true "${MODEL_URL}"'
-    DetailPrint "AI model will download on first launch of Atlas."
+    DetailPrint "AI model will download when the AI drawer is first opened."
 
 SectionEnd
 

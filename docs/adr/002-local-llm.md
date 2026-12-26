@@ -21,7 +21,7 @@ The user base is non-technical desktop users on Windows. The feasibility constra
 
 We use **llama-cpp-python** (a Python binding for llama.cpp) to run **Phi-4 Mini** in GGUF format.
 
-- `LocalLLMProvider` (in `atlas_ai/llm/provider.py`) downloads the model on first run from Hugging Face and stores it in `%LOCALAPPDATA%\AtlasAI\models\`.
+- `LocalLLMProvider` (in `atlas_ai/llm/provider.py`) downloads the model from Hugging Face and stores it in `%LOCALAPPDATA%\AtlasAI\models\`. The download is lazy: app startup only loads an already-present model file, and the download itself starts the first time the user opens the AI Agent drawer (`POST /api/v1/ai/model-start`) or chats with the agent.
 - The model file is approximately 2–4 GB (Q4_K_M quantisation). RAM usage during inference is roughly equal to the model file size.
 - Inference runs on CPU by default; GPU offloading is available via llama.cpp's `n_gpu_layers` parameter if the user has a compatible GPU.
 - `AIPipeline.build()` (in `atlas_ai/pipeline.py`) accepts a `llm_provider` argument. When `enable_llm=False` in `ServiceSettings`, `container.py` passes `None` for the provider. `AIPipeline` degrades gracefully: chat still responds to intent-classified commands, it just cannot generate freeform answers.
@@ -48,7 +48,7 @@ At 2–4 GB quantised, Phi-4 Mini fits on 8 GB laptops with memory to spare for 
 
 **Negative:**
 
-- First-run download is 2–4 GB. Progress is shown via `ensure_ready()` / `download_progress`.
+- The model download is deferred until the user first opens the AI Agent drawer. Progress is shown via `ensure_ready()` / `download_progress`.
 - CPU inference is slow (~1–3 tokens/second on a modern laptop CPU without GPU offloading).
 - Model quality is below GPT-4 class; complex reasoning tasks may produce errors.
 

@@ -47,10 +47,12 @@ def create_app(
         # (When MediaAgent is enabled it also calls start() internally, but
         # ConversionQueue.start() is idempotent and returns early when already running.)
         await container.conversion_queue.start()
-        # Trigger LLM initialisation in background (download model if needed)
+        # Load the local model when it is already on disk; the download itself
+        # is deferred to the lazy trigger (POST /api/v1/ai/model-start) so app
+        # startup never starts a multi-gigabyte download.
         llm = container.ai_pipeline.llm
         if llm is not None:
-            await llm.ensure_ready()
+            await llm.ensure_ready(allow_download=False)
         try:
             yield
         finally:

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendChatMessage, type ChatResponse } from '../api/chat'
-import { getLLMStatus, type LLMStatus } from '../api/client'
+import {
+  getLLMStatus,
+  getModelDownloadStatus,
+  startModelDownload,
+  type LLMStatus,
+} from '../api/client'
 import { useTypewriter } from '../hooks/useTypewriter'
 
 const LLM_STATUS_POLL_MS = 5_000
@@ -382,11 +387,23 @@ export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
   const [loading, setLoading] = useState(false)
   const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null)
   const sessionId = useRef(`agent-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  const modelStartTriggered = useRef(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Persist open/closed state to localStorage
   useEffect(() => { saveDrawerState(open) }, [open])
+
+  // Lazy model download: kick it off the first time the drawer is opened.
+  useEffect(() => {
+    if (!open || modelStartTriggered.current) return
+    modelStartTriggered.current = true
+    getModelDownloadStatus()
+      .then((s) => {
+        if (s.state === 'not_started') startModelDownload().catch(() => {})
+      })
+      .catch(() => {})
+  }, [open])
 
   // Poll LLM status
   useEffect(() => {

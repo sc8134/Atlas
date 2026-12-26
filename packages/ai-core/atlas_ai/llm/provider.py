@@ -269,8 +269,13 @@ class LocalLLMProvider:
             "groq_available": bool(self._groq_api_key),
         }
 
-    async def ensure_ready(self) -> None:
-        """Trigger download + load in background. Idempotent."""
+    async def ensure_ready(self, allow_download: bool = True) -> None:
+        """Trigger download + load in background. Idempotent.
+
+        With ``allow_download=False`` the model is only loaded when the file
+        is already on disk; a missing model is left for the lazy trigger
+        (POST /api/v1/ai/model-start) so startup never starts a download.
+        """
         if os.environ.get("ATLAS_DISABLE_LLM_DOWNLOAD"):
             with self._lock:
                 if self._status is LLMStatus.NOT_DOWNLOADED:
@@ -282,6 +287,8 @@ class LocalLLMProvider:
             ):
                 return
         if not self._model_path.is_file():
+            if not allow_download:
+                return
             if self._aria2c_manager is not None:
                 # Use aria2c for download; monitor completion in background task.
                 await self._aria2c_manager.ensure_started()
