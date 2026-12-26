@@ -172,3 +172,96 @@ def test_build_tool_system_prompt() -> None:
     assert "<tool_call>" in result
     assert "start_download" in result
     assert "--- End Tools ---" in result
+
+
+# ---------------------------------------------------------------------------
+# Bus-correlated handlers (start_download / search_media / inspect_url)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_start_download_returns_real_download_id() -> None:
+    """The card must carry the download id from event.download.started."""
+    registry = _make_registry()
+    reply_payload = {
+        "download_id": "dl-123",
+        "filename": "a.mp4",
+        "engine": "http",
+        "url": "https://example.com/a.mp4",
+    }
+    with patch(
+        "atlas_ai.tools.registry.await_bus_reply",
+        new=AsyncMock(return_value=reply_payload),
+    ) as mocked:
+        result = await registry.execute(
+            "start_download", {"url": "https://example.com/a.mp4"}
+        )
+    assert result["status"] == "queued"
+    assert result["download_id"] == "dl-123"
+    assert result["filename"] == "a.mp4"
+    assert result["engine"] == "http"
+    # The command must be awaited on the bus, not fired and forgotten.
+    assert mocked.await_count == 1
+    assert mocked.await_args.args[1] == "command.download.start"
+    assert mocked.await_args.args[2] == "event.download.started"
+    assert mocked.await_args.args[3]["url"] == "https://example.com/a.mp4"
+
+
+@pytest.mark.asyncio
+async def test_search_media_returns_bus_results() -> None:
+    """search_media must return the results captured from event.search.completed."""
+    registry = _make_registry()
+    bus_payload = {
+        "results": [
+            {
+                "title": "Cool song",
+                "url": "https://youtube.com/watch?v=1",
+                "source": "youtube",
+                "duration": "3:21",
+            }
+        ]
+    }
+    with patch(
+        "atlas_ai.tools.registry.await_bus_reply",
+        new=AsyncMock(return_value=bus_payload),
+    ) as mocked:
+        result = await registry.execute(
+            "search_media", {"query": "cool song", "platform": "youtube"}
+        )
+    assert result["count"] == 1
+    assert result["results"][0]["title"] == "Cool song"
+    # Frontend card field: platform derived from the bus 'source' field.
+    assert result["results"][0]["platform"] == "youtube"
+    assert mocked.await_count == 1
+    # Platform selection must ride the payload's source field.
+    assert mocked.await_args.args[3]["source"] == "youtube"
+
+
+@pytest.mark.asyncio
+async def test_search_media_timeout_returns_empty() -> None:
+    registry = _make_registry()
+    with patch(
+        "atlas_ai.tools.registry.await_bus_reply",
+        new=AsyncMock(return_value=None),
+    ):
+        result = await registry.execute("search_media", {"query": "anything"})
+    assert result == {"results": [], "query": "anything", "count": 0}
+
+
+@pytest.mark.asyncio
+async def test_inspect_url_returns_bus_payload() -> None:
+    registry = _make_registry()
+    bus_payload = {"title": "A Video", "formats": [{"format_id": "22"}]}
+    with patch(
+        "atlas_ai.tools.registry.await_bus_reply",
+        new=AsyncMock(return_value=bus_payload),
+    ) as mocked:
+        result = await registry.execute(
+            "inspect_url", {"url": "https://youtube.com/watch?v=2"}
+        )
+    assert result["url"] == "https://youtube.com/watch?v=2"
+    assert result["title"] == "A Video"
+    assert result["formats"] == [{"format_id": "22"}]
+    assert mocked.await_args.args[1] == "command.search.inspect"
+    assert mocked.await_args.args[2] == "event.search.inspect_completed"
+

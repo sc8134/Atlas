@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import shutil
@@ -17,6 +18,50 @@ if TYPE_CHECKING:
     from atlas_service.application.settings_service import SettingsService
 
 _TOOL_CALL_RE = re.compile(r"<tool_call>(.*?)</tool_call>", re.DOTALL)
+
+COMMAND_WAIT_SECONDS: float = 10.0
+# External search backends (DuckDuckGo, YouTube, SoundCloud) need more time
+# than a plain bus round-trip, mirroring the API search route's timeout.
+SEARCH_WAIT_SECONDS: float = 20.0
+
+
+async def await_bus_reply(
+    bus: Any,
+    command_topic: str,
+    event_topic: str,
+    payload: dict[str, Any],
+    correlation_id: str,
+    timeout: float = COMMAND_WAIT_SECONDS,
+) -> dict[str, Any] | None:
+    """Publish *command_topic* and wait for the correlated reply on *event_topic*.
+
+    Same subscribe/publish/wait/unsubscribe pattern the API routes use, kept
+    here so ai-core does not depend on the atlas_service application package.
+    Returns the event payload dict on success, or ``None`` on timeout.
+    """
+    captured: dict[str, Any] = {}
+    reply_event = asyncio.Event()
+
+    async def _capture(env: Any) -> None:
+        if env.correlation_id == correlation_id:
+            captured.update(env.payload)
+            reply_event.set()
+
+    bus.subscribe(event_topic, _capture)
+    try:
+        await bus.publish(
+            command_topic,
+            payload,
+            source_agent="ai.tools",
+            correlation_id=correlation_id,
+        )
+        try:
+            await asyncio.wait_for(reply_event.wait(), timeout=timeout)
+        except TimeoutError:
+            return None
+        return captured
+    finally:
+        bus.unsubscribe(event_topic, _capture)
 
 
 class ToolRegistry:
@@ -196,23 +241,31 @@ class ToolRegistry:
         quality: str = "best",
         filename: str = "",
     ) -> dict[str, Any]:
-        import asyncio
-        correlation_id = uuid.uuid4().hex
-        await self._bus.publish(
+        payload: dict[str, Any] = {"url": url, "priority": "normal"}
+        if quality and quality != "best":
+            payload["format_option"] = quality
+        started = await await_bus_reply(
+            self._bus,
             "command.download.start",
-            {
-                "url": url,
-                "quality": quality,
-                "filename": filename,
-                "correlation_id": correlation_id,
-                "source_agent": "ai.tools",
-            },
+            "event.download.started",
+            payload,
+            uuid.uuid4().hex,
         )
+        if started is None:
+            return {
+                "status": "queued",
+                "download_id": "",
+                "filename": filename or url.split("/")[-1],
+                "url": url,
+                "confirmed": False,
+            }
         return {
             "status": "queued",
-            "download_id": correlation_id,
-            "filename": filename or url.split("/")[-1],
+            "download_id": str(started.get("download_id", "")),
+            "filename": str(started.get("filename", "")) or filename or url.split("/")[-1],
             "url": url,
+            "engine": started.get("engine"),
+            "confirmed": True,
         }
 
     async def _search_media(
@@ -220,29 +273,54 @@ class ToolRegistry:
         query: str,
         platform: str = "all",
     ) -> dict[str, Any]:
-        import asyncio
-        correlation_id = uuid.uuid4().hex
-        payload: dict[str, Any] = {
-            "query": query,
-            "correlation_id": correlation_id,
-            "source_agent": "ai.tools",
-        }
+        payload: dict[str, Any] = {"query": query}
         if platform and platform != "all":
             payload["source"] = platform
-        await self._bus.publish("command.search.query", payload)
-        return {"results": [], "query": query, "count": 0}
+        captured = await await_bus_reply(
+            self._bus,
+            "command.search.query",
+            "event.search.completed",
+            payload,
+            uuid.uuid4().hex,
+            timeout=SEARCH_WAIT_SECONDS,
+        )
+        raw = list((captured or {}).get("results", []))
+        # Normalize each result so the frontend card fields (platform) and the
+        # raw bus fields (source/snippet/thumbnail) are both available.
+        results: list[dict[str, Any]] = []
+        for r in raw:
+            if not isinstance(r, dict):
+                continue
+            normalized = dict(r)
+            normalized["platform"] = (
+                str(r.get("source") or r.get("platform") or "web")
+            )
+            results.append(normalized)
+        return {"results": results, "query": query, "count": len(results)}
 
     async def _inspect_url(self, url: str) -> dict[str, Any]:
-        correlation_id = uuid.uuid4().hex
-        await self._bus.publish(
+        captured = await await_bus_reply(
+            self._bus,
             "command.search.inspect",
-            {
-                "url": url,
-                "correlation_id": correlation_id,
-                "source_agent": "ai.tools",
-            },
+            "event.search.inspect_completed",
+            {"url": url},
+            uuid.uuid4().hex,
+            timeout=SEARCH_WAIT_SECONDS,
         )
-        return {"url": url, "title": "", "formats": []}
+        if captured is None:
+            return {"url": url, "title": "", "formats": []}
+        if captured.get("error"):
+            return {
+                "url": url,
+                "title": "",
+                "formats": [],
+                "error": str(captured["error"]),
+            }
+        return {
+            "url": url,
+            "title": str(captured.get("title", "")),
+            "formats": list(captured.get("formats", [])),
+        }
 
     async def _list_downloads(self, status: str = "") -> dict[str, Any]:
         items = list(self._downloads.list_downloads(status or None))
@@ -338,8 +416,12 @@ class ToolRegistry:
         if self._settings_service is None:
             return {"error": "Settings service not available"}
         from atlas_service.domain.settings import SettingsUpdate  # noqa: PLC0415
-        update = SettingsUpdate(**{key: value})
-        self._settings_service.update(update)
+
+        field_names = set(SettingsUpdate.model_fields)
+        changes = {key: value} if key in field_names else {}
+        if not changes:
+            return {"error": f"Unknown setting: {key}"}
+        self._settings_service.update(SettingsUpdate(**changes))  # type: ignore[arg-type]
         return {"status": "updated", "key": key, "value": value}
 
     async def _get_analytics(self, period: str = "day") -> dict[str, Any]:

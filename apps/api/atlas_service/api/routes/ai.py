@@ -23,7 +23,6 @@ import re
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from atlas_ai.llm.provider import LLMStatus
 from atlas_ai.pipeline import AIPipeline
 from atlas_ai.routing.actions import (
     ActionType,
@@ -230,31 +229,60 @@ def ai_router(
         llm = pipeline.llm
         if llm is None:
             return None
-        if llm._status != LLMStatus.READY:
+        try:
+            if not bool(llm.status_info().get("ready")):
+                return None
+        except Exception:
             return None
 
-        tool_system_prompt = tool_registry.build_tool_system_prompt(llm._system_prompt)
-        messages_first: list[dict[str, str]] = [
-            {"role": "system", "content": tool_system_prompt},
-            {"role": "user", "content": message},
-        ]
-        first_response = await llm.chat(messages=messages_first)
+        # Carry the session's prior turns so the model can continue a
+        # slot-filling conversation instead of answering in isolation.
+        prior_messages: list[dict[str, str]] = []
+        try:
+            session = pipeline.sessions.get_or_create(session_id)
+            history = list(session.history)
+        except Exception:
+            history = []
+        for msg in history:
+            role = str(getattr(msg, "role", ""))
+            content = str(getattr(msg, "content", ""))
+            if role in ("user", "assistant") and content:
+                prior_messages.append({"role": role, "content": content})
+        # pipeline.run already appended the current user turn; drop the
+        # duplicate so the message appears exactly once.
+        if prior_messages and prior_messages[-1].get("content") == message:
+            prior_messages = prior_messages[:-1]
 
-        parsed = tool_registry.parse_tool_call(first_response)
-        if parsed is None:
-            return (first_response, None, None)
+        try:
+            tool_system_prompt = tool_registry.build_tool_system_prompt(
+                llm._system_prompt  # noqa: SLF001
+            )
+            messages_first: list[dict[str, str]] = [
+                {"role": "system", "content": tool_system_prompt},
+                *prior_messages,
+                {"role": "user", "content": message},
+            ]
+            first_response = await llm.chat(messages=messages_first)
 
-        tool_name, args = parsed
-        result_dict = await tool_registry.execute(tool_name, args)
+            parsed = tool_registry.parse_tool_call(first_response)
+            if parsed is None:
+                return (first_response, None, None)
 
-        messages_second: list[dict[str, str]] = [
-            {"role": "system", "content": tool_system_prompt},
-            {"role": "user", "content": message},
-            {"role": "assistant", "content": first_response},
-            {"role": "user", "content": f"Tool result: {json.dumps(result_dict)}"},
-        ]
-        natural_reply = await llm.chat(messages=messages_second)
-        return (natural_reply, tool_name, result_dict)
+            tool_name, args = parsed
+            result_dict = await tool_registry.execute(tool_name, args)
+
+            messages_second: list[dict[str, str]] = [
+                {"role": "system", "content": tool_system_prompt},
+                *prior_messages,
+                {"role": "user", "content": message},
+                {"role": "assistant", "content": first_response},
+                {"role": "user", "content": f"Tool result: {json.dumps(result_dict)}"},
+            ]
+            natural_reply = await llm.chat(messages=messages_second)
+            return (natural_reply, tool_name, result_dict)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("tool-calling path failed, falling back: %s", exc)
+            return None
 
     @router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
     async def chat(payload: ChatRequest) -> ChatResponse:
@@ -267,51 +295,16 @@ def ai_router(
         action_type_str = action.action_type.value
         used_llm = result.used_llm
 
-        # --- Tool-calling path (LLM ready + tool_registry wired) ---
+        # --- Card payloads shared by the tool path and the deterministic
+        # --- action handlers below.
         tool_name_out: str | None = None
         tool_result_out: dict | None = None
         search_results_out: list | None = None
         downloads_list_out: list | None = None
         system_status_out: dict | None = None
 
-        if tool_registry is not None:
-            tools_result = await chat_with_tools(
-                payload.session_id, payload.message, pipeline, tool_registry
-            )
-            if tools_result is not None:
-                llm_reply, tool_name_out, tool_result_out = tools_result
-                # Populate card fields based on tool used
-                if tool_name_out == "list_downloads" and tool_result_out:
-                    downloads_list_out = tool_result_out.get("downloads")
-                elif tool_name_out == "get_system_status" and tool_result_out:
-                    system_status_out = tool_result_out
-                elif tool_name_out == "search_media" and tool_result_out:
-                    search_results_out = tool_result_out.get("results")
-                elif tool_name_out == "start_download" and tool_result_out:
-                    download_card = DownloadCardData(
-                        download_id=str(tool_result_out.get("download_id", "")),
-                        filename=str(tool_result_out.get("filename", "")),
-                        engine=None,
-                        priority="normal",
-                    )
-                return ChatResponse(
-                    intent=result.intent,
-                    confidence=result.confidence,
-                    action_type=action_type_str,
-                    reply=llm_reply,
-                    clarification_needed=False,
-                    clarification_question=None,
-                    download_card=download_card,
-                    session_id=payload.session_id,
-                    used_llm=True,
-                    used_fallback=False,
-                    tool_name=tool_name_out,
-                    tool_result=tool_result_out,
-                    search_results=search_results_out,
-                    downloads_list=downloads_list_out,
-                    system_status=system_status_out,
-                )
-
+        # Slot-filling clarifications must keep working whether or not the
+        # local model is ready, so they return before any LLM tool loop.
         if result.clarification_needed:
             return ChatResponse(
                 intent=result.intent,
@@ -350,6 +343,57 @@ def ai_router(
                 reply=action.reply,
             )
             action_type_str = action.action_type.value
+
+        # --- Tool-calling path (LLM ready + tool_registry wired) ---
+        # Engage the LLM tool loop only when the classifier produced no
+        # executable action (UNKNOWN intent or low confidence). Confident
+        # deterministic actions keep flowing through the handlers below so
+        # downloads and queue control never depend on the model emitting
+        # exact <tool_call> JSON.
+        if tool_registry is not None and (
+            action.action_type == ActionType.UNKNOWN
+            or result.confidence < CONFIDENCE_THRESHOLD
+        ):
+            tools_result = await chat_with_tools(
+                payload.session_id, payload.message, pipeline, tool_registry
+            )
+            if tools_result is not None:
+                llm_reply, tool_name_out, tool_result_out = tools_result
+                # Populate card fields based on tool used
+                if tool_name_out == "list_downloads" and tool_result_out:
+                    downloads_list_out = tool_result_out.get("downloads")
+                elif tool_name_out == "get_system_status" and tool_result_out:
+                    system_status_out = tool_result_out
+                elif tool_name_out == "search_media" and tool_result_out:
+                    search_results_out = tool_result_out.get("results")
+                elif tool_name_out == "start_download" and tool_result_out:
+                    download_card = DownloadCardData(
+                        download_id=str(tool_result_out.get("download_id", "")),
+                        filename=str(tool_result_out.get("filename", "")),
+                        engine=(
+                            str(tool_result_out["engine"])
+                            if tool_result_out.get("engine")
+                            else None
+                        ),
+                        priority="normal",
+                    )
+                return ChatResponse(
+                    intent=result.intent,
+                    confidence=result.confidence,
+                    action_type=action_type_str,
+                    reply=llm_reply,
+                    clarification_needed=False,
+                    clarification_question=None,
+                    download_card=download_card,
+                    session_id=payload.session_id,
+                    used_llm=True,
+                    used_fallback=False,
+                    tool_name=tool_name_out,
+                    tool_result=tool_result_out,
+                    search_results=search_results_out,
+                    downloads_list=downloads_list_out,
+                    system_status=system_status_out,
+                )
 
         if result.confidence < CONFIDENCE_THRESHOLD:
             logger.info(
@@ -554,7 +598,14 @@ def ai_router(
                 url = r.get("url", "")
                 if url and url not in seen_urls:
                     seen_urls.add(url)
-                    merged.append(r)
+                    normalized = dict(r)
+                    normalized["platform"] = str(
+                        r.get("source") or r.get("platform") or "web"
+                    )
+                    merged.append(normalized)
+            # Feed the chat SearchResultsCard with the same merged payload
+            # the text reply summarises.
+            search_results_out = merged
 
             if yt_results:
                 card_lines = []
@@ -580,6 +631,11 @@ def ai_router(
 
         elif action.action_type == ActionType.SYSTEM_STATUS:
             reply = _format_status_reply(downloads, "ok")
+            # Also expose the structured payload behind the SystemStatusCard.
+            if tool_registry is not None:
+                system_status_out = await tool_registry.execute(
+                    "get_system_status", {}
+                )
 
         elif action.action_type == ActionType.UNKNOWN:
             if not used_llm:
@@ -599,11 +655,11 @@ def ai_router(
             session_id=payload.session_id,
             used_llm=used_llm,
             used_fallback=result.used_fallback,
-            tool_name=None,
-            tool_result=None,
-            search_results=None,
-            downloads_list=None,
-            system_status=None,
+            tool_name=tool_name_out,
+            tool_result=tool_result_out,
+            search_results=search_results_out,
+            downloads_list=downloads_list_out,
+            system_status=system_status_out,
         )
 
     async def _handle_media_convert(
