@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Sidebar from './Sidebar'
 import AIAgentDrawer from './AIAgentDrawer'
+import AiModelSplash from './AiModelSplash'
 import {
   listAgents,
   getStorageAnalytics,
@@ -34,6 +35,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-shell-bg flex">
+      <AiModelSplash />
       {/* Left sidebar — fixed, 220px */}
       <Sidebar
         agentsCount={agentsCount}
