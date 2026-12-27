@@ -6,6 +6,7 @@ import {
   getBusStats,
   restartAgent,
   getLLMStatus,
+  getTinyLLMStatus,
   ServiceHealth,
   EngineStatus,
   AgentHealthInfo,
@@ -55,6 +56,7 @@ export default function StatusPage() {
   const [agents, setAgents] = useState<AgentHealthInfo[]>([])
   const [busStats, setBusStats] = useState<BusStats | null>(null)
   const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null)
+  const [tinyLlmStatus, setTinyLlmStatus] = useState<LLMStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -94,6 +96,12 @@ export default function StatusPage() {
     try {
       const llm = await getLLMStatus()
       setLlmStatus(llm)
+    } catch {
+      // non-fatal
+    }
+    try {
+      const tiny = await getTinyLLMStatus()
+      setTinyLlmStatus(tiny)
     } catch {
       // non-fatal
     }
@@ -249,6 +257,52 @@ export default function StatusPage() {
             )}
             {llmStatus.groq_available && (
               <p className="text-xs mt-2" style={{ color: '#34d399' }}>Groq cloud inference available</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TINY AI MODEL section (Tier 2: Qwen2.5-0.5B) */}
+      {tinyLlmStatus && (
+        <div className="mb-6">
+          <h2 className="text-xs font-semibold tracking-widest mb-3" style={{ color: '#6d6d8a' }}>
+            TINY AI MODEL
+          </h2>
+          <div className="rounded-xl border p-5" style={{ backgroundColor: '#13131f', borderColor: '#1e1b4b', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+            <div className="flex items-center gap-3 mb-2">
+              <LLMStatusBadge status={tinyLlmStatus.status} />
+              {tinyLlmStatus.model && (
+                <span className="text-sm" style={{ color: '#a5b4fc', fontFamily: '"JetBrains Mono", monospace', fontSize: 12 }}>
+                  {tinyLlmStatus.model}
+                </span>
+              )}
+            </div>
+            <p className="text-xs" style={{ color: '#6d6d8a' }}>
+              Handles quick commands the intent classifier misses (~400 MB local model).
+            </p>
+            {tinyLlmStatus.status === 'downloading' && (
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs" style={{ color: '#6d6d8a' }}>Downloading tiny model…</span>
+                  <span className="text-xs" style={{ color: '#fbbf24', fontFamily: '"JetBrains Mono", monospace' }}>
+                    {tinyLlmStatus.download_progress.toFixed(0)}%
+                  </span>
+                </div>
+                <div style={{ width: '100%', height: 4, borderRadius: 2, backgroundColor: '#1e1b4b', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      height: '100%',
+                      borderRadius: 2,
+                      background: 'linear-gradient(90deg,#f59e0b,#fbbf24)',
+                      width: `${Math.min(100, tinyLlmStatus.download_progress)}%`,
+                      transition: 'width 0.4s ease-out',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+            {tinyLlmStatus.status === 'error' && tinyLlmStatus.error && (
+              <p className="text-xs mt-2" style={{ color: '#f87171' }}>{tinyLlmStatus.error}</p>
             )}
           </div>
         </div>

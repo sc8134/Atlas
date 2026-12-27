@@ -46,6 +46,9 @@ export interface ChatResponse {
   clarification_question: string | null
   download_card: DownloadCard | null
   session_id: string
+  used_llm?: boolean
+  used_fallback?: boolean
+  ai_tier?: string
   tool_name?: string | null
   tool_result?: Record<string, unknown> | null
   search_results?: SearchResultItem[] | null
@@ -102,10 +105,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export function sendChatMessage(sessionId: string, message: string): Promise<ChatResponse> {
+export function sendChatMessage(
+  sessionId: string,
+  message: string,
+  context: 'drawer' | 'command' = 'command',
+): Promise<ChatResponse> {
   return request<ChatResponse>('/api/v1/ai/chat', {
     method: 'POST',
-    body: JSON.stringify({ session_id: sessionId, message }),
+    body: JSON.stringify({ session_id: sessionId, message, context }),
   })
 }
 

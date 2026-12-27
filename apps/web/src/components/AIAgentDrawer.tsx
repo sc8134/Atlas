@@ -446,7 +446,7 @@ export default function AIAgentDrawer({ onViewDownloads }: AIAgentDrawerProps) {
     setLoading(true)
 
     try {
-      const response = await sendChatMessage(sessionId.current, trimmed)
+      const response = await sendChatMessage(sessionId.current, trimmed, 'drawer')
       const reply =
         response.clarification_needed && response.clarification_question
           ? response.clarification_question

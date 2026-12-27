@@ -49,6 +49,8 @@ function setupMocks(settings: Settings = baseSettings) {
         enable_llm: true,
         enable_media_agent: true,
         enable_verification_agent: true,
+        enable_cloud_ai: true,
+        groq_key_available: false,
         max_concurrent_downloads: 3,
         max_concurrent_conversions: 2,
         low_spec_mode: false,
@@ -163,5 +165,35 @@ describe('SettingsPage', () => {
 
     fireEvent.click(screen.getByText('Reset to default'))
     expect(input.value).toBe('C:\\Users\\user\\Downloads')
+  })
+
+  it('renders the cloud AI toggle with the Groq key hint', async () => {
+    setupMocks()
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+    expect(
+      screen.getByText('Use cloud AI for complex queries (requires Groq API key)'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Groq API key not set — set ATLAS_GROQ_API_KEY to enable/i),
+    ).toBeInTheDocument()
+  })
+
+  it('patches enable_cloud_ai when the cloud AI toggle is switched off', async () => {
+    setupMocks()
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[checkboxes.length - 1])
+
+    await waitFor(() => {
+      const patchCall = mockFetch.mock.calls.find(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+      )
+      expect(patchCall).toBeDefined()
+      const init = patchCall?.[1] as RequestInit
+      expect(JSON.parse(String(init.body))).toMatchObject({ enable_cloud_ai: false })
+    })
   })
 })

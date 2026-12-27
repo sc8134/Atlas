@@ -12,6 +12,8 @@ interface FeatureFlags {
   enable_llm: boolean
   enable_media_agent: boolean
   enable_verification_agent: boolean
+  enable_cloud_ai: boolean
+  groq_key_available: boolean
   max_concurrent_downloads: number
   max_concurrent_conversions: number
   low_spec_mode: boolean
@@ -397,6 +399,20 @@ export default function SettingsPage() {
                     await patchFeatureFlag({ enable_verification_agent: val })
                   }}
                   label="Checksum and format verification after every download"
+                />
+              </Field>
+              <Field label="Use cloud AI for complex queries (requires Groq API key)">
+                <Toggle
+                  checked={flags.enable_cloud_ai}
+                  onChange={async (val) => {
+                    setFlags({ ...flags, enable_cloud_ai: val })
+                    await patchFeatureFlag({ enable_cloud_ai: val })
+                  }}
+                  label={
+                    flags.groq_key_available
+                      ? 'Escalate hard queries to Groq (Llama 3.3 70B) after the local tiny model'
+                      : 'Groq API key not set — set ATLAS_GROQ_API_KEY to enable cloud escalation'
+                  }
                 />
               </Field>
             </>

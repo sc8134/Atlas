@@ -374,6 +374,10 @@ export function getLLMStatus(): Promise<LLMStatus> {
   return request<LLMStatus>('/api/v1/ai/llm/status')
 }
 
+export function getTinyLLMStatus(): Promise<LLMStatus> {
+  return request<LLMStatus>('/api/v1/ai/tiny/status')
+}
+
 export function initLLM(): Promise<{ status: string; message: string }> {
   return request<{ status: string; message: string }>('/api/v1/ai/llm/init', { method: 'POST' })
 }

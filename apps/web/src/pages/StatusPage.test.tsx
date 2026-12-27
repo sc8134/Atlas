@@ -22,6 +22,14 @@ vi.mock('../api/client', () => ({
     error: null,
     groq_available: false,
   }),
+  getTinyLLMStatus: vi.fn().mockResolvedValue({
+    status: 'ready',
+    model: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
+    ready: true,
+    download_progress: 0,
+    error: null,
+    groq_available: false,
+  }),
   restartAgent: vi.fn(),
   AtlasApiError: class AtlasApiError extends Error {
     status: number
@@ -57,6 +65,44 @@ describe('StatusPage', () => {
     expect(screen.getByText('ok')).toBeInTheDocument()
     expect(screen.getByText('0.1.0')).toBeInTheDocument()
     expect(screen.getByText('1h 1m 5s')).toBeInTheDocument()
+  })
+
+  it('shows the tiny AI model card with the Qwen model name', async () => {
+    mockFetchHealth.mockResolvedValue({
+      status: 'ok',
+      service: 'atlas-service',
+      version: '0.1.0',
+      uptime_seconds: 10,
+    })
+    render(<StatusPage />)
+    await waitFor(() => expect(screen.queryByText('Loading service status…')).not.toBeInTheDocument())
+    expect(screen.getByText('TINY AI MODEL')).toBeInTheDocument()
+    expect(screen.getByText('qwen2.5-0.5b-instruct-q4_k_m.gguf')).toBeInTheDocument()
+    expect(screen.getAllByText('Ready').length).toBeGreaterThanOrEqual(1)
+    expect(
+      screen.getByText(/Handles quick commands the intent classifier misses/i),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the tiny model as installing while it downloads', async () => {
+    const { getTinyLLMStatus } = await import('../api/client')
+    vi.mocked(getTinyLLMStatus).mockResolvedValueOnce({
+      status: 'downloading',
+      model: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
+      ready: false,
+      download_progress: 42,
+      error: null,
+      groq_available: false,
+    })
+    mockFetchHealth.mockResolvedValue({
+      status: 'ok',
+      service: 'atlas-service',
+      version: '0.1.0',
+      uptime_seconds: 10,
+    })
+    render(<StatusPage />)
+    await waitFor(() => expect(screen.getByText('Installing…')).toBeInTheDocument())
+    expect(screen.getByText('42%')).toBeInTheDocument()
   })
 
   it('shows an error message when the fetch fails', async () => {
