@@ -25,6 +25,9 @@
 #   - Node 18+ and npm
 #   - NSIS 3.x installed at default location
 #   - vendor\aria2\aria2c.exe present
+#   - Optional: installer\plugins\x86-unicode\InetC.dll enables the
+#     install-time AI model download page (see installer\README.md). Without
+#     it the installer still builds; models download lazily on first AI use.
 #   - Windows SDK signtool.exe on PATH (or at default SDK location) for signing
 
 $ErrorActionPreference = "Stop"
@@ -133,7 +136,24 @@ if (-not (Test-Path $makensis)) {
 
 New-Item -ItemType Directory -Force -Path "$root\installer" | Out-Null
 
-& $makensis /V2 "$root\installer\atlas-setup.nsi"
+# Optional INetC plugin (install-time AI model download page). When the repo
+# bundles the plugin but NSIS does not have it, try to copy it into the NSIS
+# plugins folder; if that fails (e.g. no admin rights), pass the repo plugin
+# directory to makensis via /DATLAS_PLUGIN_DIR so the page is still built.
+$nsisPluginsDir = "C:\Program Files (x86)\NSIS\Plugins\x86-unicode"
+$repoInetC      = "$root\installer\plugins\x86-unicode\InetC.dll"
+$makensisArgs   = @("/V2")
+if ((Test-Path $repoInetC) -and -not (Test-Path "$nsisPluginsDir\InetC.dll")) {
+    New-Item -ItemType Directory -Force -Path $nsisPluginsDir | Out-Null
+    try {
+        Copy-Item $repoInetC $nsisPluginsDir -Force
+        Write-Host "      Bundled InetC plugin copied into NSIS." -ForegroundColor Green
+    } catch {
+        Write-Warning "Could not copy InetC.dll into NSIS ($($_.Exception.Message)); passing plugin dir to makensis instead."
+        $makensisArgs += "/DATLAS_PLUGIN_DIR=$root\installer\plugins"
+    }
+}
+& $makensis @makensisArgs "$root\installer\atlas-setup.nsi"
 if ($LASTEXITCODE -ne 0) { throw "NSIS compilation failed" }
 
 $setupPath = "$root\installer\Atlas-Setup.exe"
