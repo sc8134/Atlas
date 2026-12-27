@@ -289,32 +289,61 @@ class AIPipeline:
 
             # Tier 2: the tiny Qwen model answers phrasing the classifier
             # missed. Groq (Tier 3) escalation happens in the API layer.
-            if self._tiny is not None:
-                tiny_is_live = (
-                    getattr(self._tiny, "_status", None) == LLMStatus.READY
-                )
+            # Tier 2 counts only when the tiny model is actually ready; while
+            # it downloads or sits in ERROR the ready primary model answers
+            # instead, so unknown phrasing never degrades to the canned list
+            # for the whole download window.
+            tiny_is_live = (
+                self._tiny is not None
+                and getattr(self._tiny, "_status", None) == LLMStatus.READY
+            )
+            if self._tiny is not None and tiny_is_live:
                 try:
                     llm_messages = _llm_history(session, message)
                     llm_reply = await self._tiny.chat(llm_messages)
                     reply = llm_reply
-                    if tiny_is_live:
-                        used_llm = True
-                        ai_tier = "tier2_tiny"
-                    else:
-                        used_fallback = True
-                        ai_tier = "tier2_tiny_unavailable"
-                        if self._training_logger:
-                            self._training_logger.record(
-                                user_message=message,
-                                intent=intent,
-                                reply=fallback_reply,
-                                confidence=confidence,
-                                source="fallback_tiny_unavailable",
-                            )
+                    used_llm = True
+                    ai_tier = "tier2_tiny"
                     logger.info(
                         "ai tier2=tiny session=%s ready=%s message=%r",
                         session_id,
                         tiny_is_live,
+                        message,
+                    )
+                except Exception as exc:
+                    logger.warning("tiny LLM call failed, using dataset fallback: %s", exc)
+                    reply = fallback_reply
+                    used_fallback = True
+                    ai_tier = "tier2_tiny_error"
+                    if self._training_logger:
+                        self._training_logger.record(
+                            user_message=message,
+                            intent=intent,
+                            reply=fallback_reply,
+                            confidence=confidence,
+                            source="fallback_tiny_error",
+                        )
+            elif self._tiny is not None and self._llm is None:
+                # No tiny model ready and no primary model either: surface the
+                # tiny provider's live status reply (this also kicks off the
+                # first download) instead of a silent canned fallback.
+                try:
+                    llm_messages = _llm_history(session, message)
+                    llm_reply = await self._tiny.chat(llm_messages)
+                    reply = llm_reply
+                    used_fallback = True
+                    ai_tier = "tier2_tiny_unavailable"
+                    if self._training_logger:
+                        self._training_logger.record(
+                            user_message=message,
+                            intent=intent,
+                            reply=fallback_reply,
+                            confidence=confidence,
+                            source="fallback_tiny_unavailable",
+                        )
+                    logger.info(
+                        "ai tier2=tiny unavailable session=%s message=%r",
+                        session_id,
                         message,
                     )
                 except Exception as exc:

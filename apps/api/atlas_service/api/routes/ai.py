@@ -83,6 +83,13 @@ UNKNOWN_REPLY = (
     + "\n".join(f"  {item}" for item in LOW_CONF_ACTIONS_LIST)
 )
 
+# Replied when Groq was selected (or escalated to) but the cloud hop itself
+# failed, so the opt-in Tier 3 path stays diagnosable from the response.
+TIER3_ERROR_REPLY = (
+    "Cloud AI (Groq, Tier 3) failed for this request, so Atlas is answering "
+    "locally. Check the Groq API key and network, then try again."
+)
+
 CONFIRM_DOWNLOAD_REPLY = (
     "I found the link but want to be sure before I start: "
     "should I download {url} now?"
@@ -389,11 +396,22 @@ def ai_router(
         if cloud_available and groq_provider is not None and _looks_complex(message):
             logger.info("ai tier3=groq (complex query) message=%r", message)
             return groq_provider, "tier3_groq"
+        # Tier 2 only counts when the tiny model is actually ready: while it
+        # downloads (or after a load failure) the ready primary model answers
+        # instead of degrading unknown phrasing to the canned fallback list.
+        tiny_ready = False
         if pipeline.tiny_llm is not None:
+            try:
+                tiny_ready = bool(pipeline.tiny_llm.status_info().get("ready"))
+            except Exception:
+                tiny_ready = False
+        if pipeline.tiny_llm is not None and tiny_ready:
             logger.info("ai tier2=tiny selected message=%r", message)
             return pipeline.tiny_llm, "tier2_tiny"
+        if pipeline.tiny_llm is not None:
+            logger.info("ai tier2=tiny skipped (not ready) message=%r", message)
         if cloud_available and groq_provider is not None:
-            logger.info("ai tier3=groq (no tiny model) message=%r", message)
+            logger.info("ai tier3=groq (tiny tier unavailable) message=%r", message)
             return groq_provider, "tier3_groq"
         if pipeline.llm is not None:
             return pipeline.llm, "llm"
@@ -507,6 +525,13 @@ def ai_router(
                     logger.info("ai tier3=groq escalated from tier2 message=%r", payload.message)
                     tools_result = groq_result
                     tier = "tier3_groq"
+                else:
+                    # The Groq escalation itself failed; record that in the
+                    # tier label so the attempted cloud hop is diagnosable.
+                    logger.warning(
+                        "ai tier3=groq escalation failed message=%r", payload.message
+                    )
+                    tier = "tier3_groq_error"
             if tools_result is not None:
                 llm_reply, tool_name_out, tool_result_out = tools_result
                 # Populate card fields based on tool used
@@ -545,6 +570,12 @@ def ai_router(
                     downloads_list=downloads_list_out,
                     system_status=system_status_out,
                 )
+            if tools_result is None and tier == "tier3_groq":
+                # Tier 3 was chosen but the Groq hop failed (chat error or
+                # unavailable adapter) -- surface that instead of silently
+                # degrading to the canned fallback reply.
+                logger.warning("ai tier3=groq request failed message=%r", payload.message)
+                tier = "tier3_groq_error"
 
         if result.confidence < CONFIDENCE_THRESHOLD:
             logger.info(
@@ -557,8 +588,11 @@ def ai_router(
             # A ready local LLM answer still beats the canned action list; only
             # the dataset fallback reply is replaced in that situation.
             if not used_llm:
-                reply = UNKNOWN_REPLY
-                action_type_str = ActionType.UNKNOWN.value
+                if tier == "tier3_groq_error":
+                    reply = TIER3_ERROR_REPLY
+                else:
+                    reply = UNKNOWN_REPLY
+                    action_type_str = ActionType.UNKNOWN.value
             return ChatResponse(
                 intent=result.intent,
                 confidence=result.confidence,
@@ -570,7 +604,7 @@ def ai_router(
                 session_id=payload.session_id,
                 used_llm=used_llm,
                 used_fallback=result.used_fallback,
-                ai_tier=result.ai_tier,
+                ai_tier=tier if tier == "tier3_groq_error" else result.ai_tier,
             )
 
         if action.action_type == ActionType.START_DOWNLOAD:

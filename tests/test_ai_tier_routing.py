@@ -60,6 +60,16 @@ class _StubGroqLLM:
     ) -> str:
         self.calls.append({"messages": messages, "api_key": api_key})
         return self.reply
+class _FailingGroqLLM(_StubGroqLLM):
+    """Primary-provider stand-in whose Groq chat always raises."""
+    async def groq_chat(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 512,
+        temperature: float = 0.7,
+        api_key: str | None = None,
+    ) -> str:
+        raise RuntimeError("groq endpoint down")
 class _StubTier3Pipeline:
     """Minimal pipeline surface the chat route needs for Tier 3 routing."""
     def __init__(self, llm: Any, tiny: Any) -> None:
@@ -98,6 +108,40 @@ class _StubRouteTiny:
     ) -> str:
         self.calls += 1
         return self._reply
+class _StubRouteTinyNotReady:
+    """Tier 2 stand-in that is still downloading, never answering."""
+    _system_prompt = "tiny system prompt"
+    def __init__(self) -> None:
+        self.calls = 0
+    def status_info(self) -> dict[str, object]:
+        return {"ready": False, "status": "downloading"}
+    async def chat(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 512,
+        temperature: float = 0.7,
+    ) -> str:
+        self.calls += 1
+        return (
+            "Still downloading the tiny AI model (10% complete). "
+            "Please try again shortly."
+        )
+class _StubRoutePrimary:
+    """Ready primary-provider stand-in for route-level fallback tests."""
+    _system_prompt = "primary system prompt"
+    def __init__(self, reply: str) -> None:
+        self._reply = reply
+        self.calls = 0
+    def status_info(self) -> dict[str, object]:
+        return {"ready": True, "status": "ready"}
+    async def chat(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 512,
+        temperature: float = 0.7,
+    ) -> str:
+        self.calls += 1
+        return self._reply
 class _StubToolRegistry:
     """Tool registry that never parses a tool call out of the reply."""
     def build_tool_system_prompt(self, base_prompt: str) -> str:
@@ -107,13 +151,14 @@ class _StubToolRegistry:
 def _make_pipeline(
     tmp_path: Path,
     tiny: _StubTiny | None,
+    llm: _StubTiny | None = None,
 ) -> AIPipeline:
     return AIPipeline(
         classifier=IntentClassifier.load(MODEL_PATH),
         session_store=SessionStore(),
         knowledge=KnowledgeStore(),
         long_term_memory=LongTermMemory(tmp_path / "prefs.db"),
-        llm_provider=None,
+        llm_provider=llm,
         tiny_provider=tiny,  # type: ignore[arg-type]
         training_log_path=tmp_path / "training.jsonl",
     )
@@ -124,17 +169,19 @@ def _service_settings(tmp_path: Path, **kwargs: Any) -> ServiceSettings:
         enable_tray=False,
         **kwargs,
     )
-def _tier3_client(
+def _route_client(
     tmp_path: Path,
-    tiny: Any,
-    groq_reply: str = "groq tier3 answer",
-) -> tuple[TestClient, _StubGroqLLM]:
-    """Standalone app whose chat route runs with key + toggle configured."""
+    pipeline: Any,
+    *,
+    groq_api_key: str | None = "gsk_test",
+    enable_cloud_ai: bool = True,
+) -> TestClient:
+    """Standalone app wiring the chat route around a stub pipeline."""
     settings = _service_settings(
-        tmp_path, groq_api_key="gsk_test", enable_cloud_ai=True
+        tmp_path,
+        groq_api_key=groq_api_key,
+        enable_cloud_ai=enable_cloud_ai,
     )
-    llm = _StubGroqLLM(groq_reply)
-    pipeline = _StubTier3Pipeline(llm, tiny)
     app = FastAPI()
     app.include_router(
         ai_router(
@@ -145,7 +192,16 @@ def _tier3_client(
             service_settings=settings,
         )
     )
-    return TestClient(app), llm
+    return TestClient(app)
+def _tier3_client(
+    tmp_path: Path,
+    tiny: Any,
+    groq_reply: str = "groq tier3 answer",
+) -> tuple[TestClient, _StubGroqLLM]:
+    """Standalone app whose chat route runs with key + toggle configured."""
+    llm = _StubGroqLLM(groq_reply)
+    pipeline = _StubTier3Pipeline(llm, tiny)
+    return _route_client(tmp_path, pipeline), llm
 def _training_sources(path: Path) -> list[str]:
     if not path.is_file():
         return []
@@ -237,6 +293,27 @@ async def test_tier2_unavailable_tiny_logs_training_sample(tmp_path: Path) -> No
     assert result.used_fallback is True
     assert "fallback_tiny_unavailable" in _training_sources(tmp_path / "training.jsonl")
 @pytest.mark.asyncio
+async def test_tier2_not_ready_tiny_falls_back_to_ready_primary(
+    tmp_path: Path,
+) -> None:
+    tiny = _StubTiny(
+        LLMStatus.DOWNLOADING,
+        "Still downloading the tiny AI model (10% complete). "
+        "Please try again shortly.",
+    )
+    primary = _StubTiny(LLMStatus.READY, "Atlas primary answer.")
+    pipeline = _make_pipeline(tmp_path, tiny, llm=primary)
+    result = await pipeline.run(
+        "tier-routing-primary",
+        "xyzzy plugh twisty little passages",
+        prefer_tiny_routing=True,
+    )
+    assert result.ai_tier == "llm"
+    assert result.used_llm is True
+    assert result.reply == "Atlas primary answer."
+    assert tiny.calls == 0
+    assert primary.calls == 1
+@pytest.mark.asyncio
 async def test_drawer_mode_keeps_full_llm_primary_semantics(tmp_path: Path) -> None:
     tiny = _StubTiny(LLMStatus.READY, "tiny reply")
     pipeline = _make_pipeline(tmp_path, tiny)
@@ -287,7 +364,15 @@ def test_chat_unknown_intent_routes_to_tiny_tier2(
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["ai_tier"].startswith("tier2_tiny")
+    # The tiny model is not ready in tests, so the envelope records whichever
+    # tier actually served the message: the tiny model when ready, otherwise
+    # the primary model path it falls back to.
+    assert body["ai_tier"] in {
+        "tier2_tiny",
+        "tier2_tiny_unavailable",
+        "llm",
+        "llm_unavailable",
+    }
     assert body["reply"]
 def test_chat_drawer_context_keeps_full_model_path(
     client: object,
@@ -364,6 +449,45 @@ def test_chat_tier2_uncertain_reply_escalates_to_tier3_groq(
     assert body["ai_tier"] == "tier3_groq"
     assert body["reply"] == "groq tier3 answer"
     assert groq_llm.calls
+def test_chat_not_ready_tiny_answers_with_ready_primary_model(
+    tmp_path: Path,
+) -> None:
+    """A not-ready tiny model must not bypass the ready primary model."""
+    tiny = _StubRouteTinyNotReady()
+    primary = _StubRoutePrimary("primary phi-4 answer")
+    client_with_stubs = _route_client(
+        tmp_path,
+        _StubTier3Pipeline(primary, tiny),
+        enable_cloud_ai=False,
+    )
+    response = client_with_stubs.post(
+        "/ai/chat",
+        json={
+            "session_id": "tier2-primary-fallback",
+            "message": "xyzzy plugh twisty little passages",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ai_tier"] == "llm"
+    assert body["reply"] == "primary phi-4 answer"
+    assert tiny.calls == 0
+    assert primary.calls == 1
+def test_chat_tier3_groq_failure_is_surfaced_in_the_response(
+    tmp_path: Path,
+) -> None:
+    """A Groq error reports tier3_groq_error instead of a canned reply."""
+    llm = _FailingGroqLLM("groq tier3 answer")
+    client_with_stubs = _route_client(tmp_path, _StubTier3Pipeline(llm, None))
+    complex_message = " ".join(["word"] * 40)
+    response = client_with_stubs.post(
+        "/ai/chat",
+        json={"session_id": "tier3-error", "message": complex_message},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ai_tier"] == "tier3_groq_error"
+    assert "Cloud AI" in body["reply"]
 def test_tiny_status_endpoint_reports_qwen_model(
     client: object,
     authorized_headers: dict[str, str],
@@ -401,3 +525,13 @@ def test_settings_features_expose_cloud_ai_toggle(
     persisted = client.get("/api/v1/settings", headers=authorized_headers)
     assert persisted.status_code == 200
     assert persisted.json()["enable_cloud_ai"] is True
+    # PUT must apply the persisted toggle to the running process just like
+    # PATCH, so the flag flips without a service restart.
+    put = client.put(
+        "/api/v1/settings",
+        headers=authorized_headers,
+        json={"enable_cloud_ai": False},
+    )
+    assert put.status_code == 200
+    after_put = client.get("/api/v1/settings/features", headers=authorized_headers)
+    assert after_put.json()["enable_cloud_ai"] is False

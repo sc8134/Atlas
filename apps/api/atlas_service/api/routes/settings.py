@@ -69,6 +69,14 @@ def settings_router(
     @router.put("", response_model=SettingsResponse)
     async def update_settings(payload: SettingsUpdateRequest) -> SettingsResponse:
         updated = settings_service.update(settings_update_from_request(payload))
+        # PUT must apply the persisted cloud-AI toggle to the running process
+        # just like PATCH does, so the flag takes effect without a restart.
+        if service_settings is not None:
+            object.__setattr__(
+                service_settings,
+                "enable_cloud_ai",
+                updated.enable_cloud_ai,
+            )
         return settings_response(updated, engines.names())
 
     @router.patch("", response_model=SettingsResponse)
