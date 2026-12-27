@@ -7,10 +7,11 @@
 ; Build with:  makensis installer\atlas-setup.nsi
 ; Output:      installer\Atlas-Setup.exe
 ;
-; The optional download page uses the INetC plugin. When the plugin is not
-; available (not bundled in installer\plugins\ and not installed into NSIS),
-; the installer still builds; it just omits the download page and keeps the
-; lazy first-use download. See installer\README.md.
+; The optional download page uses the INetC plugin, which is vendored at
+; installer\plugins\x86-unicode\InetC.dll. scripts\build-installer.ps1 copies
+; it into NSIS (or passes the plugin dir to makensis) and fails the release
+; build when the plugin is missing, so a stock build machine cannot silently
+; emit an installer without the download page. See installer\README.md.
 
 Unicode True
 
@@ -23,10 +24,15 @@ Unicode True
 !define MODELS_DIR    "$LOCALAPPDATA\AtlasAI\models"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AtlasAI"
 
-; Model download details -- paths and filenames must match the runtime
-; providers exactly (packages/ai-core/atlas_ai/llm/provider.py and
-; tiny_provider.py), so a model fetched here is picked up without another
-; download on first use.
+; Model download details.
+; CANONICAL SOURCE: apps/api/atlas_service/container.py wires both providers
+; with models_dir = settings.data_directory / "models" (ATLAS_DATA_DIRECTORY,
+; default %LOCALAPPDATA%\AtlasAI) -- that wiring is what makes the destination
+; below agree with the running app. The URLs and filenames mirror
+; packages/ai-core/atlas_ai/llm/provider.py (MODEL_FILENAME/MODEL_DOWNLOAD_URL)
+; and tiny_provider.py (TINY_MODEL_FILENAME/TINY_MODEL_DOWNLOAD_URL). Keep the
+; defines below in sync with those Python constants; nothing else enforces the
+; match, and a drift makes the installer download a model the app never finds.
 !define MODEL_URL     "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/main/microsoft_Phi-4-mini-instruct-Q4_K_S.gguf"
 !define MODEL_FILE    "phi-4-mini-q4_k_s.gguf"
 !define TINY_MODEL_URL "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
@@ -38,9 +44,13 @@ Unicode True
 !ifdef ATLAS_PLUGIN_DIR
     !addplugindir "${ATLAS_PLUGIN_DIR}\x86-unicode"
     !define ATLAS_INETC
+    !echo "ATLAS: INetC found (repo-bundled) -- optional model download page will be compiled."
 !else
     !if /FileExists "${NSISDIR}\Plugins\x86-unicode\InetC.dll"
         !define ATLAS_INETC
+        !echo "ATLAS: INetC found (NSIS-installed) -- optional model download page will be compiled."
+    !else
+        !warning "INetC plugin not found; building WITHOUT the optional model download page. Restore installer\plugins\x86-unicode\InetC.dll or install the plugin into NSIS; scripts\build-installer.ps1 fails the build in this state."
     !endif
 !endif
 
@@ -92,6 +102,43 @@ Var ModelRadioBig
 Var ModelRadioSmall
 Var ModelRadioSkip
 
+; Data directory targets under the INSTALLING user's profile. When a standard
+; user elevates with a different admin account, the elevated installer process
+; sees that admin's $LOCALAPPDATA, while the unelevated app later reads its own
+; profile; ResolveUserModelDirs rewrites these to the console-session user's
+; profile when the lookup succeeds. Defaults keep same-account elevation
+; pointing at %LOCALAPPDATA%.
+Var AtlasUserRoot
+Var AtlasUserModels
+
+Function ResolveUserModelDirs
+    nsExec::ExecToStack 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$u=(Get-CimInstance Win32_ComputerSystem).UserName; if(-not $$u){exit 3}; $$sid=([Security.Principal.NTAccount]$$u).Translate([Security.Principal.SecurityIdentifier]).Value; $$m=Get-CimInstance Win32_UserProfile|Where-Object{$$_.SID -eq $$sid}|Select-Object -First 1; if($$m){$$m.LocalPath}else{exit 3}"'
+    Pop $0
+    Pop $1
+    ${If} $0 == 0
+    ${AndIf} $1 != ""
+        ; Strip the trailing CR/LF that nsExec appends to stack output.
+trim_profile:
+        StrCpy $2 "$1" 1 -1
+        ${If} $2 == "$\r"
+        ${OrIf} $2 == "$\n"
+            StrCpy $1 "$1" -1
+            Goto trim_profile
+        ${EndIf}
+        ${If} $1 != ""
+        ${AndIf} ${FileExists} "$1"
+            StrCpy $AtlasUserRoot   "$1\AppData\Local\AtlasAI"
+            StrCpy $AtlasUserModels "$AtlasUserRoot\models"
+        ${EndIf}
+    ${EndIf}
+FunctionEnd
+
+Function .onInit
+    StrCpy $AtlasUserRoot   "${DATA_DIR}"
+    StrCpy $AtlasUserModels "${MODELS_DIR}"
+    Call ResolveUserModelDirs
+FunctionEnd
+
 Function ModelDownloadCreate
     !insertmacro MUI_HEADER_TEXT \
         "Download AI Model (optional)" \
@@ -103,7 +150,7 @@ Function ModelDownloadCreate
         Abort
     ${EndIf}
 
-    ${NSD_CreateLabel} 0 0 100% 40u "Atlas can download its local AI model now, so AI replies work the moment you first open the drawer. Both options are optional: if you skip, Atlas downloads the model automatically the first time you use AI."
+    ${NSD_CreateLabel} 0 0 100% 40u "Atlas can download its local AI model now, so AI replies work the moment you first open the drawer. If a download fails or is cancelled, Atlas resumes it automatically (from where it stopped) the first time you use AI."
     Pop $0
 
     ${NSD_CreateRadioButton} 0 48u 100% 12u "Download now (2.3 GB, requires internet)"
@@ -127,28 +174,32 @@ FunctionEnd
 Function DownloadPhiModel
     DetailPrint "Downloading Phi-4 Mini AI model (~2.3 GB)..."
     SetDetailsPrint both
+    CreateDirectory "$AtlasUserRoot"
+    CreateDirectory "$AtlasUserModels"
 retry_phi:
-    INetC::get "${MODEL_URL}" "${MODELS_DIR}\${MODEL_FILE}"
+    INetC::get "${MODEL_URL}" "$AtlasUserModels\${MODEL_FILE}"
     Pop $0
     ${If} $0 == "OK"
         DetailPrint "Phi-4 Mini AI model downloaded."
         Return
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The AI model download failed ($0).$\r$\nAtlas will download it automatically the first time you use AI.$\r$\n$\r$\nRetry the download now?" IDRETRY retry_phi
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The AI model download failed ($0).$\r$\nAtlas will finish the download automatically the first time you use AI, resuming from where this attempt stopped.$\r$\n$\r$\nRetry the download now?" IDRETRY retry_phi
     Return
 FunctionEnd
 
 Function DownloadTinyModel
     DetailPrint "Downloading small AI model (~400 MB)..."
     SetDetailsPrint both
+    CreateDirectory "$AtlasUserRoot"
+    CreateDirectory "$AtlasUserModels"
 retry_tiny:
-    INetC::get "${TINY_MODEL_URL}" "${MODELS_DIR}\${TINY_MODEL_FILE}"
+    INetC::get "${TINY_MODEL_URL}" "$AtlasUserModels\${TINY_MODEL_FILE}"
     Pop $0
     ${If} $0 == "OK"
         DetailPrint "Small AI model downloaded."
         Return
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The small AI model download failed ($0).$\r$\nAtlas will download it automatically the first time you use AI.$\r$\n$\r$\nRetry the download now?" IDRETRY retry_tiny
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "The small AI model download failed ($0).$\r$\nAtlas will finish the download automatically the first time you use AI, resuming from where this attempt stopped.$\r$\n$\r$\nRetry the download now?" IDRETRY retry_tiny
     Return
 FunctionEnd
 
@@ -177,9 +228,17 @@ Section "Atlas AI (required)" SecMain
     ; Copy aria2c for background downloads
     File "..\vendor\aria2\aria2c.exe"
 
-    ; Create data directories
+    ; Create data directories under the installing user's profile (see
+    ; ResolveUserModelDirs), so the model files land where the unelevated
+    ; app reads them even when elevation switched accounts. Plugin-less
+    ; builds have no profile resolution and use %LOCALAPPDATA% directly.
+!ifdef ATLAS_INETC
+    CreateDirectory "$AtlasUserRoot"
+    CreateDirectory "$AtlasUserModels"
+!else
     CreateDirectory "${DATA_DIR}"
     CreateDirectory "${MODELS_DIR}"
+!endif
 
     ; Start Menu shortcut
     CreateDirectory "$SMPROGRAMS\Atlas AI"
@@ -213,8 +272,9 @@ Section "Atlas AI (required)" SecMain
     ; the first time the user opens the AI drawer; startup only loads an
     ; already-present model file. When the INetC plugin is available, the
     ; optional download page after this section offers an install-time
-    ; download into ${MODELS_DIR} with a real progress bar, so the app finds
-    ; the model on first launch and never re-downloads it.
+    ; download into $AtlasUserModels (the installing user's models dir) with
+    ; a real progress bar, so the app finds the model on first launch and
+    ; never re-downloads it.
     DetailPrint "AI model downloads when the AI drawer is first opened (optional install-time download page offered)."
 SectionEnd
 
@@ -243,8 +303,8 @@ Section "Uninstall"
     ; Remove registry entries
     DeleteRegKey HKLM "${UNINSTALL_KEY}"
 
-    ; NOTE: User data ($LOCALAPPDATA\AtlasAI) is intentionally kept
-    ; so downloads and settings survive a reinstall.
+    ; NOTE: User data (the installing user's %LOCALAPPDATA%\AtlasAI) is
+    ; intentionally kept so downloads and settings survive a reinstall.
     ; The uninstaller does NOT delete the AI model or database.
 
 SectionEnd

@@ -25,9 +25,10 @@
 #   - Node 18+ and npm
 #   - NSIS 3.x installed at default location
 #   - vendor\aria2\aria2c.exe present
-#   - Optional: installer\plugins\x86-unicode\InetC.dll enables the
-#     install-time AI model download page (see installer\README.md). Without
-#     it the installer still builds; models download lazily on first AI use.
+#   - installer\plugins\x86-unicode\InetC.dll present (vendored): enables the
+#     install-time AI model download page. The build FAILS when neither the
+#     vendored DLL nor the NSIS plugin folder has it, so no release installer
+#     can silently ship without the page (see installer\README.md).
 #   - Windows SDK signtool.exe on PATH (or at default SDK location) for signing
 
 $ErrorActionPreference = "Stop"
@@ -136,22 +137,31 @@ if (-not (Test-Path $makensis)) {
 
 New-Item -ItemType Directory -Force -Path "$root\installer" | Out-Null
 
-# Optional INetC plugin (install-time AI model download page). When the repo
-# bundles the plugin but NSIS does not have it, try to copy it into the NSIS
-# plugins folder; if that fails (e.g. no admin rights), pass the repo plugin
-# directory to makensis via /DATLAS_PLUGIN_DIR so the page is still built.
+# INetC plugin (install-time AI model download page). The DLL is vendored at
+# installer\plugins\x86-unicode\InetC.dll. When NSIS does not have the plugin,
+# copy the vendored DLL into the NSIS plugins folder; if that fails (e.g. no
+# admin rights), pass the repo plugin directory to makensis via
+# /DATLAS_PLUGIN_DIR so the page is still built. When neither the vendored DLL
+# nor the NSIS plugin folder has the plugin, FAIL the build loudly instead of
+# silently emitting an installer without the download page.
 $nsisPluginsDir = "C:\Program Files (x86)\NSIS\Plugins\x86-unicode"
-$repoInetC      = "$root\installer\plugins\x86-unicode\InetC.dll"
+$repoPluginsDir = "$root\installer\plugins"
+$repoInetC      = "$repoPluginsDir\x86-unicode\InetC.dll"
+$nsisInetC      = "$nsisPluginsDir\InetC.dll"
 $makensisArgs   = @("/V2")
-if ((Test-Path $repoInetC) -and -not (Test-Path "$nsisPluginsDir\InetC.dll")) {
-    New-Item -ItemType Directory -Force -Path $nsisPluginsDir | Out-Null
-    try {
-        Copy-Item $repoInetC $nsisPluginsDir -Force
-        Write-Host "      Bundled InetC plugin copied into NSIS." -ForegroundColor Green
-    } catch {
-        Write-Warning "Could not copy InetC.dll into NSIS ($($_.Exception.Message)); passing plugin dir to makensis instead."
-        $makensisArgs += "/DATLAS_PLUGIN_DIR=$root\installer\plugins"
+if (Test-Path $repoInetC) {
+    if (-not (Test-Path $nsisInetC)) {
+        New-Item -ItemType Directory -Force -Path $nsisPluginsDir | Out-Null
+        try {
+            Copy-Item $repoInetC $nsisInetC -Force
+            Write-Host "      Bundled InetC plugin copied into NSIS." -ForegroundColor Green
+        } catch {
+            Write-Warning "Could not copy InetC.dll into NSIS ($($_.Exception.Message)); passing plugin dir to makensis instead."
+            $makensisArgs += "/DATLAS_PLUGIN_DIR=$repoPluginsDir"
+        }
     }
+} elseif (-not (Test-Path $nsisInetC)) {
+    throw "InetC plugin missing: installer\plugins\x86-unicode\InetC.dll is absent and NSIS has no copy either, so the installer would be built WITHOUT the AI model download page. Restore installer\plugins\x86-unicode\InetC.dll (see installer\README.md) before building."
 }
 & $makensis @makensisArgs "$root\installer\atlas-setup.nsi"
 if ($LASTEXITCODE -ne 0) { throw "NSIS compilation failed" }
