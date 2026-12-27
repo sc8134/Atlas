@@ -135,7 +135,7 @@ export default function AiModelSplash() {
             lineHeight: 1.5,
           }}
         >
-          Downloading AI model in the background (2.3 GB). Atlas is fully usable
+          Downloading AI model in the background (~2.3 GB). Atlas is fully usable
           while this happens.
         </p>
 

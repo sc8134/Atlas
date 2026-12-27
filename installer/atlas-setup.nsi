@@ -17,8 +17,8 @@ Unicode True
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AtlasAI"
 
 ; Model download details
-!define MODEL_URL     "https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/Phi-4-mini-instruct-Q4_K_M.gguf"
-!define MODEL_FILE    "phi-4-mini-q4_k_m.gguf"
+!define MODEL_URL     "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/main/microsoft_Phi-4-mini-instruct-Q4_K_S.gguf"
+!define MODEL_FILE    "phi-4-mini-q4_k_s.gguf"
 
 ; ---- Installer appearance ----
 Name "${APP_NAME} ${APP_VERSION}"
@@ -39,7 +39,7 @@ ShowInstDetails hide
 !define MUI_ICON '..\installer\atlas.ico'
 !define MUI_UNICON '..\installer\atlas.ico'
 !define MUI_WELCOMEPAGE_TITLE "Welcome to Atlas AI ${APP_VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Atlas AI is your intelligent download manager.$\r$\n$\r$\nThis setup will install Atlas AI on your computer.$\r$\n$\r$\nAtlas starts immediately; the AI model downloads in the background the first time you open the AI drawer.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "Atlas AI is your intelligent download manager.$\r$\n$\r$\nThis setup will install Atlas AI on your computer.$\r$\n$\r$\nAtlas starts immediately; the AI model (~2.3 GB) downloads in the background the first time you open the AI drawer.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch Atlas AI now"
 !define MUI_FINISHPAGE_SHOWREADME ""
@@ -118,7 +118,7 @@ Section "Atlas AI (required)" SecMain
     ;
     ; Uncomment to enable background model download during install:
     ;
-    ; DetailPrint "Downloading AI model in background (2.3 GB)..."
+    ; DetailPrint "Downloading AI model in background (~2.3 GB)..."
     ; nsExec::ExecToLog '"$INSTDIR\aria2c.exe" --dir="${MODELS_DIR}" --out="${MODEL_FILE}" --max-connection-per-server=4 --split=4 --continue=true "${MODEL_URL}"'
     DetailPrint "AI model will download when the AI drawer is first opened."
 

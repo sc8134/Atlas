@@ -14,7 +14,7 @@ The user base is non-technical desktop users on Windows. The feasibility constra
 
 - **No mandatory internet dependency at runtime**: a user may be downloading content specifically because they are offline and want it available locally.
 - **No separate install requirement**: every dependency must be bundled in the Atlas installer. Telling a user to "install Ollama first" creates a barrier that many will not clear.
-- **Reasonable hardware requirements**: the target machine is a modern Windows laptop with 8 GB RAM. The model must fit comfortably in 2–4 GB of RAM.
+- **Reasonable hardware requirements**: the target machine is a modern Windows laptop with 8 GB RAM. The model must fit comfortably in ~2.5 GB of RAM.
 - **Python-native**: the Atlas service is Python. A native C++ binding accessed from Python avoids a subprocess boundary and simplifies error propagation.
 
 ## Decision
@@ -22,7 +22,7 @@ The user base is non-technical desktop users on Windows. The feasibility constra
 We use **llama-cpp-python** (a Python binding for llama.cpp) to run **Phi-4 Mini** in GGUF format.
 
 - `LocalLLMProvider` (in `atlas_ai/llm/provider.py`) downloads the model from Hugging Face and stores it in `%LOCALAPPDATA%\AtlasAI\models\`. The download is lazy: app startup only loads an already-present model file, and the download itself starts the first time the user opens the AI Agent drawer (`POST /api/v1/ai/model-start`) or chats with the agent.
-- The model file is approximately 2–4 GB (Q4_K_M quantisation). RAM usage during inference is roughly equal to the model file size.
+- The model file is approximately 2.3 GB (Q4_K_S quantisation). RAM usage during inference is roughly equal to the model file size.
 - Inference runs on CPU by default; GPU offloading is available via llama.cpp's `n_gpu_layers` parameter if the user has a compatible GPU.
 - `AIPipeline.build()` (in `atlas_ai/pipeline.py`) accepts a `llm_provider` argument. When `enable_llm=False` in `ServiceSettings`, `container.py` passes `None` for the provider. `AIPipeline` degrades gracefully: chat still responds to intent-classified commands, it just cannot generate freeform answers.
 
@@ -35,7 +35,7 @@ Ollama requires the user to install a separate background service on their machi
 Cloud APIs require an internet connection and an API key. Both create friction. API keys cannot be bundled securely. The optional `ATLAS_GROQ_API_KEY` environment variable is offered as a supplement, but the base product must work without it.
 
 **Why Phi-4 Mini:**  
-At 2–4 GB quantised, Phi-4 Mini fits on 8 GB laptops with memory to spare for the OS and Atlas itself. It answers factual questions, explains errors, and performs basic reasoning well enough for the in-app assistant's scope. Larger models (Mistral 7B, Llama 3 8B) would exceed RAM budgets on typical consumer hardware.
+At roughly 2.3 GB quantised, Phi-4 Mini fits on 8 GB laptops with memory to spare for the OS and Atlas itself. It answers factual questions, explains errors, and performs basic reasoning well enough for the in-app assistant's scope. Larger models (Mistral 7B, Llama 3 8B) would exceed RAM budgets on typical consumer hardware.
 
 ## Consequences
 

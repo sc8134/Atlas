@@ -52,10 +52,10 @@ from atlas_ai.llm.aria2_download_manager import (
 
 logger = logging.getLogger(__name__)
 
-MODEL_FILENAME = "phi-4-mini-q4_k_m.gguf"
+MODEL_FILENAME = "phi-4-mini-q4_k_s.gguf"
 MODEL_DOWNLOAD_URL = (
-    "https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/"
-    "Phi-4-mini-instruct-Q4_K_M.gguf"
+    "https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/"
+    "resolve/main/microsoft_Phi-4-mini-instruct-Q4_K_S.gguf"
 )
 
 # Default aria2c path; can be overridden via ATLAS_ARIA2C_PATH env var.
@@ -343,7 +343,7 @@ class LocalLLMProvider:
         if self._status == LLMStatus.NOT_DOWNLOADED:
             asyncio.create_task(self._download_and_load())
             return (
-                "I'm downloading the AI model for the first time (2.3 GB). "
+                "I'm downloading the AI model for the first time (~2.3 GB). "
                 "Atlas works normally while this happens. "
                 "I'll be fully conversational once the download finishes -- "
                 "try again in a few minutes."

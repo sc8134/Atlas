@@ -463,7 +463,7 @@ export default function ChatPanel({ onClose, onViewDownloads }: ChatPanelProps) 
                 padding: 0,
                 textDecoration: 'underline',
               }}
-              title="Download AI model (2.3 GB)"
+              title="Download AI model (~2.3 GB)"
             >
               Prepare AI
             </button>
