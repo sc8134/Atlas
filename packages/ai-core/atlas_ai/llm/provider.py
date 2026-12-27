@@ -376,6 +376,38 @@ class LocalLLMProvider:
         )
 
     # ------------------------------------------------------------------
+    # Groq cloud fallback (Tier 3)
+    # ------------------------------------------------------------------
+
+    @property
+    def groq_available(self) -> bool:
+        """Whether a Groq API key is currently configured."""
+        return bool(self._groq_api_key)
+
+    def set_groq_api_key(self, api_key: str | None) -> None:
+        """Update the Groq key at runtime (used by the cloud-AI toggle)."""
+        self._groq_api_key = api_key
+
+    async def groq_chat(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 512,
+        temperature: float = 0.7,
+        api_key: str | None = None,
+    ) -> str:
+        """Run one Groq cloud completion; raises when no key is available.
+
+        ``api_key`` overrides the stored key so callers can gate Tier 3
+        escalation behind the ATLAS_GROQ_API_KEY setting themselves.
+        """
+        key = api_key or self._groq_api_key
+        if not key:
+            raise RuntimeError("Groq API key is not configured")
+        return await asyncio.to_thread(
+            self._groq_chat, messages, max_tokens, temperature, key
+        )
+
+    # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
 
@@ -486,9 +518,12 @@ class LocalLLMProvider:
         messages: list[dict[str, str]],
         max_tokens: int,
         temperature: float,
+        api_key: str | None = None,
     ) -> str:
         """Groq cloud API (Option B) -- uses same Atlas system prompt."""
         import urllib.request  # noqa: PLC0415
+
+        key = api_key or self._groq_api_key
 
         # If the caller already provided a system message, honour it instead of
         # prepending the stored self._system_prompt (used for tool catalogue injection).
@@ -513,7 +548,7 @@ class LocalLLMProvider:
             data=payload,
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {self._groq_api_key}",
+                "Authorization": f"Bearer {key}",
             },
         )
         with urllib.request.urlopen(req, timeout=30) as resp:

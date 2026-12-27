@@ -60,6 +60,9 @@ class ServiceSettings(BaseSettings):
     open_window_on_start: bool = True
     migrations_directory: Path | None = None
     groq_api_key: str | None = None
+    # Tier 3 gate: cloud escalation only happens when a Groq key exists AND
+    # the user kept the "Use cloud AI for complex queries" toggle on.
+    enable_cloud_ai: bool = True
 
     # Feature flags
     enable_llm: bool = True

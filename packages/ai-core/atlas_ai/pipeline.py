@@ -29,16 +29,22 @@ from atlas_ai.conversation.session import ConversationSession
 from atlas_ai.conversation.slots import Slots, extract_slots
 from atlas_ai.conversation.store import SessionStore
 from atlas_ai.knowledge.store import KnowledgeStore
+from atlas_ai.llm.provider import LLMStatus
 from atlas_ai.llm.training_logger import TrainingLogger
 from atlas_ai.memory.long_term import LongTermMemory
-from atlas_ai.nlp.classifier import IntentClassifier
-from atlas_ai.routing.actions import AtlasAction
+from atlas_ai.nlp.classifier import UNKNOWN_INTENT, IntentClassifier
+from atlas_ai.routing.actions import ActionType, AtlasAction
 from atlas_ai.routing.router import RoutingEngine
 
 if TYPE_CHECKING:
     from atlas_ai.llm.provider import LocalLLMProvider
+    from atlas_ai.llm.tiny_provider import TinyLLMProvider
 
 logger = logging.getLogger(__name__)
+
+# Tier 1 of the hybrid routing stack: any classified intent at or above this
+# confidence executes straight from the NLP classifier without loading a model.
+TIER1_CONFIDENCE_THRESHOLD: float = 0.65
 
 _SAME_LINK_RE = re.compile(
     r"\b(do the same|same thing|same for|repeat|again|also)\b",
@@ -65,6 +71,19 @@ def _resolve_context_references(
     return slots
 
 
+def _llm_history(session: ConversationSession, message: str) -> list[dict[str, str]]:
+    """Build the LLM message list from the recent session turns."""
+    history = session.history[-8:]
+    llm_messages = [
+        {"role": m.role, "content": m.content}
+        for m in history
+        if m.role in ("user", "assistant")
+    ]
+    if not llm_messages or llm_messages[-1]["content"] != message:
+        llm_messages.append({"role": "user", "content": message})
+    return llm_messages
+
+
 @dataclass
 class PipelineResult:
     """Full result of one AI pipeline run."""
@@ -80,6 +99,7 @@ class PipelineResult:
     llm_reply: str | None = None
     used_llm: bool = False
     used_fallback: bool = False
+    ai_tier: str = "fallback"
 
 
 class AIPipeline:
@@ -96,6 +116,7 @@ class AIPipeline:
         knowledge: KnowledgeStore,
         long_term_memory: LongTermMemory,
         llm_provider: LocalLLMProvider | None = None,
+        tiny_provider: TinyLLMProvider | None = None,
         training_log_path: Path | None = None,
     ) -> None:
         self._classifier = classifier
@@ -104,6 +125,7 @@ class AIPipeline:
         self._memory = long_term_memory
         self._router = RoutingEngine(knowledge)
         self._llm = llm_provider
+        self._tiny = tiny_provider
         self._training_logger = (
             TrainingLogger(training_log_path)
             if training_log_path
@@ -130,6 +152,11 @@ class AIPipeline:
         return self._sessions
 
     @property
+    def tiny_llm(self) -> TinyLLMProvider | None:
+        """The Tier 2 tiny provider, or None when chat runs dataset-only."""
+        return self._tiny
+
+    @property
     def training_logger(self) -> TrainingLogger | None:
         """The fallback training sample logger, when configured."""
         return self._training_logger
@@ -140,22 +167,37 @@ class AIPipeline:
             return None
         return self._llm.status_info()
 
+    def tiny_llm_status(self) -> dict[str, object] | None:
+        """Status payload of the Tier 2 tiny provider, or None."""
+        if self._tiny is None:
+            return None
+        return self._tiny.status_info()
+
     def reload_knowledge(self) -> int:
         """Reload the knowledge files from disk; returns the entry count."""
         return self._knowledge.reload()
 
 
-    async def run(self, session_id: str, message: str) -> PipelineResult:
+    async def run(
+        self,
+        session_id: str,
+        message: str,
+        *,
+        prefer_tiny_routing: bool = False,
+    ) -> PipelineResult:
         """Execute the full pipeline for one user message.
 
         Flow:
         1. Always run the NLP classifier to extract intent + slots (needed for
            structured actions regardless of which path generates the reply).
-        2. If LLM is available → LLM generates the reply (PRIMARY).
-        3. If LLM is unavailable → rule-based router generates the reply (FALLBACK)
-           and the exchange is recorded as a training sample.
+        2. ``prefer_tiny_routing`` (quick command path) runs the hybrid stack:
+           Tier 1 classifier -> Tier 2 tiny model -> Tier 3 Groq (escalated by
+           the API layer). No LLM is touched when Tier 1 is confident.
+        3. Otherwise (AI drawer path) the LLM is PRIMARY: Phi-4 Mini replies
+           naturally, and the rule router stays the FALLBACK. Every fallback
+           exchange is recorded as a training sample.
         4. Structured actions (download, pause, etc.) are always executed from
-           the router result, even when LLM generated the conversational reply.
+           the router result, even when an LLM generated the conversational reply.
         """
         session = self._sessions.get_or_create(session_id)
         session.add_message("user", message)
@@ -201,13 +243,12 @@ class AIPipeline:
             clarification_question if clarification_needed else action.reply
         ) or action.reply
 
-        # --- Step 2: Try LLM first (PRIMARY) ---
+        # --- Step 2: pick the reply source ---
         llm_reply: str | None = None
         used_llm = False
         used_fallback = False
         reply: str = fallback_reply
-
-        from atlas_ai.llm.provider import LLMStatus  # noqa: PLC0415
+        ai_tier = "fallback"
 
         llm_is_live = (
             self._llm is not None
@@ -215,17 +256,125 @@ class AIPipeline:
             and self._llm._status == LLMStatus.READY  # noqa: SLF001
         )
 
-        if self._llm is not None and not clarification_needed:
-            # Build conversation history for the LLM
-            history = session.history[-8:]
-            llm_messages = [
-                {"role": m.role, "content": m.content}
-                for m in history
-                if m.role in ("user", "assistant")
-            ]
-            if not llm_messages or llm_messages[-1]["content"] != message:
-                llm_messages.append({"role": "user", "content": message})
+        if prefer_tiny_routing and not clarification_needed:
+            tier1_hit = (
+                intent != UNKNOWN_INTENT
+                and confidence >= TIER1_CONFIDENCE_THRESHOLD
+                and action.action_type != ActionType.UNKNOWN
+            )
+            if tier1_hit:
+                # Tier 1: the classifier already resolved a known intent with
+                # high confidence, so no model is loaded or called at all.
+                logger.info(
+                    "ai tier1=nlp session=%s intent=%s confidence=%.3f message=%r",
+                    session_id,
+                    intent,
+                    confidence,
+                    message,
+                )
+                return PipelineResult(
+                    intent=intent,
+                    confidence=confidence,
+                    action=action,
+                    reply=reply,
+                    clarification_needed=False,
+                    clarification_question=None,
+                    session=session,
+                    knowledge_snippets=knowledge_snippets,
+                    llm_reply=None,
+                    used_llm=False,
+                    used_fallback=False,
+                    ai_tier="tier1_nlp",
+                )
 
+            # Tier 2: the tiny Qwen model answers phrasing the classifier
+            # missed. Groq (Tier 3) escalation happens in the API layer.
+            if self._tiny is not None:
+                tiny_is_live = (
+                    getattr(self._tiny, "_status", None) == LLMStatus.READY
+                )
+                try:
+                    llm_messages = _llm_history(session, message)
+                    llm_reply = await self._tiny.chat(llm_messages)
+                    reply = llm_reply
+                    if tiny_is_live:
+                        used_llm = True
+                        ai_tier = "tier2_tiny"
+                    else:
+                        used_fallback = True
+                        ai_tier = "tier2_tiny_unavailable"
+                        if self._training_logger:
+                            self._training_logger.record(
+                                user_message=message,
+                                intent=intent,
+                                reply=fallback_reply,
+                                confidence=confidence,
+                                source="fallback_tiny_unavailable",
+                            )
+                    logger.info(
+                        "ai tier2=tiny session=%s ready=%s message=%r",
+                        session_id,
+                        tiny_is_live,
+                        message,
+                    )
+                except Exception as exc:
+                    logger.warning("tiny LLM call failed, using dataset fallback: %s", exc)
+                    reply = fallback_reply
+                    used_fallback = True
+                    ai_tier = "tier2_tiny_error"
+                    if self._training_logger:
+                        self._training_logger.record(
+                            user_message=message,
+                            intent=intent,
+                            reply=fallback_reply,
+                            confidence=confidence,
+                            source="fallback_tiny_error",
+                        )
+            elif self._llm is not None:
+                llm_messages = _llm_history(session, message)
+                try:
+                    llm_reply = await self._llm.chat(llm_messages)
+                    reply = llm_reply
+                    if llm_is_live:
+                        used_llm = True
+                        ai_tier = "llm"
+                    else:
+                        used_fallback = True
+                        ai_tier = "llm_unavailable"
+                        if self._training_logger:
+                            self._training_logger.record(
+                                user_message=message,
+                                intent=intent,
+                                reply=fallback_reply,
+                                confidence=confidence,
+                                source="fallback_llm_unavailable",
+                            )
+                except Exception as exc:
+                    logger.warning("LLM call failed, using dataset fallback: %s", exc)
+                    reply = fallback_reply
+                    used_fallback = True
+                    ai_tier = "llm_error"
+                    if self._training_logger:
+                        self._training_logger.record(
+                            user_message=message,
+                            intent=intent,
+                            reply=fallback_reply,
+                            confidence=confidence,
+                            source="fallback_llm_error",
+                        )
+            else:
+                used_fallback = True
+                if self._training_logger:
+                    self._training_logger.record(
+                        user_message=message,
+                        intent=intent,
+                        reply=fallback_reply,
+                        confidence=confidence,
+                        source="fallback_no_llm",
+                    )
+        elif self._llm is not None and not clarification_needed:
+            # AI drawer path: the full Phi-4 Mini model stays PRIMARY.
+            llm_messages = _llm_history(session, message)
             try:
                 llm_reply = await self._llm.chat(llm_messages)
                 # LLM returns a status/progress message when not ready yet
@@ -235,10 +384,12 @@ class AIPipeline:
                 if llm_is_live:
                     reply = llm_reply
                     used_llm = True
+                    ai_tier = "llm"
                 else:
                     # LLM told us its status -- show it, but also log fallback
                     reply = llm_reply
                     used_fallback = True
+                    ai_tier = "llm_unavailable"
                     if self._training_logger:
                         self._training_logger.record(
                             user_message=message,
@@ -252,6 +403,7 @@ class AIPipeline:
                 logger.warning("LLM call failed, using dataset fallback: %s", exc)
                 reply = fallback_reply
                 used_fallback = True
+                ai_tier = "llm_error"
                 if self._training_logger:
                     self._training_logger.record(
                         user_message=message,
@@ -287,6 +439,7 @@ class AIPipeline:
             llm_reply=llm_reply,
             used_llm=used_llm,
             used_fallback=used_fallback,
+            ai_tier=ai_tier,
         )
 
     @classmethod
@@ -296,6 +449,7 @@ class AIPipeline:
         memory_db_path: Path,
         session_ttl_seconds: int = 1800,
         llm_provider: LocalLLMProvider | None = None,
+        tiny_provider: TinyLLMProvider | None = None,
         training_log_path: Path | None = None,
     ) -> AIPipeline:
         """Convenience factory that loads all components from disk.
@@ -304,7 +458,10 @@ class AIPipeline:
             model_path: Path to the trained joblib sklearn model file.
             memory_db_path: Path to the SQLite preferences database.
             session_ttl_seconds: Session idle timeout.
-            llm_provider: Optional LocalLLMProvider for conversational replies.
+            llm_provider: Optional LocalLLMProvider for conversational replies
+                (Phi-4 Mini; the primary model of the AI drawer).
+            tiny_provider: Optional Tier 2 TinyLLMProvider (Qwen2.5-0.5B)
+                used for quick command routing outside the drawer.
             training_log_path: Path to the JSONL training sample log file.
                 Every dataset-fallback exchange is appended here so the
                 classifier can be retrained with real user data.
@@ -322,5 +479,6 @@ class AIPipeline:
             knowledge=knowledge,
             long_term_memory=long_term_memory,
             llm_provider=llm_provider,
+            tiny_provider=tiny_provider,
             training_log_path=training_log_path,
         )

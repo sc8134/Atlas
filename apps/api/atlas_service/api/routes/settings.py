@@ -34,6 +34,8 @@ class FeatureFlagsResponse(BaseModel):
     enable_llm: bool
     enable_media_agent: bool
     enable_verification_agent: bool
+    enable_cloud_ai: bool
+    groq_key_available: bool
     max_concurrent_downloads: int
     max_concurrent_conversions: int
     low_spec_mode: bool
@@ -45,6 +47,7 @@ class FeatureFlagsPatch(BaseModel):
     enable_llm: bool | None = None
     enable_media_agent: bool | None = None
     enable_verification_agent: bool | None = None
+    enable_cloud_ai: bool | None = None
     max_concurrent_downloads: int | None = None
     max_concurrent_conversions: int | None = None
     low_spec_mode: bool | None = None
@@ -105,6 +108,8 @@ def settings_router(
             enable_llm=cfg.enable_llm if cfg else True,
             enable_media_agent=cfg.enable_media_agent if cfg else True,
             enable_verification_agent=cfg.enable_verification_agent if cfg else True,
+            enable_cloud_ai=cfg.enable_cloud_ai if cfg else True,
+            groq_key_available=bool(cfg.groq_api_key) if cfg else False,
             max_concurrent_downloads=cfg.max_concurrent_downloads if cfg else 4,
             max_concurrent_conversions=cfg.max_concurrent_conversions if cfg else 2,
             low_spec_mode=cfg.low_spec_mode if cfg else False,

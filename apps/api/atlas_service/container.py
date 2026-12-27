@@ -18,6 +18,7 @@ from atlas_agents.system_agent import SystemAgent
 from atlas_agents.verification_agent import VerificationAgent
 from atlas_ai.knowledge.store import KnowledgeStore
 from atlas_ai.llm.provider import LocalLLMProvider
+from atlas_ai.llm.tiny_provider import TinyLLMProvider
 from atlas_ai.nlp.classifier import DEFAULT_MODEL_PATH
 from atlas_ai.pipeline import AIPipeline
 from atlas_ai.tools.registry import ToolRegistry
@@ -143,10 +144,20 @@ def build_container(
     model_path = _bundled_model_path()
     memory_db_path = settings.data_directory / "ai_memory.db"
     knowledge_store = KnowledgeStore()
+    tiny_provider: TinyLLMProvider | None = None
     if settings.enable_llm:
         llm_provider: LocalLLMProvider | None = LocalLLMProvider(
             models_dir=settings.data_directory / "models",
-            groq_api_key=settings.groq_api_key,
+            groq_api_key=(
+                settings.groq_api_key if settings.enable_cloud_ai else None
+            ),
+            knowledge=knowledge_store,
+        )
+        # Tier 2 of the hybrid stack: the tiny Qwen2.5-0.5B model that answers
+        # classifier misses without loading Phi-4 Mini. It never replaces the
+        # primary model used inside the AI drawer.
+        tiny_provider = TinyLLMProvider(
+            models_dir=settings.data_directory / "models",
             knowledge=knowledge_store,
         )
     else:
@@ -159,6 +170,7 @@ def build_container(
         model_path=model_path,
         memory_db_path=memory_db_path,
         llm_provider=llm_provider,
+        tiny_provider=tiny_provider,
         training_log_path=settings.data_directory / "training_samples.jsonl",
     )
 

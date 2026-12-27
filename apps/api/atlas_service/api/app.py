@@ -53,6 +53,10 @@ def create_app(
         llm = container.ai_pipeline.llm
         if llm is not None:
             await llm.ensure_ready(allow_download=False)
+        # Tier 2 tiny model: same lazy rule -- load only when already on disk.
+        tiny = container.ai_pipeline.tiny_llm
+        if tiny is not None:
+            await tiny.ensure_ready(allow_download=False)
         try:
             yield
         finally:
@@ -91,6 +95,7 @@ def create_app(
         media_library=container.media_library,
         conversion_queue=container.conversion_queue,
         tool_registry=container.tool_registry,
+        service_settings=container.settings,
     ))
     api.include_router(search_router(container.bus))
     api.include_router(media_search_router(container.bus))

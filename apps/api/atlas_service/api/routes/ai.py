@@ -49,6 +49,7 @@ if TYPE_CHECKING:
     from atlas_media.conversion.queue import ConversionQueue
 
     from atlas_service.application.download_service import DownloadService
+    from atlas_service.config import ServiceSettings
 
 logger = logging.getLogger(__name__)
 
@@ -93,12 +94,85 @@ NO_MEDIA_REPLY = (
     "to convert it."
 )
 
+# --- Hybrid 3-tier routing helpers -----------------------------------------
+# Tier 1: NLP classifier (CONFIDENCE_THRESHOLD above).
+# Tier 2: TinyLLMProvider (Qwen2.5-0.5B, local).
+# Tier 3: Groq cloud API, only when ATLAS_GROQ_API_KEY is set and the
+#         "Use cloud AI for complex queries" toggle stays on.
+
+# Multi-step phrasing that hints at reasoning rather than one command.
+_MULTI_STEP_RE = re.compile(r"\b(and then|then |after that|step by step)\b", re.IGNORECASE)
+_COMPLEX_QUERY_MIN_CHARS = 120
+
+# Tiny-provider replies that signal "Tier 2 could not really answer" and so
+# justify escalating to Tier 3 when a Groq key is available.
+_TINY_UNCERTAIN_PREFIXES = (
+    "I'm downloading the tiny AI model",
+    "Still downloading the tiny AI model",
+    "Loading the tiny AI model",
+    "The tiny AI model failed to load",
+    "The tiny AI model is not available",
+    "The tiny AI model is disabled",
+    "I encountered an error",
+)
+
+
+def _looks_complex(message: str) -> bool:
+    """Heuristic for queries that need Tier 3 reasoning power."""
+    text = message.strip()
+    if len(text) >= _COMPLEX_QUERY_MIN_CHARS:
+        return True
+    if "?" in text:
+        return True
+    return bool(_MULTI_STEP_RE.search(text))
+
+
+def _tiny_reply_is_uncertain(reply: str | None) -> bool:
+    """True when the Tier 2 reply is a status/error string, not an answer."""
+    if not reply:
+        return True
+    stripped = reply.strip()
+    return any(stripped.startswith(prefix) for prefix in _TINY_UNCERTAIN_PREFIXES)
+
+
+def _cloud_ai_available(service_settings: ServiceSettings | None) -> bool:
+    """Groq Tier 3 is usable only with a key and the cloud-AI toggle on."""
+    if service_settings is None:
+        return False
+    return bool(service_settings.groq_api_key and service_settings.enable_cloud_ai)
+
+
+class _GroqProvider:
+    """Adapter exposing the Groq Tier 3 backend like a local provider."""
+
+    def __init__(self, llm: Any, api_key: str) -> None:
+        self._llm = llm
+        self._api_key = api_key
+        self._system_prompt = llm._system_prompt  # noqa: SLF001
+
+    def status_info(self) -> dict[str, object]:
+        return {"ready": True, "status": "ready", "model": "groq"}
+
+    async def chat(
+        self,
+        messages: list[dict[str, str]],
+        max_tokens: int = 512,
+        temperature: float = 0.7,
+    ) -> str:
+        return await self._llm.groq_chat(
+            messages, max_tokens, temperature, api_key=self._api_key
+        )
+
+
 
 class ChatRequest(BaseModel):
     """Body accepted by the chat endpoint."""
 
     session_id: str = Field(..., min_length=1, max_length=200)
     message: str = Field(..., min_length=1, max_length=2000)
+    # "drawer" keeps the full Phi-4 Mini model primary (AI chat interface);
+    # any other value runs the hybrid quick-command tier routing.
+    context: str = Field(default="command", min_length=1, max_length=32)
 
 
 class DownloadCardData(BaseModel):
@@ -123,6 +197,7 @@ class ChatResponse(BaseModel):
     session_id: str
     used_llm: bool = False
     used_fallback: bool = False
+    ai_tier: str = "fallback"
     tool_name: str | None = None
     tool_result: dict | None = None
     search_results: list | None = None
@@ -214,6 +289,7 @@ def ai_router(
     media_library: MediaLibraryService | None = None,
     conversion_queue: ConversionQueue | None = None,
     tool_registry: ToolRegistry | None = None,
+    service_settings: ServiceSettings | None = None,
 ) -> APIRouter:
     """Build the AI router around a fully initialized AIPipeline."""
 
@@ -224,13 +300,13 @@ def ai_router(
         message: str,
         pipeline: AIPipeline,
         tool_registry: ToolRegistry,
+        provider: Any,
     ) -> tuple[str, str | None, dict | None] | None:
         """Try LLM tool-calling path. Returns (reply, tool_name, tool_result) or None."""
-        llm = pipeline.llm
-        if llm is None:
+        if provider is None:
             return None
         try:
-            if not bool(llm.status_info().get("ready")):
+            if not bool(provider.status_info().get("ready")):
                 return None
         except Exception:
             return None
@@ -255,14 +331,14 @@ def ai_router(
 
         try:
             tool_system_prompt = tool_registry.build_tool_system_prompt(
-                llm._system_prompt  # noqa: SLF001
+                provider._system_prompt  # noqa: SLF001
             )
             messages_first: list[dict[str, str]] = [
                 {"role": "system", "content": tool_system_prompt},
                 *prior_messages,
                 {"role": "user", "content": message},
             ]
-            first_response = await llm.chat(messages=messages_first)
+            first_response = await provider.chat(messages=messages_first)
 
             parsed = tool_registry.parse_tool_call(first_response)
             if parsed is None:
@@ -278,16 +354,56 @@ def ai_router(
                 {"role": "assistant", "content": first_response},
                 {"role": "user", "content": f"Tool result: {json.dumps(result_dict)}"},
             ]
-            natural_reply = await llm.chat(messages=messages_second)
+            natural_reply = await provider.chat(messages=messages_second)
             return (natural_reply, tool_name, result_dict)
         except Exception as exc:  # noqa: BLE001
             logger.warning("tool-calling path failed, falling back: %s", exc)
             return None
 
+    def _select_tier_provider(
+        pipeline: AIPipeline,
+        message: str,
+        drawer_mode: bool,
+    ) -> tuple[Any, str]:
+        """Pick (provider, tier) for one chat request.
+
+        Drawer requests keep the full Phi-4 Mini model primary. Quick command
+        requests run the hybrid stack: complex queries with a Groq key go
+        straight to Tier 3, everything the classifier missed goes to the tiny
+        Tier 2 model first.
+        """
+        cloud_available = _cloud_ai_available(service_settings)
+        groq_provider: _GroqProvider | None = None
+        if cloud_available and pipeline.llm is not None:
+            groq_provider = _GroqProvider(
+                pipeline.llm, str(service_settings.groq_api_key)  # type: ignore[arg-type]
+            )
+        if drawer_mode:
+            if pipeline.llm is None:
+                return None, "fallback"
+            return pipeline.llm, "drawer_llm"
+        if cloud_available and groq_provider is not None and _looks_complex(message):
+            logger.info("ai tier3=groq (complex query) message=%r", message)
+            return groq_provider, "tier3_groq"
+        if pipeline.tiny_llm is not None:
+            logger.info("ai tier2=tiny selected message=%r", message)
+            return pipeline.tiny_llm, "tier2_tiny"
+        if cloud_available and groq_provider is not None:
+            logger.info("ai tier3=groq (no tiny model) message=%r", message)
+            return groq_provider, "tier3_groq"
+        if pipeline.llm is not None:
+            return pipeline.llm, "llm"
+        return None, "fallback"
+
     @router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
     async def chat(payload: ChatRequest) -> ChatResponse:
         """Run the full AI pipeline and return the structured response."""
-        result = await pipeline.run(payload.session_id, payload.message)
+        drawer_mode = payload.context == "drawer"
+        result = await pipeline.run(
+            payload.session_id,
+            payload.message,
+            prefer_tiny_routing=not drawer_mode,
+        )
 
         reply = result.reply
         download_card: DownloadCardData | None = None
@@ -317,6 +433,7 @@ def ai_router(
                 session_id=payload.session_id,
                 used_llm=used_llm,
                 used_fallback=result.used_fallback,
+                ai_tier=result.ai_tier,
                 tool_name=None,
                 tool_result=None,
                 search_results=None,
@@ -350,13 +467,42 @@ def ai_router(
         # deterministic actions keep flowing through the handlers below so
         # downloads and queue control never depend on the model emitting
         # exact <tool_call> JSON.
+        provider, tier = _select_tier_provider(
+            pipeline, payload.message, drawer_mode
+        )
         if tool_registry is not None and (
             action.action_type == ActionType.UNKNOWN
             or result.confidence < CONFIDENCE_THRESHOLD
         ):
             tools_result = await chat_with_tools(
-                payload.session_id, payload.message, pipeline, tool_registry
+                payload.session_id, payload.message, pipeline, tool_registry, provider
             )
+            # Tier 2 escalation: when the tiny model could only return a
+            # status/error string and cloud AI is available, retry the whole
+            # tool loop against Groq (Tier 3) before answering.
+            if (
+                tools_result is not None
+                and tier == "tier2_tiny"
+                and _cloud_ai_available(service_settings)
+                and pipeline.llm is not None
+                and _tiny_reply_is_uncertain(tools_result[0])
+                and service_settings is not None
+                and service_settings.groq_api_key
+            ):
+                groq_provider = _GroqProvider(
+                    pipeline.llm, str(service_settings.groq_api_key)
+                )
+                groq_result = await chat_with_tools(
+                    payload.session_id,
+                    payload.message,
+                    pipeline,
+                    tool_registry,
+                    groq_provider,
+                )
+                if groq_result is not None:
+                    logger.info("ai tier3=groq escalated from tier2 message=%r", payload.message)
+                    tools_result = groq_result
+                    tier = "tier3_groq"
             if tools_result is not None:
                 llm_reply, tool_name_out, tool_result_out = tools_result
                 # Populate card fields based on tool used
@@ -388,6 +534,7 @@ def ai_router(
                     session_id=payload.session_id,
                     used_llm=True,
                     used_fallback=False,
+                    ai_tier=tier,
                     tool_name=tool_name_out,
                     tool_result=tool_result_out,
                     search_results=search_results_out,
@@ -419,6 +566,7 @@ def ai_router(
                 session_id=payload.session_id,
                 used_llm=used_llm,
                 used_fallback=result.used_fallback,
+                ai_tier=result.ai_tier,
             )
 
         if action.action_type == ActionType.START_DOWNLOAD:
@@ -655,6 +803,7 @@ def ai_router(
             session_id=payload.session_id,
             used_llm=used_llm,
             used_fallback=result.used_fallback,
+            ai_tier=result.ai_tier,
             tool_name=tool_name_out,
             tool_result=tool_result_out,
             search_results=search_results_out,
@@ -715,6 +864,31 @@ def ai_router(
             )
         error_value = info.get("error")
         # Reflect aria2 download state so the existing AI card shows progress.
+        reported_status = str(info["status"])
+        reported_progress = float(str(info.get("download_progress", 0)))
+        return LLMStatusResponse(
+            status=reported_status,
+            model=str(info["model"]),
+            ready=bool(info["ready"]),
+            download_progress=reported_progress,
+            error=str(error_value) if error_value else None,
+            groq_available=bool(info["groq_available"]),
+        )
+
+    @router.get("/tiny/status", response_model=LLMStatusResponse)
+    async def tiny_status() -> LLMStatusResponse:
+        """Return the current state of the Tier 2 tiny model."""
+        info = pipeline.tiny_llm_status()
+        if info is None:
+            return LLMStatusResponse(
+                status="disabled",
+                model="none",
+                ready=False,
+                download_progress=0.0,
+                error=None,
+                groq_available=False,
+            )
+        error_value = info.get("error")
         reported_status = str(info["status"])
         reported_progress = float(str(info.get("download_progress", 0)))
         return LLMStatusResponse(
