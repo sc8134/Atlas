@@ -61,3 +61,12 @@ To swap the model or the inference backend:
 3. `AIPipeline` calls the provider through the interface only; no changes are needed in `pipeline.py` or in any agent.
 
 This means moving to a larger model (Mistral 7B, Phi-4 full), adding GPU offloading configuration, or replacing llama.cpp with ExLlamaV2 requires touching exactly one file.
+
+## Opt-in BitTorrent seeding of the model
+First-launch users download roughly 2.3 GB from Hugging Face. To let installs share that bandwidth, Atlas can also seed the finished GGUF file over BitTorrent. The behaviour is strictly opt-in via the Settings toggle `Help other Atlas users download faster (seed AI model via BitTorrent)` (`AppSettings.enable_bt_seeding`, default `False`; deployments can force the gate with `ATLAS_ENABLE_BT_SEEDING`).
+
+How it works:
+- Hugging Face publishes no public torrent for the GGUF file, so Atlas builds a minimal trackerless `.torrent` itself: `Aria2cDownloadManager` hashes the file into SHA-1 pieces (256 KiB pieces), bencodes the single-file `info` dictionary, and writes `<model>.torrent` plus its info hash next to the model.
+- Seeding runs aria2c as a detached background process with `--bt-seed-unverified=true --enable-dht=true`, so the completed file is shared without re-hashing 2.3 GB and without blocking the app. Full tracker-based seeding would additionally require announcing to a public tracker; Atlas deliberately seeds DHT-only and never contacts a third-party tracker.
+- Seeding starts after a successful model download, at service start when the model is already on disk, or immediately when the Settings toggle is turned on. If aria2c is missing or seeding fails for any reason, Atlas logs a warning and continues; downloads and chat are unaffected.
+- The aria2c process is terminated when the service exits, so no seeder outlives Atlas.

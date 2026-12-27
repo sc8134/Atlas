@@ -535,3 +535,37 @@ def test_settings_features_expose_cloud_ai_toggle(
     assert put.status_code == 200
     after_put = client.get("/api/v1/settings/features", headers=authorized_headers)
     assert after_put.json()["enable_cloud_ai"] is False
+
+
+def test_settings_expose_and_persist_bt_seeding_toggle(
+    client: object,
+    authorized_headers: dict[str, str],
+) -> None:
+    from fastapi.testclient import TestClient
+    assert isinstance(client, TestClient)
+    # Seeding uploads the user's bandwidth, so it stays opt-in/off by default.
+    response = client.get("/api/v1/settings/features", headers=authorized_headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["enable_bt_seeding"] is False
+
+    patch = client.patch(
+        "/api/v1/settings",
+        headers=authorized_headers,
+        json={"enable_bt_seeding": True},
+    )
+    assert patch.status_code == 200
+    after = client.get("/api/v1/settings/features", headers=authorized_headers)
+    assert after.json()["enable_bt_seeding"] is True
+    persisted = client.get("/api/v1/settings", headers=authorized_headers)
+    assert persisted.status_code == 200
+    assert persisted.json()["enable_bt_seeding"] is True
+
+    put = client.put(
+        "/api/v1/settings",
+        headers=authorized_headers,
+        json={"enable_bt_seeding": False},
+    )
+    assert put.status_code == 200
+    after_put = client.get("/api/v1/settings/features", headers=authorized_headers)
+    assert after_put.json()["enable_bt_seeding"] is False

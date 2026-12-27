@@ -66,6 +66,10 @@ class ServiceSettings(BaseSettings):
     # shipping chat text to the cloud by itself; the persisted toggle (see
     # AppSettings.enable_cloud_ai) overrides this default at startup.
     enable_cloud_ai: bool = False
+    # Opt-in BitTorrent seeding of the downloaded AI models: seeded via a
+    # detached aria2c process (DHT-only torrent) so other Atlas users can
+    # pull the model from peers. Default off; uploading is user bandwidth.
+    enable_bt_seeding: bool = False
 
     # Feature flags
     enable_llm: bool = True

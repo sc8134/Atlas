@@ -6,18 +6,31 @@ support (--continue=true), parsing real-time progress from aria2c output.
 States:  not_started -> downloading -> ready
                                     -> error
          not_started (if model already present -> ready on init)
+
+Opt-in BitTorrent seeding
+-------------------------
+When ``enable_bt_seeding`` is True, the completed GGUF file is also seeded
+over BitTorrent so other Atlas users can pull it from peers.  Hugging Face
+publishes no public torrent for these GGUF files, so Atlas builds a minimal
+single-file ``<model>.torrent`` itself (bencode writer + SHA-1 piece hashes)
+and seeds it DHT-only with ``--enable-dht=true --bt-seed-unverified=true``.
+Full tracker-based seeding would additionally require announce access to a
+public tracker; the DHT-only seed deliberately avoids announcing to any
+third-party tracker.  Seeding failures are logged and never propagate: the
+download path stays usable even when aria2c seeding is unavailable.
 """
 
 from __future__ import annotations
 
 import asyncio
+import atexit
+import hashlib
 import logging
 import os
 import re
 import subprocess
 import threading
-import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
@@ -77,6 +90,72 @@ def _parse_eta_seconds(text: str | None) -> int:
     return total
 
 
+# Piece size used for the generated model torrent; matches the common
+# single-file torrent convention of 256 KiB pieces.
+_TORRENT_PIECE_LENGTH = 256 * 1024
+
+
+def _bencode(value: object) -> bytes:
+    """Encode ints, strs, bytes, lists and dicts in bencode form.
+
+    Minimal encoder for the torrent files Atlas generates locally; enough for
+    the single-file metainfo dictionaries written by ``_write_minimal_torrent``.
+    """
+    if isinstance(value, bool):
+        raise TypeError("bencode has no boolean type")
+    if isinstance(value, int):
+        return b"i%de" % value
+    if isinstance(value, str):
+        return _bencode(value.encode("utf-8"))
+    if isinstance(value, bytes):
+        return b"%d:%s" % (len(value), value)
+    if isinstance(value, list):
+        return b"l" + b"".join(_bencode(item) for item in value) + b"e"
+    if isinstance(value, dict):
+        body = b""
+        sort_key = lambda k: k if isinstance(k, bytes) else str(k).encode()  # noqa: E731
+        for key in sorted(value.keys(), key=sort_key):
+            body += _bencode(key) + _bencode(value[key])
+        return b"d" + body + b"e"
+    raise TypeError(f"unsupported bencode type: {type(value)!r}")
+
+
+def _write_minimal_torrent(model_path: Path) -> tuple[Path, str]:
+    """Build a trackerless single-file torrent for the downloaded model.
+
+    Returns the torrent path plus its 40-char hex info hash, which callers use
+    to log a magnet link.  ``aria2c`` cannot create metainfo itself
+    (``--bt-hash-check-seed`` only re-verifies existing torrents), so Atlas
+    hashes the file into SHA-1 pieces and bencodes the ``info`` dictionary
+    directly.  The torrent intentionally carries no ``announce`` field: the
+    seed is DHT-only and never registers with a third-party tracker.
+    """
+    pieces = bytearray()
+    with model_path.open("rb") as handle:
+        while chunk := handle.read(_TORRENT_PIECE_LENGTH):
+            pieces.extend(hashlib.sha1(chunk).digest())
+
+    info: dict[bytes, object] = {
+        b"length": model_path.stat().st_size,
+        b"name": model_path.name,
+        b"piece length": _TORRENT_PIECE_LENGTH,
+        b"pieces": bytes(pieces),
+    }
+    info_hash = hashlib.sha1(_bencode(info)).hexdigest()
+
+    torrent_path = model_path.with_name(model_path.name + ".torrent")
+    torrent_path.write_bytes(_bencode({b"info": info}))
+    torrent_path.with_name(torrent_path.name + ".infohash").write_text(
+        info_hash, encoding="ascii"
+    )
+    return torrent_path, info_hash
+
+
+def _magnet_link(info_hash: str, name: str) -> str:
+    """Magnet URI for a trackerless (DHT-only) swarm."""
+    return f"magnet:?xt=urn:btih:{info_hash}&dn={name}"
+
+
 class DownloadState(StrEnum):
     NOT_STARTED = "not_started"
     DOWNLOADING = "downloading"
@@ -107,10 +186,13 @@ class Aria2cDownloadManager:
         model_path: Path,
         download_url: str,
         aria2c_path: Path,
+        enable_bt_seeding: bool = False,
     ) -> None:
         self._model_path = model_path
         self._download_url = download_url
         self._aria2c_path = aria2c_path
+        self._enable_bt_seeding = enable_bt_seeding
+        self._seed_process: subprocess.Popen[bytes] | None = None
         self._lock = threading.Lock()
         self._progress = DownloadProgress()
 
@@ -127,6 +209,9 @@ class Aria2cDownloadManager:
                     self._progress.total_mb = mb
                 except OSError:
                     pass
+            # Opt-in seeding also covers models that were downloaded on an
+            # earlier run, so existing installs can join the swarm.
+            self._spawn_seeding_thread()
 
     # ------------------------------------------------------------------
     # Public API
@@ -164,6 +249,103 @@ class Aria2cDownloadManager:
             self._progress.error_message = None
 
         asyncio.create_task(asyncio.to_thread(self._run_download))
+
+    # ------------------------------------------------------------------
+    # BitTorrent seeding (opt-in)
+    # ------------------------------------------------------------------
+
+    def start_seeding(self) -> bool:
+        """Seed the downloaded model via aria2c; never raises.
+
+        Runs aria2c as a detached background process so seeding never blocks
+        the app.  Returns True only when a seeding process was started.
+        """
+        if not self._enable_bt_seeding:
+            return False
+        with self._lock:
+            running = self._seed_process is not None and self._seed_process.poll() is None
+        if running:
+            return True
+
+        aria2c = str(self._aria2c_path)
+        if not os.path.isfile(aria2c):
+            logger.warning(
+                "BitTorrent seeding skipped: aria2c not found at %s", aria2c
+            )
+            return False
+        if not self._model_path.is_file():
+            return False
+
+        try:
+            torrent_path, info_hash = self._ensure_torrent()
+        except Exception as exc:
+            logger.warning("BitTorrent seeding skipped: torrent build failed: %s", exc)
+            return False
+        if torrent_path is None:
+            return False
+
+        cmd = [
+            aria2c,
+            # Seed the already downloaded file without re-hashing 2.3 GB.
+            "--bt-seed-unverified=true",
+            # Trackerless swarm discovery; no third-party tracker is used.
+            "--enable-dht=true",
+            "--dir=" + str(self._model_path.parent),
+            "--console-log-level=warn",
+            "--summary-interval=0",
+            str(torrent_path),
+        ]
+
+        popen_kwargs: dict[str, object] = {
+            "stdout": subprocess.DEVNULL,
+            "stderr": subprocess.DEVNULL,
+            "stdin": subprocess.DEVNULL,
+        }
+        if os.name == "nt":
+            popen_kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+
+        try:
+            proc = subprocess.Popen(cmd, **popen_kwargs)  # type: ignore[arg-type]
+        except Exception as exc:
+            logger.warning("BitTorrent seeding failed to start: %s", exc)
+            return False
+
+        self._seed_process = proc
+        # Stop seeding with the service process instead of leaking a seeder
+        # that outlives Atlas after a quit.
+        atexit.register(proc.terminate)
+
+        if info_hash:
+            logger.info(
+                "BitTorrent seeding started for %s (DHT-only, magnet: %s)",
+                self._model_path.name,
+                _magnet_link(info_hash, self._model_path.name),
+            )
+        else:
+            logger.info("BitTorrent seeding started for %s", self._model_path.name)
+        return True
+
+    def _ensure_torrent(self) -> tuple[Path | None, str | None]:
+        """Return the torrent path + info hash, building the file when absent."""
+        torrent_path = self._model_path.with_name(self._model_path.name + ".torrent")
+        if torrent_path.is_file():
+            infohash_path = torrent_path.with_name(torrent_path.name + ".infohash")
+            stored = (
+                infohash_path.read_text(encoding="ascii").strip()
+                if infohash_path.is_file()
+                else ""
+            )
+            return torrent_path, stored or None
+        built_path, info_hash = _write_minimal_torrent(self._model_path)
+        return built_path, info_hash
+
+    def _spawn_seeding_thread(self) -> None:
+        """Kick seeding off the caller's thread; failures only log warnings."""
+        if not self._enable_bt_seeding:
+            return
+        thread = threading.Thread(target=self.start_seeding, daemon=True)
+        thread.start()
+
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -243,6 +425,11 @@ class Aria2cDownloadManager:
                 except OSError:
                     pass
             logger.info("aria2c download complete: %s", self._model_path)
+            # Opt-in: share the finished file back over BitTorrent.
+            try:
+                self.start_seeding()
+            except Exception as exc:  # pragma: no cover - defensive
+                logger.warning("BitTorrent seeding failed after download: %s", exc)
         else:
             with self._lock:
                 if self._progress.state != DownloadState.READY:

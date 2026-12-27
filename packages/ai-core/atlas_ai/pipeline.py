@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -176,6 +177,22 @@ class AIPipeline:
     def reload_knowledge(self) -> int:
         """Reload the knowledge files from disk; returns the entry count."""
         return self._knowledge.reload()
+
+    def start_bt_seeding(self) -> None:
+        """Ask the model providers to seed their downloaded files (opt-in).
+
+        Off-thread so a Settings toggle can trigger seeding without blocking
+        the API request; providers log and continue when seeding is
+        unavailable.
+        """
+        providers: list[LocalLLMProvider | TinyLLMProvider] = [
+            p for p in (self._llm, self._tiny) if p is not None
+        ]
+        for provider in providers:
+            thread = threading.Thread(
+                target=provider.start_bt_seeding, daemon=True
+            )
+            thread.start()
 
 
     async def run(

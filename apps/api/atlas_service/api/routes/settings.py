@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -35,6 +35,7 @@ class FeatureFlagsResponse(BaseModel):
     enable_media_agent: bool
     enable_verification_agent: bool
     enable_cloud_ai: bool
+    enable_bt_seeding: bool
     groq_key_available: bool
     max_concurrent_downloads: int
     max_concurrent_conversions: int
@@ -48,15 +49,40 @@ class FeatureFlagsPatch(BaseModel):
     enable_media_agent: bool | None = None
     enable_verification_agent: bool | None = None
     enable_cloud_ai: bool | None = None
+    enable_bt_seeding: bool | None = None
     max_concurrent_downloads: int | None = None
     max_concurrent_conversions: int | None = None
     low_spec_mode: bool | None = None
+
+
+def _sync_runtime_ai_toggles(
+    service_settings: ServiceSettings | None,
+    app_settings: Any,
+    ai_pipeline: Any | None,
+) -> None:
+    """Mirror persisted AI toggles onto the running process and seed on enable."""
+    if service_settings is not None:
+        object.__setattr__(
+            service_settings,
+            "enable_cloud_ai",
+            app_settings.enable_cloud_ai,
+        )
+        object.__setattr__(
+            service_settings,
+            "enable_bt_seeding",
+            app_settings.enable_bt_seeding,
+        )
+    # Turning seeding on takes effect immediately for models already on disk;
+    # later downloads pick the toggle up from the providers themselves.
+    if ai_pipeline is not None and app_settings.enable_bt_seeding:
+        ai_pipeline.start_bt_seeding()
 
 
 def settings_router(
     settings_service: SettingsService,
     engines: EngineGateway,
     service_settings: ServiceSettings | None = None,
+    ai_pipeline: Any | None = None,
 ) -> APIRouter:
     """Build the settings router around the settings use cases."""
 
@@ -69,14 +95,9 @@ def settings_router(
     @router.put("", response_model=SettingsResponse)
     async def update_settings(payload: SettingsUpdateRequest) -> SettingsResponse:
         updated = settings_service.update(settings_update_from_request(payload))
-        # PUT must apply the persisted cloud-AI toggle to the running process
-        # just like PATCH does, so the flag takes effect without a restart.
-        if service_settings is not None:
-            object.__setattr__(
-                service_settings,
-                "enable_cloud_ai",
-                updated.enable_cloud_ai,
-            )
+        # PUT must apply the persisted AI toggles to the running process just
+        # like PATCH does, so the flags take effect without a restart.
+        _sync_runtime_ai_toggles(service_settings, updated, ai_pipeline)
         return settings_response(updated, engines.names())
 
     @router.patch("", response_model=SettingsResponse)
@@ -89,15 +110,15 @@ def settings_router(
         settings_fields = {
             "max_concurrent_downloads",
             "enable_cloud_ai",
+            "enable_bt_seeding",
         }
         settings_update_kwargs: dict[str, object] = {}
         for key in list(patch_data.keys()):
             if key in settings_fields:
                 settings_update_kwargs[key] = patch_data.pop(key)
 
-        updated_app_settings = None
         if settings_update_kwargs:
-            updated_app_settings = settings_service.update(
+            settings_service.update(
                 SettingsUpdate(**settings_update_kwargs)  # type: ignore[arg-type]
             )
 
@@ -107,14 +128,13 @@ def settings_router(
             for key, value in patch_data.items():
                 if hasattr(service_settings, key):
                     object.__setattr__(service_settings, key, value)
-            # enable_cloud_ai is persisted in the settings store, so mirror the
-            # stored value onto the runtime settings object as well.
-            if updated_app_settings is not None:
-                object.__setattr__(
-                    service_settings,
-                    "enable_cloud_ai",
-                    updated_app_settings.enable_cloud_ai,
-                )
+
+        # The AI toggles are persisted in the settings store, so mirror the
+        # stored values onto the runtime settings object and start seeding
+        # right away when the user just opted in.
+        _sync_runtime_ai_toggles(
+            service_settings, settings_service.current(), ai_pipeline
+        )
 
         return settings_response(settings_service.current(), engines.names())
 
@@ -127,6 +147,7 @@ def settings_router(
             enable_media_agent=cfg.enable_media_agent if cfg else True,
             enable_verification_agent=cfg.enable_verification_agent if cfg else True,
             enable_cloud_ai=cfg.enable_cloud_ai if cfg else False,
+            enable_bt_seeding=cfg.enable_bt_seeding if cfg else False,
             groq_key_available=bool(cfg.groq_api_key) if cfg else False,
             max_concurrent_downloads=cfg.max_concurrent_downloads if cfg else 4,
             max_concurrent_conversions=cfg.max_concurrent_conversions if cfg else 2,

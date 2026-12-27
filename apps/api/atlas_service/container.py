@@ -147,6 +147,11 @@ def build_container(
     # explicitly, which keeps deployments in control of the gate.
     if os.environ.get("ATLAS_ENABLE_CLOUD_AI") is None:
         object.__setattr__(settings, "enable_cloud_ai", app_settings.enable_cloud_ai)
+    # The BitTorrent seeding toggle follows the same rule: the persisted
+    # AppSettings value drives the opt-in unless ATLAS_ENABLE_BT_SEEDING is
+    # set explicitly for deployments that need to force the gate.
+    if os.environ.get("ATLAS_ENABLE_BT_SEEDING") is None:
+        object.__setattr__(settings, "enable_bt_seeding", app_settings.enable_bt_seeding)
 
     model_path = _bundled_model_path()
     memory_db_path = settings.data_directory / "ai_memory.db"
@@ -159,6 +164,7 @@ def build_container(
         llm_provider: LocalLLMProvider | None = LocalLLMProvider(
             models_dir=settings.data_directory / "models",
             knowledge=knowledge_store,
+            enable_bt_seeding=settings.enable_bt_seeding,
         )
         # Tier 2 of the hybrid stack: the tiny Qwen2.5-0.5B model that answers
         # classifier misses without loading Phi-4 Mini. It never replaces the
@@ -166,6 +172,7 @@ def build_container(
         tiny_provider = TinyLLMProvider(
             models_dir=settings.data_directory / "models",
             knowledge=knowledge_store,
+            enable_bt_seeding=settings.enable_bt_seeding,
         )
     else:
         import logging as _logging  # noqa: PLC0415

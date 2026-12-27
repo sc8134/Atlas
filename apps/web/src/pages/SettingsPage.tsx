@@ -13,6 +13,7 @@ interface FeatureFlags {
   enable_media_agent: boolean
   enable_verification_agent: boolean
   enable_cloud_ai: boolean
+  enable_bt_seeding: boolean
   groq_key_available: boolean
   max_concurrent_downloads: number
   max_concurrent_conversions: number
@@ -399,6 +400,16 @@ export default function SettingsPage() {
                     await patchFeatureFlag({ enable_verification_agent: val })
                   }}
                   label="Checksum and format verification after every download"
+                />
+              </Field>
+              <Field label="Help other Atlas users download faster (seed AI model via BitTorrent)">
+                <Toggle
+                  checked={flags.enable_bt_seeding}
+                  onChange={async (val) => {
+                    setFlags({ ...flags, enable_bt_seeding: val })
+                    await patchFeatureFlag({ enable_bt_seeding: val })
+                  }}
+                  label="Opt-in: share the downloaded AI model over BitTorrent (DHT-only, uses your upload bandwidth)"
                 />
               </Field>
               <Field label="Use cloud AI for complex queries (requires Groq API key)">

@@ -50,6 +50,7 @@ function setupMocks(settings: Settings = baseSettings) {
         enable_media_agent: true,
         enable_verification_agent: true,
         enable_cloud_ai: false,
+        enable_bt_seeding: false,
         groq_key_available: false,
         max_concurrent_downloads: 3,
         max_concurrent_conversions: 2,
@@ -189,6 +190,7 @@ describe('SettingsPage', () => {
           enable_media_agent: true,
           enable_verification_agent: true,
           enable_cloud_ai: false,
+          enable_bt_seeding: false,
           groq_key_available: true,
           max_concurrent_downloads: 3,
           max_concurrent_conversions: 2,
@@ -217,6 +219,41 @@ describe('SettingsPage', () => {
       expect(patchCall).toBeDefined()
       const init = patchCall?.[1] as RequestInit
       expect(JSON.parse(String(init.body))).toMatchObject({ enable_cloud_ai: true })
+    })
+  })
+
+  it('renders the BitTorrent seeding toggle with its opt-in hint', async () => {
+    setupMocks()
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+    expect(
+      screen.getByText('Help other Atlas users download faster (seed AI model via BitTorrent)'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/share the downloaded AI model over BitTorrent/i),
+    ).toBeInTheDocument()
+  })
+
+  it('patches enable_bt_seeding when the seeding toggle is switched on', async () => {
+    setupMocks()
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+
+    const seedingLabel = screen
+      .getByText(/share the downloaded AI model over BitTorrent/i)
+      .closest('label')
+    const seedingInput = seedingLabel?.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement
+    fireEvent.click(seedingInput)
+
+    await waitFor(() => {
+      const patchCall = mockFetch.mock.calls.find(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+      )
+      expect(patchCall).toBeDefined()
+      const init = patchCall?.[1] as RequestInit
+      expect(JSON.parse(String(init.body))).toMatchObject({ enable_bt_seeding: true })
     })
   })
 })

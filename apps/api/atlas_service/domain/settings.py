@@ -41,6 +41,10 @@ class AppSettings(BaseModel):
     # Opt-in gate for Tier 3 Groq cloud escalation; persisted so the Settings
     # toggle survives a service restart without an env var.
     enable_cloud_ai: bool = False
+    # Opt-in BitTorrent seeding of downloaded AI models. Seeding starts in a
+    # background aria2c process after a model download completes (or at service
+    # start when the file is already on disk), so it never blocks the app.
+    enable_bt_seeding: bool = False
 
 
 class SettingsUpdate(BaseModel):
@@ -57,3 +61,4 @@ class SettingsUpdate(BaseModel):
     organize_by_category: bool | None = None
     verify_checksums: bool | None = None
     enable_cloud_ai: bool | None = None
+    enable_bt_seeding: bool | None = None

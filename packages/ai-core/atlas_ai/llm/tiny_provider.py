@@ -30,9 +30,9 @@ from atlas_ai.llm.aria2_download_manager import (
     DownloadState,
 )
 from atlas_ai.llm.provider import (
+    _DEFAULT_ARIA2C_PATH,
     LLMStatus,
     _build_system_prompt,
-    _DEFAULT_ARIA2C_PATH,
 )
 
 if TYPE_CHECKING:
@@ -72,6 +72,7 @@ class TinyLLMProvider:
         n_threads: int = 4,
         knowledge: KnowledgeStore | None = None,
         aria2c_path: Path | None = None,
+        enable_bt_seeding: bool = False,
     ) -> None:
         self._models_dir = models_dir or default_tiny_models_dir()
         self._model_filename = model_filename
@@ -100,7 +101,21 @@ class TinyLLMProvider:
                 model_path=self._model_path,
                 download_url=self._download_url,
                 aria2c_path=resolved_aria2c,
+                enable_bt_seeding=enable_bt_seeding,
             )
+
+    def start_bt_seeding(self) -> None:
+        """Opt-in seeding of the downloaded tiny model; logs instead of raising."""
+        if self._aria2c_manager is None:
+            logger.warning(
+                "BitTorrent seeding unavailable: aria2c not present for %s",
+                self._model_path,
+            )
+            return
+        try:
+            self._aria2c_manager.start_seeding()
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.warning("BitTorrent seeding failed for %s: %s", self._model_path, exc)
 
     # ------------------------------------------------------------------
     # Public API

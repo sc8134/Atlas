@@ -79,7 +79,8 @@ def create_app(
         dependencies=[Depends(container.guard.require)],
     )
     api.include_router(settings_router(
-        container.settings_service, container.engines, container.settings
+        container.settings_service, container.engines, container.settings,
+        container.ai_pipeline,
     ))
     api.include_router(engines_router(container.engines))
     api.include_router(downloads_router(

@@ -77,6 +77,7 @@ class SettingsResponse(BaseModel):
     organize_by_category: bool
     verify_checksums: bool
     enable_cloud_ai: bool
+    enable_bt_seeding: bool
 
 
 class SettingsUpdateRequest(BaseModel):
@@ -93,6 +94,7 @@ class SettingsUpdateRequest(BaseModel):
     organize_by_category: bool | None = None
     verify_checksums: bool | None = None
     enable_cloud_ai: bool | None = None
+    enable_bt_seeding: bool | None = None
 
 
 class EngineStatusResponse(BaseModel):
@@ -176,6 +178,7 @@ def settings_response(
         organize_by_category=settings.organize_by_category,
         verify_checksums=settings.verify_checksums,
         enable_cloud_ai=settings.enable_cloud_ai,
+        enable_bt_seeding=settings.enable_bt_seeding,
     )
 
 
@@ -203,4 +206,6 @@ def settings_update_from_request(payload: SettingsUpdateRequest) -> SettingsUpda
         changes["verify_checksums"] = payload.verify_checksums
     if payload.enable_cloud_ai is not None:
         changes["enable_cloud_ai"] = payload.enable_cloud_ai
+    if payload.enable_bt_seeding is not None:
+        changes["enable_bt_seeding"] = payload.enable_bt_seeding
     return SettingsUpdate.model_validate(changes)

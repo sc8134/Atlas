@@ -111,6 +111,7 @@ export interface Settings {
   organize_by_category: boolean
   verify_checksums: boolean
   enable_cloud_ai?: boolean
+  enable_bt_seeding?: boolean
 }
 
 export interface SettingsUpdate {
@@ -125,6 +126,7 @@ export interface SettingsUpdate {
   organize_by_category?: boolean
   verify_checksums?: boolean
   enable_cloud_ai?: boolean
+  enable_bt_seeding?: boolean
 }
 
 export interface CreateDownloadPayload {
