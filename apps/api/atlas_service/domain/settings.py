@@ -38,6 +38,9 @@ class AppSettings(BaseModel):
     chunk_count: int = Field(default=4, ge=1, le=16)
     organize_by_category: bool = True
     verify_checksums: bool = False
+    # Opt-in gate for Tier 3 Groq cloud escalation; persisted so the Settings
+    # toggle survives a service restart without an env var.
+    enable_cloud_ai: bool = False
 
 
 class SettingsUpdate(BaseModel):
@@ -53,3 +56,4 @@ class SettingsUpdate(BaseModel):
     chunk_count: int | None = Field(default=None, ge=1, le=16)
     organize_by_category: bool | None = None
     verify_checksums: bool | None = None
+    enable_cloud_ai: bool | None = None

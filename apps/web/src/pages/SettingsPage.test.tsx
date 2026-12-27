@@ -49,7 +49,7 @@ function setupMocks(settings: Settings = baseSettings) {
         enable_llm: true,
         enable_media_agent: true,
         enable_verification_agent: true,
-        enable_cloud_ai: true,
+        enable_cloud_ai: false,
         groq_key_available: false,
         max_concurrent_downloads: 3,
         max_concurrent_conversions: 2,
@@ -179,7 +179,30 @@ describe('SettingsPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('patches enable_cloud_ai when the cloud AI toggle is switched off', async () => {
+  it('labels the cloud AI toggle as opt-in once a Groq key is configured', async () => {
+    mockFetchSettings.mockResolvedValue(baseSettings)
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          enable_llm: true,
+          enable_media_agent: true,
+          enable_verification_agent: true,
+          enable_cloud_ai: false,
+          groq_key_available: true,
+          max_concurrent_downloads: 3,
+          max_concurrent_conversions: 2,
+          low_spec_mode: false,
+        }),
+    })
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+    expect(
+      screen.getByText(/Opt-in: escalate hard queries to Groq \(Llama 3\.3 70B\)/i),
+    ).toBeInTheDocument()
+  })
+
+  it('patches enable_cloud_ai when the cloud AI toggle is switched on', async () => {
     setupMocks()
     render(<SettingsPage />)
     await waitFor(() => screen.queryByText('Loading...') === null)
@@ -193,7 +216,7 @@ describe('SettingsPage', () => {
       )
       expect(patchCall).toBeDefined()
       const init = patchCall?.[1] as RequestInit
-      expect(JSON.parse(String(init.body))).toMatchObject({ enable_cloud_ai: false })
+      expect(JSON.parse(String(init.body))).toMatchObject({ enable_cloud_ai: true })
     })
   })
 })

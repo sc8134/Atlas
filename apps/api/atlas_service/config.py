@@ -61,8 +61,11 @@ class ServiceSettings(BaseSettings):
     migrations_directory: Path | None = None
     groq_api_key: str | None = None
     # Tier 3 gate: cloud escalation only happens when a Groq key exists AND
-    # the user kept the "Use cloud AI for complex queries" toggle on.
-    enable_cloud_ai: bool = True
+    # the user turned the "Use cloud AI for complex queries" toggle on. The
+    # default is opt-in so a configured ATLAS_GROQ_API_KEY never starts
+    # shipping chat text to the cloud by itself; the persisted toggle (see
+    # AppSettings.enable_cloud_ai) overrides this default at startup.
+    enable_cloud_ai: bool = False
 
     # Feature flags
     enable_llm: bool = True

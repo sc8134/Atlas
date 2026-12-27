@@ -76,6 +76,7 @@ class SettingsResponse(BaseModel):
     chunk_count: int
     organize_by_category: bool
     verify_checksums: bool
+    enable_cloud_ai: bool
 
 
 class SettingsUpdateRequest(BaseModel):
@@ -91,6 +92,7 @@ class SettingsUpdateRequest(BaseModel):
     chunk_count: int | None = Field(default=None, ge=1, le=16)
     organize_by_category: bool | None = None
     verify_checksums: bool | None = None
+    enable_cloud_ai: bool | None = None
 
 
 class EngineStatusResponse(BaseModel):
@@ -173,6 +175,7 @@ def settings_response(
         chunk_count=settings.chunk_count,
         organize_by_category=settings.organize_by_category,
         verify_checksums=settings.verify_checksums,
+        enable_cloud_ai=settings.enable_cloud_ai,
     )
 
 
@@ -198,4 +201,6 @@ def settings_update_from_request(payload: SettingsUpdateRequest) -> SettingsUpda
         changes["organize_by_category"] = payload.organize_by_category
     if payload.verify_checksums is not None:
         changes["verify_checksums"] = payload.verify_checksums
+    if payload.enable_cloud_ai is not None:
+        changes["enable_cloud_ai"] = payload.enable_cloud_ai
     return SettingsUpdate.model_validate(changes)

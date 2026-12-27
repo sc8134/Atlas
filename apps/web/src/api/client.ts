@@ -110,6 +110,7 @@ export interface Settings {
   chunk_count: number
   organize_by_category: boolean
   verify_checksums: boolean
+  enable_cloud_ai?: boolean
 }
 
 export interface SettingsUpdate {
@@ -123,6 +124,7 @@ export interface SettingsUpdate {
   chunk_count?: number
   organize_by_category?: boolean
   verify_checksums?: boolean
+  enable_cloud_ai?: boolean
 }
 
 export interface CreateDownloadPayload {

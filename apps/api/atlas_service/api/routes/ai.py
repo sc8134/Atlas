@@ -97,8 +97,8 @@ NO_MEDIA_REPLY = (
 # --- Hybrid 3-tier routing helpers -----------------------------------------
 # Tier 1: NLP classifier (CONFIDENCE_THRESHOLD above).
 # Tier 2: TinyLLMProvider (Qwen2.5-0.5B, local).
-# Tier 3: Groq cloud API, only when ATLAS_GROQ_API_KEY is set and the
-#         "Use cloud AI for complex queries" toggle stays on.
+# Tier 3: Groq cloud API, opt-in -- a Groq key alone is not enough; the
+#         "Use cloud AI for complex queries" toggle (default off) must be on.
 
 # Multi-step phrasing that hints at reasoning rather than one command.
 _MULTI_STEP_RE = re.compile(r"\b(and then|then |after that|step by step)\b", re.IGNORECASE)
@@ -118,11 +118,15 @@ _TINY_UNCERTAIN_PREFIXES = (
 
 
 def _looks_complex(message: str) -> bool:
-    """Heuristic for queries that need Tier 3 reasoning power."""
+    """Heuristic for queries that need Tier 3 reasoning power.
+
+    Deliberately narrow: only long or explicitly multi-step phrasing counts as
+    complex. Plain questions ("what is downloading right now?") stay local so a
+    configured Groq key never turns ordinary command text into cloud traffic;
+    Tier 2 replies that could not really answer still escalate separately.
+    """
     text = message.strip()
     if len(text) >= _COMPLEX_QUERY_MIN_CHARS:
-        return True
-    if "?" in text:
         return True
     return bool(_MULTI_STEP_RE.search(text))
 
@@ -872,7 +876,14 @@ def ai_router(
             ready=bool(info["ready"]),
             download_progress=reported_progress,
             error=str(error_value) if error_value else None,
-            groq_available=bool(info["groq_available"]),
+            # The Groq key lives on service_settings (it is never handed to the
+            # primary provider), so key availability cannot flip with the
+            # cloud-AI toggle.
+            groq_available=(
+                bool(service_settings.groq_api_key)
+                if service_settings is not None
+                else bool(info.get("groq_available"))
+            ),
         )
 
     @router.get("/tiny/status", response_model=LLMStatusResponse)

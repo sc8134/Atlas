@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -141,16 +142,22 @@ def build_container(
     )
     ui_access = UiAccess()
 
+    # The cloud-AI toggle is persisted in the settings store; apply the stored
+    # value over the env-derived default unless ATLAS_ENABLE_CLOUD_AI is set
+    # explicitly, which keeps deployments in control of the gate.
+    if os.environ.get("ATLAS_ENABLE_CLOUD_AI") is None:
+        object.__setattr__(settings, "enable_cloud_ai", app_settings.enable_cloud_ai)
+
     model_path = _bundled_model_path()
     memory_db_path = settings.data_directory / "ai_memory.db"
     knowledge_store = KnowledgeStore()
     tiny_provider: TinyLLMProvider | None = None
     if settings.enable_llm:
+        # The Groq key is deliberately NOT handed to the primary provider: it
+        # is passed per request to the Tier 3 adapter only, so the cloud-AI
+        # toggle can never change drawer replies or the local model path.
         llm_provider: LocalLLMProvider | None = LocalLLMProvider(
             models_dir=settings.data_directory / "models",
-            groq_api_key=(
-                settings.groq_api_key if settings.enable_cloud_ai else None
-            ),
             knowledge=knowledge_store,
         )
         # Tier 2 of the hybrid stack: the tiny Qwen2.5-0.5B model that answers

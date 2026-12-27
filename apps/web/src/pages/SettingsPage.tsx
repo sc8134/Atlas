@@ -410,7 +410,7 @@ export default function SettingsPage() {
                   }}
                   label={
                     flags.groq_key_available
-                      ? 'Escalate hard queries to Groq (Llama 3.3 70B) after the local tiny model'
+                      ? 'Opt-in: escalate hard queries to Groq (Llama 3.3 70B) after the local tiny model'
                       : 'Groq API key not set — set ATLAS_GROQ_API_KEY to enable cloud escalation'
                   }
                 />

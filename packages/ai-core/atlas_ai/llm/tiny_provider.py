@@ -68,7 +68,7 @@ class TinyLLMProvider:
         models_dir: Path | None = None,
         model_filename: str = TINY_MODEL_FILENAME,
         download_url: str = TINY_MODEL_DOWNLOAD_URL,
-        n_ctx: int = 1024,
+        n_ctx: int = 2048,
         n_threads: int = 4,
         knowledge: KnowledgeStore | None = None,
         aria2c_path: Path | None = None,
@@ -179,7 +179,7 @@ class TinyLLMProvider:
     async def chat(
         self,
         messages: list[dict[str, str]],
-        max_tokens: int = 256,
+        max_tokens: int = 512,
         temperature: float = 0.7,
     ) -> str:
         """Generate a Tier 2 reply with the tiny local model.
@@ -189,7 +189,10 @@ class TinyLLMProvider:
         always hand something useful back to the user.
         """
         if self._status == LLMStatus.NOT_DOWNLOADED:
-            asyncio.create_task(self._download_and_load())
+            # Route the first download through ensure_ready so the aria2c
+            # manager is used whenever it is available; /ai/tiny/status then
+            # reports live progress instead of staying on "Not installed".
+            asyncio.create_task(self.ensure_ready())
             return (
                 f"I'm downloading the tiny AI model for the first time "
                 f"(~{TINY_MODEL_SIZE_MB:.0f} MB). Atlas works normally while "

@@ -379,15 +379,6 @@ class LocalLLMProvider:
     # Groq cloud fallback (Tier 3)
     # ------------------------------------------------------------------
 
-    @property
-    def groq_available(self) -> bool:
-        """Whether a Groq API key is currently configured."""
-        return bool(self._groq_api_key)
-
-    def set_groq_api_key(self, api_key: str | None) -> None:
-        """Update the Groq key at runtime (used by the cloud-AI toggle)."""
-        self._groq_api_key = api_key
-
     async def groq_chat(
         self,
         messages: list[dict[str, str]],

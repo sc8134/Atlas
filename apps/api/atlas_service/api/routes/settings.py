@@ -80,23 +80,33 @@ def settings_router(
         # Only pass fields that belong to SettingsUpdate; the rest go to service_settings
         settings_fields = {
             "max_concurrent_downloads",
+            "enable_cloud_ai",
         }
         settings_update_kwargs: dict[str, object] = {}
         for key in list(patch_data.keys()):
             if key in settings_fields:
                 settings_update_kwargs[key] = patch_data.pop(key)
 
+        updated_app_settings = None
         if settings_update_kwargs:
-            settings_service.update(
+            updated_app_settings = settings_service.update(
                 SettingsUpdate(**settings_update_kwargs)  # type: ignore[arg-type]
             )
 
-        # Persist feature flags on the service_settings object (in-memory for the
-        # running process; a full restart picks them up from env vars).
+        # Remaining feature flags live on the service_settings object for the
+        # running process (a full restart picks them up from env vars).
         if service_settings is not None:
             for key, value in patch_data.items():
                 if hasattr(service_settings, key):
                     object.__setattr__(service_settings, key, value)
+            # enable_cloud_ai is persisted in the settings store, so mirror the
+            # stored value onto the runtime settings object as well.
+            if updated_app_settings is not None:
+                object.__setattr__(
+                    service_settings,
+                    "enable_cloud_ai",
+                    updated_app_settings.enable_cloud_ai,
+                )
 
         return settings_response(settings_service.current(), engines.names())
 
@@ -108,7 +118,7 @@ def settings_router(
             enable_llm=cfg.enable_llm if cfg else True,
             enable_media_agent=cfg.enable_media_agent if cfg else True,
             enable_verification_agent=cfg.enable_verification_agent if cfg else True,
-            enable_cloud_ai=cfg.enable_cloud_ai if cfg else True,
+            enable_cloud_ai=cfg.enable_cloud_ai if cfg else False,
             groq_key_available=bool(cfg.groq_api_key) if cfg else False,
             max_concurrent_downloads=cfg.max_concurrent_downloads if cfg else 4,
             max_concurrent_conversions=cfg.max_concurrent_conversions if cfg else 2,
