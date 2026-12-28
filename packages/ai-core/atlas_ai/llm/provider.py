@@ -508,12 +508,24 @@ class LocalLLMProvider:
                 "llama-cpp-python is not installed. "
                 "Run: pip install llama-cpp-python"
             ) from exc
-        return Llama(
-            model_path=str(self._model_path),
-            n_ctx=self._n_ctx,
-            n_threads=self._n_threads,
-            verbose=False,
-        )
+        try:
+            return Llama(
+                model_path=str(self._model_path),
+                n_ctx=self._n_ctx,
+                n_threads=self._n_threads,
+                verbose=False,
+            )
+        except OSError as exc:
+            # WinError 8 = not enough memory, WinError 107341795 = no system
+            # resources. Both mean the system ran out of RAM to map the model.
+            err_str = str(exc)
+            if any(code in err_str for code in ("8", "107341795", "1455", "14")):
+                raise RuntimeError(
+                    f"Not enough memory to load AI model ({self._model_path.name}). "
+                    "Close other applications to free up RAM (need ~2.5 GB free) "
+                    "and try again."
+                ) from exc
+            raise
 
     def _run_inference(
         self,
