@@ -18,6 +18,14 @@ Full tracker-based seeding would additionally require announce access to a
 public tracker; the DHT-only seed deliberately avoids announcing to any
 third-party tracker.  Seeding failures are logged and never propagate: the
 download path stays usable even when aria2c seeding is unavailable.
+
+Seeding lifetime is explicit: aria2c runs with ``--seed-ratio=0.0`` so the
+seeder keeps serving until the user turns the toggle off (``stop_seeding``)
+or the service exits, instead of exiting after aria2c's default ratio of
+one uploaded copy.  A stored ``.torrent`` is only reused while its recorded
+file length still matches the model on disk (a torrent hashed from an
+interrupted partial download is rebuilt); seeding is skipped entirely while
+an aria2 ``.aria2`` control file exists, because the model is still partial.
 """
 
 from __future__ import annotations
@@ -148,12 +156,36 @@ def _write_minimal_torrent(model_path: Path) -> tuple[Path, str]:
     torrent_path.with_name(torrent_path.name + ".infohash").write_text(
         info_hash, encoding="ascii"
     )
+    # Sidecar recording the model size the torrent was hashed from, so a
+    # later run can detect a stale torrent (e.g. built from a partial file)
+    # without re-reading or re-hashing the multi-gigabyte model.
+    torrent_path.with_name(torrent_path.name + ".size").write_text(
+        str(model_path.stat().st_size), encoding="ascii"
+    )
     return torrent_path, info_hash
 
 
 def _magnet_link(info_hash: str, name: str) -> str:
     """Magnet URI for a trackerless (DHT-only) swarm."""
     return f"magnet:?xt=urn:btih:{info_hash}&dn={name}"
+
+
+def _aria2_control_path(model_path: Path) -> Path:
+    """aria2 control file for the model; present only while a run is partial."""
+    return model_path.with_name(model_path.name + ".aria2")
+
+
+def _terminate_seed_process(proc: subprocess.Popen[bytes]) -> None:
+    """Stop one seeding process; terminate first, kill when it ignores that."""
+    try:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    except Exception as exc:  # pragma: no cover - teardown is best effort
+        logger.warning("BitTorrent seeding process teardown failed: %s", exc)
 
 
 class DownloadState(StrEnum):
@@ -267,6 +299,15 @@ class Aria2cDownloadManager:
         if running:
             return True
 
+        # An aria2 control file means the model on disk is still a partial
+        # download; seeding it would announce a hash for wrong-length data.
+        if _aria2_control_path(self._model_path).exists():
+            logger.debug(
+                "BitTorrent seeding deferred: %s still has an aria2 control file",
+                self._model_path.name,
+            )
+            return False
+
         aria2c = str(self._aria2c_path)
         if not os.path.isfile(aria2c):
             logger.warning(
@@ -290,6 +331,9 @@ class Aria2cDownloadManager:
             "--bt-seed-unverified=true",
             # Trackerless swarm discovery; no third-party tracker is used.
             "--enable-dht=true",
+            # Seed indefinitely: the user's toggle (stop_seeding) and service
+            # exit bound the seeder, not aria2c's default one-copy ratio.
+            "--seed-ratio=0.0",
             "--dir=" + str(self._model_path.parent),
             "--console-log-level=warn",
             "--summary-interval=0",
@@ -312,8 +356,8 @@ class Aria2cDownloadManager:
 
         self._seed_process = proc
         # Stop seeding with the service process instead of leaking a seeder
-        # that outlives Atlas after a quit.
-        atexit.register(proc.terminate)
+        # that outlives Atlas after a quit; terminate then kill if needed.
+        atexit.register(_terminate_seed_process, proc)
 
         if info_hash:
             logger.info(
@@ -325,17 +369,85 @@ class Aria2cDownloadManager:
             logger.info("BitTorrent seeding started for %s", self._model_path.name)
         return True
 
+    def set_seeding_enabled(self, enabled: bool) -> None:
+        """Update the opt-in flag at runtime (Settings toggle changes)."""
+        self._enable_bt_seeding = enabled
+
+    def stop_seeding(self) -> None:
+        """Stop the running seeder so the opt-out takes effect immediately.
+
+        Also disables further automatic seeding triggers until the toggle is
+        turned back on.  Never raises.
+        """
+        self._enable_bt_seeding = False
+        with self._lock:
+            proc = self._seed_process
+            self._seed_process = None
+        if proc is None:
+            return
+        _terminate_seed_process(proc)
+        logger.info("BitTorrent seeding stopped for %s", self._model_path.name)
+
+    def is_seeding(self) -> bool:
+        """Whether a seeding process is currently running."""
+        with self._lock:
+            return self._seed_process is not None and self._seed_process.poll() is None
+
+    def magnet_link(self) -> str | None:
+        """Magnet URI of the generated swarm, when a torrent already exists.
+
+        Reads only the ``.infohash`` sidecar, so surfacing the magnet to the
+        settings/status API never re-hashes the model.  Never raises.
+        """
+        torrent_path = self._model_path.with_name(self._model_path.name + ".torrent")
+        infohash_path = torrent_path.with_name(torrent_path.name + ".infohash")
+        try:
+            if not torrent_path.is_file() or not infohash_path.is_file():
+                return None
+            stored = infohash_path.read_text(encoding="ascii").strip()
+        except OSError:
+            return None
+        if not stored:
+            return None
+        return _magnet_link(stored, self._model_path.name)
+
     def _ensure_torrent(self) -> tuple[Path | None, str | None]:
-        """Return the torrent path + info hash, building the file when absent."""
+        """Return the torrent path + info hash, building the file when absent.
+
+        A stored torrent is reused only while its recorded model length still
+        matches the file on disk; otherwise it was hashed from a different
+        (typically partial) download and is rebuilt.
+        """
         torrent_path = self._model_path.with_name(self._model_path.name + ".torrent")
         if torrent_path.is_file():
             infohash_path = torrent_path.with_name(torrent_path.name + ".infohash")
+            size_path = torrent_path.with_name(torrent_path.name + ".size")
             stored = (
                 infohash_path.read_text(encoding="ascii").strip()
                 if infohash_path.is_file()
                 else ""
             )
-            return torrent_path, stored or None
+            torrent_size: int | None = None
+            model_size: int | None = None
+            try:
+                torrent_size = (
+                    int(size_path.read_text(encoding="ascii").strip())
+                    if size_path.is_file()
+                    else None
+                )
+                model_size = self._model_path.stat().st_size
+            except (OSError, ValueError):
+                torrent_size = None
+            if (
+                torrent_size is not None
+                and model_size is not None
+                and torrent_size == model_size
+                and stored
+            ):
+                return torrent_path, stored
+            logger.info(
+                "Rebuilding stale BitTorrent torrent for %s", self._model_path.name
+            )
         built_path, info_hash = _write_minimal_torrent(self._model_path)
         return built_path, info_hash
 

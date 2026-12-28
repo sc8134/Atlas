@@ -99,7 +99,7 @@ def test_seeding_reuses_existing_torrent_without_rebuilding(
     # Build with seeding off so no background thread races this test, then
     # flip the opt-in flag before calling start_seeding() directly.
     manager = _manager(tmp_path, aria2c_exists=True, enable_bt_seeding=False)
-    manager._enable_bt_seeding = True
+    manager.set_seeding_enabled(True)
     torrent_path, info_hash = _write_minimal_torrent(_model_file(tmp_path))
     assert torrent_path.is_file()
 
@@ -112,8 +112,99 @@ def test_seeding_reuses_existing_torrent_without_rebuilding(
     cmd = popen.call_args.args[0]
     assert "--bt-seed-unverified=true" in cmd
     assert "--enable-dht=true" in cmd
+    # Explicit seed lifetime: indefinite while the toggle is on, instead of
+    # aria2c's default exit after one uploaded copy.
+    assert "--seed-ratio=0.0" in cmd
     assert str(torrent_path) in cmd
     assert popen.call_args.kwargs["stdout"] is not None
+
+    # The sidecar records the hashed size and magnet_link() exposes the swarm.
+    size_sidecar = torrent_path.with_name(torrent_path.name + ".size")
+    assert size_sidecar.read_text(encoding="ascii").strip() == str(
+        (_model_file(tmp_path)).stat().st_size
+    )
+    magnet = manager.magnet_link()
+    assert magnet is not None
+    assert magnet.startswith("magnet:?xt=urn:btih:" + info_hash)
+
+
+def test_stale_torrent_from_partial_download_is_rebuilt(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    model = _model_file(tmp_path)
+    manager = _manager(tmp_path, aria2c_exists=True, enable_bt_seeding=False)
+    manager.set_seeding_enabled(True)
+    # Simulate a torrent hashed from an interrupted, shorter partial file.
+    partial = tmp_path / "model.gguf"
+    partial.write_bytes(b"partial-bytes-only")
+    _write_minimal_torrent(partial)
+    torrent_path = partial.with_name(partial.name + ".torrent")
+    stale_bytes = torrent_path.read_bytes()
+
+    model.write_bytes(b"0123456789" * 40)  # resumed file is now longer
+
+    with patch(
+        "atlas_ai.llm.aria2_download_manager.subprocess.Popen"
+    ) as popen:
+        popen.return_value.poll.return_value = None
+        assert manager.start_seeding() is True
+
+    rebuilt = torrent_path.read_bytes()
+    assert rebuilt != stale_bytes
+    assert torrent_path.with_name(torrent_path.name + ".size").read_text(
+        encoding="ascii"
+    ).strip() == str(model.stat().st_size)
+    # The spawned seeder points at the rebuilt torrent for the real file.
+    assert str(torrent_path) in popen.call_args.args[0]
+
+
+def test_seeding_skipped_while_aria2_control_file_exists(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
+    manager = _manager(tmp_path, aria2c_exists=True, enable_bt_seeding=False)
+    control = tmp_path / "model.gguf.aria2"
+    control.write_bytes(b"aria2 control")
+    manager.set_seeding_enabled(True)
+
+    with patch(
+        "atlas_ai.llm.aria2_download_manager.subprocess.Popen"
+    ) as popen:
+        assert manager.start_seeding() is False
+    popen.assert_not_called()
+    # Nothing is hashed or written while the model is still partial.
+    assert not (tmp_path / "model.gguf.torrent").exists()
+
+
+def test_stop_seeding_terminates_running_process(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    manager = _manager(tmp_path, aria2c_exists=True, enable_bt_seeding=False)
+    manager.set_seeding_enabled(True)
+
+    with patch(
+        "atlas_ai.llm.aria2_download_manager.subprocess.Popen"
+    ) as popen:
+        popen.return_value.poll.return_value = None
+        assert manager.start_seeding() is True
+        assert manager.is_seeding() is True
+        manager.stop_seeding()
+
+    popen.return_value.terminate.assert_called_once()
+    assert manager.is_seeding() is False
+    # The opt-out also disables later automatic seeding triggers.
+    assert manager.start_seeding() is False
+
+
+def test_magnet_link_is_none_before_a_torrent_exists(tmp_path: Path) -> None:
+    # Built with seeding off so no background seeding thread writes a torrent.
+    manager = _manager(tmp_path, aria2c_exists=True, enable_bt_seeding=False)
+    assert manager.magnet_link() is None
+    assert manager.stop_seeding() is None
+
 
 
 def test_torrent_piece_length_is_power_of_two() -> None:

@@ -256,4 +256,39 @@ describe('SettingsPage', () => {
       expect(JSON.parse(String(init.body))).toMatchObject({ enable_bt_seeding: true })
     })
   })
+
+  it('shows the model swarm magnet link when the backend exposes one', async () => {
+    mockFetchSettings.mockResolvedValue(baseSettings)
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          enable_llm: true,
+          enable_media_agent: true,
+          enable_verification_agent: true,
+          enable_cloud_ai: false,
+          enable_bt_seeding: true,
+          groq_key_available: false,
+          max_concurrent_downloads: 3,
+          max_concurrent_conversions: 2,
+          low_spec_mode: false,
+          bt_seed_magnet: 'magnet:?xt=urn:btih:abc123&dn=model.gguf',
+        }),
+    })
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+    expect(
+      screen.getByText(/share it with another Atlas install so it can pull the model from peers/i),
+    ).toBeInTheDocument()
+    expect(screen.getByText('magnet:?xt=urn:btih:abc123&dn=model.gguf')).toBeInTheDocument()
+  })
+
+  it('hides the magnet link when no torrent has been generated yet', async () => {
+    setupMocks()
+    render(<SettingsPage />)
+    await waitFor(() => screen.queryByText('Loading...') === null)
+    expect(
+      screen.queryByText(/model swarm magnet link/i),
+    ).not.toBeInTheDocument()
+  })
 })

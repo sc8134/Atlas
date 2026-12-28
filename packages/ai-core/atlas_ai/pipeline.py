@@ -194,6 +194,27 @@ class AIPipeline:
             )
             thread.start()
 
+    def stop_bt_seeding(self) -> None:
+        """Stop the seeders when the user turns the toggle off; never blocks."""
+        providers: list[LocalLLMProvider | TinyLLMProvider] = [
+            p for p in (self._llm, self._tiny) if p is not None
+        ]
+        for provider in providers:
+            thread = threading.Thread(
+                target=provider.stop_bt_seeding, daemon=True
+            )
+            thread.start()
+
+    def bt_seed_magnet(self) -> str | None:
+        """Magnet URI of the generated model swarm, for manual sharing."""
+        for provider in (self._llm, self._tiny):
+            if provider is None:
+                continue
+            magnet = provider.bt_seed_magnet()
+            if magnet:
+                return magnet
+        return None
+
 
     async def run(
         self,

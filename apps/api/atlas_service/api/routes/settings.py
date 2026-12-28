@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from typing import TYPE_CHECKING, Any
@@ -40,6 +41,10 @@ class FeatureFlagsResponse(BaseModel):
     max_concurrent_downloads: int
     max_concurrent_conversions: int
     low_spec_mode: bool
+    # Magnet URI of the generated model swarm, exposed so the user can share
+    # it with another Atlas install (the DHT-only seed has no tracker to
+    # discover it from).  None until a torrent has been generated.
+    bt_seed_magnet: str | None = None
 
 
 class FeatureFlagsPatch(BaseModel):
@@ -55,27 +60,60 @@ class FeatureFlagsPatch(BaseModel):
     low_spec_mode: bool | None = None
 
 
+# Runtime AI toggles that mirror the persisted value onto ServiceSettings,
+# mapped to the env var that, when set, keeps the deployment gate authoritative
+# instead of letting an unrelated settings write override it mid-run.
+_RUNTIME_AI_FLAG_ENV: dict[str, str] = {
+    "enable_cloud_ai": "ATLAS_ENABLE_CLOUD_AI",
+    "enable_bt_seeding": "ATLAS_ENABLE_BT_SEEDING",
+}
+
+
 def _sync_runtime_ai_toggles(
     service_settings: ServiceSettings | None,
     app_settings: Any,
     ai_pipeline: Any | None,
+    touched: set[str] | None = None,
 ) -> None:
-    """Mirror persisted AI toggles onto the running process and seed on enable."""
+    """Mirror persisted AI toggles onto the running process and seed on enable.
+
+    ``touched`` restricts the mirror to flags the request actually carried;
+    ``None`` (a full PUT) mirrors every AI toggle.  A flag whose env override
+    is set is never mirrored, so a deployment gate like
+    ``ATLAS_ENABLE_BT_SEEDING`` stays authoritative until the next restart.
+    """
     if service_settings is not None:
-        object.__setattr__(
-            service_settings,
-            "enable_cloud_ai",
-            app_settings.enable_cloud_ai,
-        )
-        object.__setattr__(
-            service_settings,
-            "enable_bt_seeding",
-            app_settings.enable_bt_seeding,
-        )
-    # Turning seeding on takes effect immediately for models already on disk;
-    # later downloads pick the toggle up from the providers themselves.
-    if ai_pipeline is not None and app_settings.enable_bt_seeding:
+        for flag_name, env_name in _RUNTIME_AI_FLAG_ENV.items():
+            if touched is not None and flag_name not in touched:
+                continue
+            if os.environ.get(env_name) is not None:
+                continue
+            object.__setattr__(
+                service_settings,
+                flag_name,
+                getattr(app_settings, flag_name),
+            )
+    if ai_pipeline is None:
+        return
+    if os.environ.get("ATLAS_ENABLE_BT_SEEDING") is not None:
+        return
+    # Turning seeding on takes effect immediately for models already on disk,
+    # and turning it off stops the running seeder; later downloads pick the
+    # toggle up from the providers themselves.
+    if app_settings.enable_bt_seeding:
         ai_pipeline.start_bt_seeding()
+    else:
+        ai_pipeline.stop_bt_seeding()
+
+
+def _pipeline_magnet(ai_pipeline: Any | None) -> str | None:
+    """Magnet of the pipeline's generated model swarm; None when unavailable."""
+    if ai_pipeline is None:
+        return None
+    try:
+        return ai_pipeline.bt_seed_magnet()
+    except Exception:  # pragma: no cover - status payloads never raise
+        return None
 
 
 def settings_router(
@@ -112,6 +150,11 @@ def settings_router(
             "enable_cloud_ai",
             "enable_bt_seeding",
         }
+        # Flags this request actually touched; unrelated PATCHes must not
+        # mirror (and possibly override) AI toggles the request never named.
+        touched_ai_flags = {
+            key for key in _RUNTIME_AI_FLAG_ENV if key in patch_data
+        }
         settings_update_kwargs: dict[str, object] = {}
         for key in list(patch_data.keys()):
             if key in settings_fields:
@@ -130,10 +173,13 @@ def settings_router(
                     object.__setattr__(service_settings, key, value)
 
         # The AI toggles are persisted in the settings store, so mirror the
-        # stored values onto the runtime settings object and start seeding
-        # right away when the user just opted in.
+        # stored values onto the runtime settings object and start or stop
+        # seeding right away when the user just flipped the opt-in.
         _sync_runtime_ai_toggles(
-            service_settings, settings_service.current(), ai_pipeline
+            service_settings,
+            settings_service.current(),
+            ai_pipeline,
+            touched=touched_ai_flags,
         )
 
         return settings_response(settings_service.current(), engines.names())
@@ -152,6 +198,9 @@ def settings_router(
             max_concurrent_downloads=cfg.max_concurrent_downloads if cfg else 4,
             max_concurrent_conversions=cfg.max_concurrent_conversions if cfg else 2,
             low_spec_mode=cfg.low_spec_mode if cfg else False,
+            bt_seed_magnet=(
+                _pipeline_magnet(ai_pipeline) if ai_pipeline is not None else None
+            ),
         )
 
     @router.post("/browse-folder", response_model=BrowseFolderResponse)

@@ -113,9 +113,32 @@ class TinyLLMProvider:
             )
             return
         try:
+            # The toggle may have been turned on after this provider was
+            # built, so refresh the opt-in flag before spawning the seeder.
+            self._aria2c_manager.set_seeding_enabled(True)
             self._aria2c_manager.start_seeding()
         except Exception as exc:  # pragma: no cover - defensive
             logger.warning("BitTorrent seeding failed for %s: %s", self._model_path, exc)
+
+    def stop_bt_seeding(self) -> None:
+        """Stop seeding when the user turns the toggle off; never raises."""
+        if self._aria2c_manager is None:
+            return
+        try:
+            self._aria2c_manager.stop_seeding()
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.warning(
+                "BitTorrent seeding stop failed for %s: %s", self._model_path, exc
+            )
+
+    def bt_seed_magnet(self) -> str | None:
+        """Magnet URI of this provider's generated swarm, when one exists."""
+        if self._aria2c_manager is None:
+            return None
+        try:
+            return self._aria2c_manager.magnet_link()
+        except Exception:  # pragma: no cover - defensive
+            return None
 
     # ------------------------------------------------------------------
     # Public API
@@ -149,6 +172,7 @@ class TinyLLMProvider:
                 "eta_seconds": prog.eta_seconds,
                 "error": prog.error_message if prog.state == DownloadState.ERROR else self._error,
                 "groq_available": False,
+                "bt_seed_magnet": self.bt_seed_magnet(),
             }
         return {
             "status": self._status.value,
@@ -162,6 +186,7 @@ class TinyLLMProvider:
             "eta_seconds": 0,
             "error": self._error,
             "groq_available": False,
+            "bt_seed_magnet": None,
         }
 
     async def ensure_ready(self, allow_download: bool = True) -> None:

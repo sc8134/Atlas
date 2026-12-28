@@ -500,6 +500,8 @@ def test_tiny_status_endpoint_reports_qwen_model(
     assert body["model"] == "qwen2.5-0.5b-instruct-q4_k_m.gguf"
     assert body["ready"] is False
     assert body["status"] in {"not_downloaded", "downloading", "loading", "disabled"}
+    # The magnet of the provider's generated swarm is surfaced here too.
+    assert body["bt_seed_magnet"] is None
 def test_settings_features_expose_cloud_ai_toggle(
     client: object,
     authorized_headers: dict[str, str],
@@ -548,6 +550,9 @@ def test_settings_expose_and_persist_bt_seeding_toggle(
     assert response.status_code == 200
     body = response.json()
     assert body["enable_bt_seeding"] is False
+    # The swarm magnet is part of the payload so a user can share it manually;
+    # it stays null until a torrent has been generated next to a model.
+    assert body["bt_seed_magnet"] is None
 
     patch = client.patch(
         "/api/v1/settings",
@@ -569,3 +574,37 @@ def test_settings_expose_and_persist_bt_seeding_toggle(
     assert put.status_code == 200
     after_put = client.get("/api/v1/settings/features", headers=authorized_headers)
     assert after_put.json()["enable_bt_seeding"] is False
+
+
+def test_unrelated_settings_patch_keeps_env_forced_seeding_gate(
+    client: object,
+    container: object,
+    authorized_headers: dict[str, str],
+    monkeypatch: object,
+) -> None:
+    from fastapi.testclient import TestClient
+    from atlas_service.container import ServiceContainer
+
+    assert isinstance(client, TestClient)
+    assert isinstance(container, ServiceContainer)
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    # A deployment gate forced through the env var must survive settings
+    # writes that never mentioned the seeding toggle.
+    object.__setattr__(container.settings, "enable_bt_seeding", True)
+    monkeypatch.setenv("ATLAS_ENABLE_BT_SEEDING", "1")
+
+    patch = client.patch(
+        "/api/v1/settings",
+        headers=authorized_headers,
+        json={"low_spec_mode": False},
+    )
+    assert patch.status_code == 200
+    assert container.settings.enable_bt_seeding is True
+    # The features payload reports the runtime gate (forced on), while the
+    # persisted settings document still records the user's off preference.
+    features = client.get("/api/v1/settings/features", headers=authorized_headers)
+    assert features.status_code == 200
+    assert features.json()["enable_bt_seeding"] is True
+    persisted = client.get("/api/v1/settings", headers=authorized_headers)
+    assert persisted.status_code == 200
+    assert persisted.json()["enable_bt_seeding"] is False

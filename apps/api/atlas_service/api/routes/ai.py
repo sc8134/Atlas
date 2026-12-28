@@ -236,6 +236,9 @@ class LLMStatusResponse(BaseModel):
     download_progress: float
     error: str | None
     groq_available: bool
+    # Magnet URI of this provider's generated BitTorrent swarm; None until a
+    # torrent exists.  Surfaced so users can share the link manually.
+    bt_seed_magnet: str | None = None
 
 
 class SessionResponse(BaseModel):
@@ -918,6 +921,11 @@ def ai_router(
                 if service_settings is not None
                 else bool(info.get("groq_available"))
             ),
+            bt_seed_magnet=(
+                str(info["bt_seed_magnet"])
+                if info.get("bt_seed_magnet")
+                else None
+            ),
         )
 
     @router.get("/tiny/status", response_model=LLMStatusResponse)
@@ -943,6 +951,11 @@ def ai_router(
             download_progress=reported_progress,
             error=str(error_value) if error_value else None,
             groq_available=bool(info["groq_available"]),
+            bt_seed_magnet=(
+                str(info["bt_seed_magnet"])
+                if info.get("bt_seed_magnet")
+                else None
+            ),
         )
 
     @router.get("/model-status", response_model=ModelStatusResponse)
@@ -1012,6 +1025,9 @@ def ai_router(
             "error": str(info["error"]) if info.get("error") else None,
             "model_name": str(info["model"]),
             "model_size_bytes": model_size,
+            "bt_seed_magnet": (
+                str(info["bt_seed_magnet"]) if info.get("bt_seed_magnet") else None
+            ),
         }
 
     @router.post("/model/prepare")

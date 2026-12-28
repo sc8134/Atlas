@@ -18,6 +18,7 @@ interface FeatureFlags {
   max_concurrent_downloads: number
   max_concurrent_conversions: number
   low_spec_mode: boolean
+  bt_seed_magnet?: string | null
 }
 
 async function fetchFeatureFlags(): Promise<FeatureFlags> {
@@ -411,6 +412,16 @@ export default function SettingsPage() {
                   }}
                   label="Opt-in: share the downloaded AI model over BitTorrent (DHT-only, uses your upload bandwidth)"
                 />
+                {flags.bt_seed_magnet && (
+                  <p
+                    className="text-xs mt-1"
+                    style={{ color: '#6d6d8a', wordBreak: 'break-all' }}
+                  >
+                    Model swarm magnet link — share it with another Atlas install so it
+                    can pull the model from peers:{' '}
+                    <span style={{ fontFamily: 'monospace' }}>{flags.bt_seed_magnet}</span>
+                  </p>
+                )}
               </Field>
               <Field label="Use cloud AI for complex queries (requires Groq API key)">
                 <Toggle
