@@ -205,8 +205,9 @@ class LocalLLMProvider:
         self._lock = threading.Lock()
 
         models_dir.mkdir(parents=True, exist_ok=True)
-        if self._model_path.is_file():
-            self._status = LLMStatus.LOADING
+        # Do NOT set LOADING here — ensure_ready() will detect the file and
+        # spawn the load task. Setting LOADING in __init__ without a running
+        # task causes ensure_ready() to return early and the model never loads.
 
         # Aria2c download manager (used when aria2c is available)
         resolved_aria2c = aria2c_path or Path(
